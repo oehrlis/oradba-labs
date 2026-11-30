@@ -4,7 +4,11 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 
 ## Jetzt
 
-- [ ] 26ai-Labs auf Free 23.26.4 - Entscheid offen (Stefan) [P1]
+- [ ] 26ai-Labs auf Free 23.26.4 umstellen - ein Setup-Mechanismus, der fuer alle Versionen gleich funktioniert
+  (19c, 23.26.3, 23.26.4); Plan vor dem Bau zeigen [P1]
+  - Entscheid Stefan 2026-11-28: umstellen. Naechster Schritt: Plan schreiben (`tasks/plan-setup-mechanism.md`)
+    und Stefan zeigen, erst dann bauen. Randbedingungen aus den Belegen: keine eigene SID, CDB bleibt AL32UTF8
+    (nur PDB-Konvertierung), Startup-Hooks muessen idempotent sein und mit Exit 0 enden
   - `container-registry.oracle.com/database/free:23.26.4.0` (= `latest`) bringt kein dbca-Template mehr
     (`FREE_Database.dbc` fehlt, 23.26.3.0 hat es), nur `prebuilt-oradata.tar.gz`. `startPrebuilt.sh` entpackt es
     in das leere Bind-Verzeichnis, `setup/` laeuft nie; `runOracle.sh` direkt (compose `command:`) scheitert mit
@@ -12,9 +16,10 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
   - Die Registry-Doku beschreibt das Gegenteil: "An empty host directory hides the prebuilt database at
     /opt/oracle/oradata and starts a new database setup" und "Setup scripts ... run when an empty data directory
     causes a new database setup". Keine Release Notes, im Image fehlen README.md und Dockerfile - vermutlich
-    fehlerhafter Build. Rueckfrage bei Oracle: Tasks im PKM (Chris Saxon UKOUG, Mail Gerald Venzl / Martin Bach)
-  - Optionen: Setup-Schritte als idempotente Startup-Hooks auf der Prebuilt-DB (Umbau der Lab-Mechanik,
-    Architektur-Entscheid 8) - oder bei 23.26.3 bleiben, bis oradba-docker ein eigenes Image baut (labs-M2)
+    fehlerhafter Build (Stand 2026-11-23, durch die Belege widerlegt: gewollter Umbau)
+  - Optionen vor dem Entscheid: Setup-Schritte als idempotente Startup-Hooks auf der Prebuilt-DB (Umbau der
+    Lab-Mechanik, Architektur-Entscheid 8) - oder bei 23.26.3 bleiben, bis oradba-docker ein eigenes Image baut
+    (labs-M2)
   - Danach umstellen: base26, audit26 (nach dem Purge-Test), seclab beim Neuaufbau; 19c bleibt `trivadis/ora_db`
   - Stand 2026-11-25 (Belege `docs/evidence/free-23-26-4/`, Gate erledigt): kein fehlerhafter Build, sondern ein
     gewollter Umbau mit unvollstaendiger Doku. `startPrebuilt.sh` und `configurePrebuiltPdb.sh` sind neu ("Since:
@@ -31,8 +36,9 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
     ORA-12712. Fehlerhaftes Startup-SQL: 23.26.4 Exit 1 ohne Begruendung im Log, 23.26.3 laeuft weiter.
     `runOracle.sh` direkt: DBT-10508. **Neu:** `ORACLE_SID` != FREE startet gar nicht (`RELINK_BINARY_FILE` und
     `CONFIG_RSP` im Image nicht gesetzt, Abbruch vor dbca) - eigene SID gibt es auf 23.26.4 nicht
-- [ ] Mail Free 23.26.4 an Gerald Venzl / Martin Bach: `docs/evidence/free-23-26-4/mail-draft.md` reviewen,
-  nach dem Push des Evidenz-Commits senden (der Link zeigt auf GitHub). Chris Saxon (UKOUG) wusste nichts [P2]
+- [ ] Mail Free 23.26.4 an Gerald Venzl / Martin Bach: `docs/evidence/free-23-26-4/mail-draft.md` reviewen und
+  senden (Belege seit 2026-11-27 gepusht, Link geht). Chris Saxon (UKOUG) wusste nichts, steht in der Mail [P2]
+  (due: 2026-11-30)
 
 ## Wartet
 

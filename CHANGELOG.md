@@ -33,6 +33,12 @@ All notable changes to this project are documented here. Format based on
 - CSPU level is read from the patch build date in `DBA_REGISTRY_SQLPATCH`, not the apply date (a fresh lab applies
   its RU today and looked current)
 
+### Removed
+
+- `tasks/state-2026-11-23-wait.md` and `tasks/state-2026-11-25-free.md`: superseded by
+  `tasks/state-2026-11-30.md`, open items carried into it and `tasks/open-work.md` (last content: `4776ba2`,
+  `ea3c2d1`)
+
 ## [0.3.0] - 2026-11-24
 
 ### Added
