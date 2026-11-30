@@ -87,4 +87,7 @@ is intended is open (`mail-draft.md`).
   log (Free 23.26.4 exits without a reason)
 - a healthcheck that does not connect while the database is being created (see the override above)
 - 19c: Unified Auditing pure mode linked in (`uniaud_on`)
+- TCPS (`ENABLE_TCPS`): keep the wallet and certificate across starts - the Oracle `configTcps.sh` rebuilds both on
+  every call, and 23.26.4 calls it on every start, so clients lose the trust each time (finding 2026-11-30 from
+  the seclab TCPS work; seclab uses its own switch `LAB_TCPS` and calls it once)
 - an image label with the database version (`org.opencontainers.image.version`)
