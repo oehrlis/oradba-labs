@@ -37,3 +37,26 @@ make down LAB=seclab          # PURGE=1 also removes the data
 Demos name this lab (`requires: seclab`) - see [../../demos/README.md](../../demos/README.md).
 The intentionally insecure assessment baseline of oracle-free-labs (scenarios S01-S11) comes
 later as an option (`PROFILE=insecure`, M3). Memory: both containers need about 6 GB.
+
+## Optional: TCPS and Microsoft Entra ID token logon (db26)
+
+Off by default. Lab plan, client matrix and limits: oci-labs `docs/runbook-entra-oauth.md`.
+
+- **TCPS** (`LAB_TCPS=true` in `lab.env`): the startup hook `05_enable_tcps.sh` calls the image's own
+  `configTcps.sh` once - self-signed certificate `CN=localhost`, listener endpoint 2484, host port
+  `DB26_TCPS_PORT` (default 1578). The wallet is kept under `oradata/dbconfig/FREE/.tls-wallet`; later starts keep
+  the certificate, `enable_tcps.sh --force` rebuilds it. Client wallet with `tnsnames.ora`:
+  `<LAB_DATA_BASE>/seclab/db26/oradata/clientWallet/FREE` - its `sqlnet.ora` uses `DIRECTORY = ./`, so run the
+  client from that directory or point `WALLET_LOCATION` at it.
+- **Entra ID** (`ENTRA_*` in `lab.env`, needs TCPS): the setup hook `30_configure_entra_id_labpdb1.sh` sets
+  `IDENTITY_PROVIDER_TYPE` / `IDENTITY_PROVIDER_CONFIG` in `LABPDB1` and creates `LUKE` (exclusive,
+  `AZURE_USER=<ENTRA_USER_EXCLUSIVE>`), `EMPIRE` (shared, App Role `DB_SHARED`), role `EMPIRE_READ` (App Role
+  `DB_READ`) and the LOGON audit policy `ORADBA_ENTRA_LOGON`. Values come from your own test tenant - never a
+  corporate tenant, never in the repository.
+- Setup hooks run only when the database is created. On an existing lab, run them by hand:
+
+```bash
+docker exec seclab-db26 bash /opt/oracle/common/scripts/enable_tcps.sh            # needs LAB_TCPS=true in the container
+docker exec seclab-db26 bash /opt/oracle/common/scripts/configure_entra_id.sh -p LABPDB1
+docker exec seclab-db26 bash /opt/oracle/common/scripts/configure_entra_id.sh -p LABPDB1 --remove
+```
