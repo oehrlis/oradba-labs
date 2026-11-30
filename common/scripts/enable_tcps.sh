@@ -21,7 +21,7 @@
 #                name clients use through the 127.0.0.1 port mapping.
 #              - Re-create on purpose: --force (new certificate, clients must
 #                re-import the client wallet).
-# Usage......: enable_tcps.sh [--force] [--dry-run] [--help]
+# Usage......: enable_tcps.sh [-p PDB] [--force] [--dry-run] [--help]
 # Reference..: /opt/oracle/scripts/base/configTcps.sh (Oracle container image)
 # License....: Apache License Version 2.0, January 2004 as shown
 #              at http://www.apache.org/licenses/
@@ -31,6 +31,7 @@ set -euo pipefail
 readonly SCRIPT_NAME="${0##*/}"
 readonly CONFIG_TCPS="${CONFIG_TCPS:-/opt/oracle/scripts/base/configTcps.sh}"
 
+PDB="${ORACLE_PDB:-}"
 FORCE=false
 DRY_RUN=false
 
@@ -40,11 +41,12 @@ DRY_RUN=false
 # ------------------------------------------------------------------------------
 usage() {
     cat << EOF
-Usage: ${SCRIPT_NAME} [--force] [--dry-run] [--help]
+Usage: ${SCRIPT_NAME} [-p PDB] [--force] [--dry-run] [--help]
 
 Enable TCPS once via the image's configTcps.sh (LAB_TCPS=true).
 
 Options:
+  -p, --pdb PDB  PDB for the TCPS alias in the client tnsnames.ora (default: ORACLE_PDB)
   --force     Rebuild wallet and certificate even if they exist
   --dry-run   Print what would happen, change nothing
   -h, --help  Show this help
@@ -64,6 +66,7 @@ EOF
 parse_args() {
     while [[ $# -gt 0 ]]; do
         case "$1" in
+            -p | --pdb) PDB="${2:?ERROR: --pdb needs a value}"; shift ;;
             --force) FORCE=true ;;
             --dry-run) DRY_RUN=true ;;
             -h | --help) usage 0 ;;
@@ -119,7 +122,7 @@ main() {
     fi
 
     echo "INFO: ${SCRIPT_NAME} - configuring TCPS on port ${port}, certificate CN=${host}, SID ${sid}"
-    ORACLE_PDB="${ORACLE_PDB:-LABPDB1}" bash "${CONFIG_TCPS}" "${port}" "${host}"
+    ORACLE_PDB="${PDB}" bash "${CONFIG_TCPS}" "${port}" "${host}"
     echo "INFO: ${SCRIPT_NAME} - TCPS enabled; client wallet: ${ORACLE_BASE:-/opt/oracle}/oradata/clientWallet/${sid}"
 }
 
