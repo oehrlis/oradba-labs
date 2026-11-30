@@ -22,6 +22,6 @@ Status: decided 2026-11-30 (Stefan), in progress. Contract: `docs/setup-contract
 3. [x] `lab.env.example` of base26, dv26, audit26: plain Free 23.26.3.0 instead of `oracle-free-labs`
 4. [x] dv26 rebuild + verify; audit26 only the example (data untouched until the purge-test signal)
    - found on the way: ORA-12721 in DBCA from the image healthcheck - fixed with a healthcheck override (Stefan)
-5. [ ] EE: base26 with `enterprise_ru:23.26.4.0` - one line plus what EE needs (`ORACLE_PDB`, memory); optional
-   `19.33.0.0`
+5. [x] EE: base26 with `enterprise:19.19.0.0` (arm64) - image, version, memory; green except Unified
+   Auditing pure mode (19c). `enterprise_ru:23.26.4.0` / `19.33.0.0` are amd64 only -> backlog
 6. [ ] CHANGELOG, `architecture.md` (E8 points to the contract), open-work, `make check`, commit, push

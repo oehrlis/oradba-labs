@@ -66,6 +66,10 @@ READY_TIMEOUT=${READY_TIMEOUT:-3600} # first 19c start runs dbca
 # existing data: a start is healthy after 11-61 s; 300 s = image StartPeriod
 START_TIMEOUT=${START_TIMEOUT:-300}
 CREATING="" # services whose image creates the database (set by cmd_up)
+# In-container prefix for a local SYSDBA login: ORACLE_SID from the image environment (Free sets it) or from the
+# running ora_pmon_<SID> process (the EE images export it only inside their start script) - docs/setup-contract.md
+# shellcheck disable=SC2016  # expands inside the container
+SID_ENV='export ORAENV_ASK=NO ORACLE_SID="${ORACLE_SID:-$(ps -eo args= | sed -n "s/^ora_pmon_//p" | head -n 1)}";'
 
 log_info() { echo "$(date '+%Y-%m-%d %H:%M:%S') INFO  $*"; }
 log_warn() { echo "$(date '+%Y-%m-%d %H:%M:%S') WARN  $*" >&2; }
@@ -238,7 +242,7 @@ containers() {
 
 sql_sysdba() {
     # shellcheck disable=SC2016  # expands inside the container
-    ${COMPOSE} exec -i "$1" bash -c 'export ORAENV_ASK=NO; "${ORACLE_HOME}/bin/sqlplus" -s -L / as sysdba'
+    ${COMPOSE} exec -i "$1" bash -c "${SID_ENV}"' "${ORACLE_HOME}/bin/sqlplus" -s -L / as sysdba'
 }
 
 has_baseline() {
@@ -442,7 +446,7 @@ EOF
     fi
     # shellcheck disable=SC2016  # expands inside the container
     if grep '^DELETE NOPROMPT' <<<"${cmds}" |
-        ${COMPOSE} exec -i "${c}" bash -c 'export ORAENV_ASK=NO; "${ORACLE_HOME}/bin/rman" target / >/dev/null'; then
+        ${COMPOSE} exec -i "${c}" bash -c "${SID_ENV}"' "${ORACLE_HOME}/bin/rman" target / >/dev/null'; then
         log_info "${c}: deleted ${n} archived logs of old incarnations (recovery area)"
     else
         log_warn "${c}: RMAN delete of ${n} archived logs of old incarnations failed - check v\$recovery_area_usage"
@@ -556,7 +560,7 @@ cmd_connect() {
         die "no container ${c:-for ${lab}} - running: $(containers "${lab}" | tr '\n' ' ')"
     fi
     # shellcheck disable=SC2016  # expands inside the container
-    exec ${COMPOSE} exec -it "${c}" bash -c 'export ORAENV_ASK=NO; "${ORACLE_HOME}/bin/sqlplus" / as sysdba'
+    exec ${COMPOSE} exec -it "${c}" bash -c "${SID_ENV}"' "${ORACLE_HOME}/bin/sqlplus" / as sysdba'
 }
 
 cmd_verify() {

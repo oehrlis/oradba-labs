@@ -34,9 +34,10 @@ services:
     mem_limit: ${DB26_MEM}
     # Image healthcheck, but no sqlplus session while DBCA runs: Docker probes every ~5 s during the start
     # period, a session during "Altering charactersets" fails DBCA with ORA-12721 (docs/setup-contract.md).
+    # Uses the image's own probe: EE checkDBLockStatus.sh (already lock-aware), else checkDBStatus.sh (Free).
     # [d]bca does not match this command line itself. Interval and start period come from the image.
     healthcheck:
-      test: ["CMD-SHELL", "pgrep -f '[d]bca' >/dev/null && exit 1; \"$$SCRIPT_BASE_DIR/$$CHECK_DB_FILE\" >/dev/null || exit 1"]
+      test: ["CMD-SHELL", "pgrep -f '[d]bca' >/dev/null && exit 1; for f in \"$$ORACLE_BASE/$${CHECK_DB_LOCK_FILE:-none}\" \"$${SCRIPT_BASE_DIR:-$$ORACLE_BASE}/$$CHECK_DB_FILE\"; do [ -x \"$$f\" ] && exec \"$$f\" >/dev/null; done; exit 1"]
 
 # used only with LAB_STORAGE=volume
 volumes:

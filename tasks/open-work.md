@@ -10,6 +10,10 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
     Free 23.26.4 erfuellt den Vertrag nicht (`setup/` laeuft nie), erst mit oradba-docker (labs-M2). Mechanismus
     "Setup einmal aus `startup/`" war gebaut und auf 23.26.4 beim ersten Start gruen, beim Neustart nicht -
     verworfen, nicht committet. Plan `tasks/plan-setup-mechanism.md`. Commits auf main, audit26 nur Config
+  - Stand 2026-11-30 abends: Vertrag `docs/setup-contract.md` gepusht. Free 23.26.3: base26 + dv26 gruen (Rebuild,
+    Neustart, Reset). Offizielles EE `enterprise:19.19.0.0` (arm64): base26 gruen ausser Unified Auditing Pure Mode
+    (19c Mixed Mode, Image-Sache). Unterwegs behoben: ORA-12721 durch Image-Healthcheck waehrend DBCA, SID auf EE
+    (`ora_pmon_`), Standard-PDB ORCLPDB1. Offen im Sprint: oradba-docker gegen den Vertrag (Papier), Park
   - Entscheid Stefan 2026-11-28: umstellen. Randbedingungen aus den Belegen: keine eigene SID, CDB bleibt AL32UTF8
     (nur PDB-Konvertierung), Startup-Hooks muessen idempotent sein und mit Exit 0 enden
   - `container-registry.oracle.com/database/free:23.26.4.0` (= `latest`) bringt kein dbca-Template mehr
@@ -67,6 +71,12 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 
 ## Backlog
 
+- [ ] EE 26ai-Lauf: `enterprise_ru:23.26.4.0` (und `19.33.0.0`) gibt es nur fuer amd64 (geprueft 2026-11-30) -
+  Lauf unter Emulation ueber Nacht oder auf einem OCI-Host (oci-labs); auf dem Mac nur `enterprise:19.19.0.0` arm64 [P2]
+- [ ] dict26, forensics (und dict19/forensics19 bei einem Wechsel auf Oracle-Images): Healthcheck-Override,
+  `01_drop_default_pdbs.sql`, Default-Image Free 23.26.3.0 wie base26 nachziehen - nicht im Sprint KW49 [P3]
+- [ ] oradba-docker (labs-M1) gegen `docs/setup-contract.md` bauen: Create-Pfad auch fuer Free, sperrbewusster
+  Healthcheck wie EE, 19c mit `uniaud_on`, `ENABLE_ARCHIVELOG` auch fuer Prebuilt/Seed [P2]
 - [ ] Rollen-Abschnitt in hold-my-beer, talks, oradba, ora-db-audit-eng (nach DOAG) [P2]
 - [ ] Datenbank-VM auf OCI mit oci-labs + oradba-ansible (Architektur-Entscheid 12, Variante b) [P2]
 - [ ] Host-Platte: 92 % / 37 GB frei nach dem Loeschen von seclab; `~/oradba-labs-data/audit26` bleibt bis zum

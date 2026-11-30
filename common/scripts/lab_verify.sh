@@ -36,6 +36,10 @@ set -euo pipefail
 SCRIPT_NAME=$(basename "$0")
 FAILED=0
 COMPOSE=${COMPOSE:-"docker"}
+# In-container prefix for a local SYSDBA login: ORACLE_SID from the image environment or from ora_pmon_<SID>
+# (same as labctl.sh - the EE images export ORACLE_SID only inside their start script)
+# shellcheck disable=SC2016  # expands inside the container
+SID_ENV='export ORAENV_ASK=NO ORACLE_SID="${ORACLE_SID:-$(ps -eo args= | sed -n "s/^ora_pmon_//p" | head -n 1)}";'
 
 usage() {
     cat <<EOF
@@ -70,7 +74,7 @@ fail() {
 q() {
     # shellcheck disable=SC2016  # expands inside the container
     printf 'SET HEADING OFF FEEDBACK OFF PAGESIZE 0 LINESIZE 200\n%s;\n' "$2" |
-        ${COMPOSE} exec -i "$1" bash -c '"${ORACLE_HOME}/bin/sqlplus" -s -L / as sysdba' |
+        ${COMPOSE} exec -i "$1" bash -c "${SID_ENV}"' "${ORACLE_HOME}/bin/sqlplus" -s -L / as sysdba' |
         tr -s '[:space:]' ' ' | sed -e 's/^ //' -e 's/ $//'
 }
 

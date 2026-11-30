@@ -37,23 +37,36 @@ startup hook creates the restore point `LAB_BASELINE` once.
 - **Exit 0 on success, non-zero on a real error** - images differ in what they do with an error (Free 23.26.3
   logs it and continues, Free 23.26.4 stops the container); `labctl.sh` waits for `LAB_BASELINE` and aborts on
   `DATABASE SETUP WAS NOT SUCCESSFUL`
-- **No SID hard-coded** - use `ORACLE_SID` from the environment
+- **No SID hard-coded** - hooks get `ORACLE_SID` from the image; `labctl.sh` and `lab_verify.sh` take it from the
+  environment or, if unset (EE images export it only inside their start script), from the `ora_pmon_<SID>` process
+- **The image default PDB is removed by the lab** - `01_drop_default_pdbs.sql` drops `FREEPDB1` (Free) and
+  `ORCLPDB1` (EE) if present; `ORACLE_PDB` is not set (Free 23.26.3 ignores it on create and then fails on
+  `SAVE STATE` for it)
+- **Unified Auditing pure mode** comes from the image - 26ai always; a 19c image must be linked with `uniaud_on`
+  (the official 19c EE images are in mixed mode, the lab cannot change that without a relink)
 - **Healthcheck override in every 26ai lab compose file** - the image probe (`checkDBStatus.sh`) opens a sqlplus
   session; Docker 25+ probes every ~5 s during the start period, and a session during the DBCA step "Altering
   charactersets" fails DBCA with ORA-12721 (container exits, "Database configuration failed"). The override keeps
   the image probe but reports unhealthy without connecting while `dbca` runs. Measured 2026-11-30: dv26 failed
-  twice without it, base26 and dv26 green three times with it. The image should do this itself (oradba-docker)
+  twice without it, base26 and dv26 green three times with it. It calls the image's own probe: the EE images
+  already ship a lock-aware `checkDBLockStatus.sh` (no connect while `.<SID>.create_lck` is held) and get that one,
+  Free gets `checkDBStatus.sh` - so the image switch stays one line. The image should do this itself (oradba-docker)
 - Never `SHUTDOWN` in an interactive session on the Oracle images (the container stops); `make reset` does the
   flashback the supported way
 
 ## Images against the contract
+
+Lab runs 2026-11-30 (arm64): Free 23.26.3 - base26 and dv26 green (rebuild, restart, reset); official EE
+`enterprise:19.19.0.0` - base26 unchanged except image, version and memory (4g): `setup/`, `startup/`, ARCHIVELOG,
+`LAB_BASELINE`, schemas, listener logins and `make reset` green, only "Unified Auditing pure mode" fails (19c
+mixed mode, see above).
 
 <!-- markdownlint-disable MD013 MD060 -->
 | Image | 2 Empty dir: create + `setup/` | 4 `startup/` | 5 SID / PDB / ARCHIVELOG | 6 Character set | Status |
 | --- | --- | --- | --- | --- | --- |
 | `container-registry.oracle.com/database/free:23.26.3.0` | yes, DBCA from template (about 2 min arm64) | yes | SID `FREE`, PDB `FREEPDB1`; ARCHIVELOG yes | CDB | **fulfils** - default for the 26ai labs |
 | `container-registry.oracle.com/database/free:23.26.4.0` | **no** - extracts a prebuilt database, `setup/` never runs; forcing the create path fails (DBT-10508) | yes, first error stops the container | SID only `FREE`; ARCHIVELOG of the prebuilt database | PDB only | **does not fulfil** - not used until oradba-docker (labs-M2) |
-| `container-registry.oracle.com/database/enterprise_ru:<RU>` | yes, DBCA (15+ min) | yes | SID default `ORCLCDB`, PDB default `ORCLPDB1`; ARCHIVELOG off unless set | CDB | fulfils per documentation - lab run see `tasks/open-work.md` |
+| `container-registry.oracle.com/database/enterprise_ru:<RU>`, `enterprise:<version>` | yes, DBCA (15+ min) | yes | SID default `ORCLCDB`, PDB default `ORCLPDB1`; ARCHIVELOG off unless set; healthcheck lock-aware | CDB | fulfils per documentation. Architectures (2026-11-30): `enterprise_ru:23.26.4.0` and `19.33.0.0` amd64 only, `enterprise:19.19.0.0` arm64 - lab runs see `tasks/open-work.md` |
 | `oracle-free-labs` (legacy, Free 23.26.3 + OraDBA) | as Free 23.26.3 | yes | as Free 23.26.3 | CDB | fulfils, being replaced by the plain Free image |
 | `trivadis/ora_db` 19c (legacy) | yes, via `INSTANCE_INIT=/u01/config/setup` | via `/u01/config/startup` | data under `/u01` | CDB | mapped in the 19c lab compose files until M2 |
 <!-- markdownlint-restore -->
@@ -73,4 +86,5 @@ is intended is open (`mail-draft.md`).
 - one documented behaviour for hook errors - recommended: stop the container and name the failing script in the
   log (Free 23.26.4 exits without a reason)
 - a healthcheck that does not connect while the database is being created (see the override above)
+- 19c: Unified Auditing pure mode linked in (`uniaud_on`)
 - an image label with the database version (`org.opencontainers.image.version`)

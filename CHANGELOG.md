@@ -30,6 +30,9 @@ All notable changes to this project are documented here. Format based on
 
 ### Changed
 
+- base26, dv26, audit26: `01_drop_pdb_freepdb1.sql` -> `01_drop_default_pdbs.sql`, drops `FREEPDB1` (Free) and
+  `ORCLPDB1` (EE) if present. Tested on the official EE image `enterprise:19.19.0.0` (arm64): base26 green except
+  Unified Auditing pure mode (19c mixed mode, an image matter)
 - base26, dv26, audit26: `lab.env.example` defaults to the plain Oracle image
   `container-registry.oracle.com/database/free:23.26.3.0` instead of `oracle-free-labs:latest` (being replaced);
   base26 verify expects `LABPDB1:SCOTT,TVD_HR`
@@ -40,7 +43,11 @@ All notable changes to this project are documented here. Format based on
 
 - base26, dv26, audit26: random first-start failure on Free 23.26.3 ("Database configuration failed", ORA-12721 in
   DBCA "Altering charactersets") - the image healthcheck opened a sqlplus session while DBCA ran (Docker probes
-  every ~5 s in the start period). Healthcheck override in `compose.yml` skips the probe while `dbca` runs
+  every ~5 s in the start period). Healthcheck override in `compose.yml` skips the probe while `dbca` runs; it
+  calls the image's own probe (EE: lock-aware `checkDBLockStatus.sh`, Free: `checkDBStatus.sh`), so the same
+  compose file runs on both
+- `labctl.sh`, `lab_verify.sh`: local SYSDBA login on images that do not export `ORACLE_SID` (official EE images) -
+  the SID comes from `ora_pmon_<SID>` if unset
 - CSPU level is read from the patch build date in `DBA_REGISTRY_SQLPATCH`, not the apply date (a fresh lab applies
   its RU today and looked current)
 
