@@ -13,6 +13,8 @@ All notable changes to this project are documented here. Format based on
   / `remove_entra_id.sql` (setup hook `30_configure_entra_id_labpdb1.sh`, `ENTRA_*` in `lab.env`): identity
   provider parameters, `LUKE` exclusive, `EMPIRE` shared, role `EMPIRE_READ`, LOGON policy with paired NOAUDIT.
   Tested 2026-11-30 on seclab-db26 23.26.3 by hand: TCPS handshake, configure, rerun, remove, reconfigure
+- `docs/setup-contract.md`: TCPS requirement for oradba-docker - keep wallet and certificate across starts
+  (`configTcps.sh` rebuilds both on every call; finding from the seclab TCPS work)
 - `docs/setup-contract.md`: what a base image must deliver (data directory, empty vs existing data, `setup/` once
   after create, `startup/` on every start, environment, character set), images against it (Free 23.26.3 and EE
   fulfil it, Free 23.26.4 does not) and oradba-docker on paper. Decision 2026-11-30: the labs stay on the

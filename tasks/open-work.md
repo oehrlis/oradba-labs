@@ -14,6 +14,8 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
     Neustart, Reset). Offizielles EE `enterprise:19.19.0.0` (arm64): base26 gruen ausser Unified Auditing Pure Mode
     (19c Mixed Mode, Image-Sache). Unterwegs behoben: ORA-12721 durch Image-Healthcheck waehrend DBCA, SID auf EE
     (`ora_pmon_`), Standard-PDB ORCLPDB1. Offen im Sprint: oradba-docker gegen den Vertrag (Papier), Park
+  - Entscheid Stefan 2026-11-30: kein Oracle-EE-26ai-Lauf in KW49 (Backlog). Offener Punkt mit Gewicht: Free
+    23.26.4 - Antwort Gerald / Martin abwarten (Wartet), bis dahin bleiben die Labs auf 23.26.3
   - Entscheid Stefan 2026-11-28: umstellen. Randbedingungen aus den Belegen: keine eigene SID, CDB bleibt AL32UTF8
     (nur PDB-Konvertierung), Startup-Hooks muessen idempotent sein und mit Exit 0 enden
   - `container-registry.oracle.com/database/free:23.26.4.0` (= `latest`) bringt kein dbca-Template mehr
@@ -71,8 +73,9 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 
 ## Backlog
 
-- [ ] EE 26ai-Lauf: `enterprise_ru:23.26.4.0` (und `19.33.0.0`) gibt es nur fuer amd64 (geprueft 2026-11-30) -
-  Lauf unter Emulation ueber Nacht oder auf einem OCI-Host (oci-labs); auf dem Mac nur `enterprise:19.19.0.0` arm64 [P2]
+- [ ] Lauf gegen Oracle-EE 26ai (`enterprise_ru:23.26.4.0`, `19.33.0.0`): nur amd64 (geprueft 2026-11-30), auf dem Mac
+  nur `enterprise:19.19.0.0` arm64. Entscheid Stefan 2026-11-30: naechster Sprint baut eigene Images, Reihenfolge
+  1) Free, 2) eigene EE (oradba-docker), 3) Oracle-EE - dieser Lauf erst danach, ggf. auf einem OCI-Host [P3]
 - [ ] dict26, forensics (und dict19/forensics19 bei einem Wechsel auf Oracle-Images): Healthcheck-Override,
   `01_drop_default_pdbs.sql`, Default-Image Free 23.26.3.0 wie base26 nachziehen - nicht im Sprint KW49 [P3]
 - [ ] oradba-docker (labs-M1) gegen `docs/setup-contract.md` bauen: Create-Pfad auch fuer Free, sperrbewusster
