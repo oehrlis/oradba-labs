@@ -35,6 +35,11 @@ services:
     ports:
       - "127.0.0.1:${DB26_PORT}:1521"
     mem_limit: ${DB26_MEM}
+    # Image healthcheck, but no sqlplus session while DBCA runs: Docker probes every ~5 s during the start
+    # period, a session during "Altering charactersets" fails DBCA with ORA-12721 (docs/setup-contract.md).
+    # [d]bca does not match this command line itself. Interval and start period come from the image.
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f '[d]bca' >/dev/null && exit 1; \"$$SCRIPT_BASE_DIR/$$CHECK_DB_FILE\" >/dev/null || exit 1"]
 
 # used only with LAB_STORAGE=volume
 volumes:
