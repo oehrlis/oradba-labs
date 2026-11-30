@@ -1,8 +1,9 @@
 # Mail draft - Free 23.26.4.0 container image
 
-Status: short version for sending (2026-11-30), not sent - Stefan sends. Every statement below is backed by a file
-in this folder (see `README.md`). The character set finding (`04-characterset.md`) is left out of the mail on
-purpose. The long version with the reproduction commands is in the git history (commit `6660645`).
+Status: sent by Stefan on 2026-11-30 to Gerald Venzl; Martin Bach's address bounced, asked via LinkedIn.
+Every statement below is backed by a file in this folder (see `README.md`). The character set finding
+(`04-characterset.md`) is left out of the mail on purpose. The long version with the reproduction commands is in
+the git history (commit `6660645`).
 
 Subject: Free 23.26.4.0 container image - empty data directory no longer creates a database?
 

@@ -4,10 +4,13 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 
 ## Jetzt
 
-- [ ] 26ai-Labs auf Free 23.26.4 umstellen - ein Setup-Mechanismus, der fuer alle Versionen gleich funktioniert
-  (19c, 23.26.3, 23.26.4); Plan vor dem Bau zeigen [P1]
-  - Entscheid Stefan 2026-11-28: umstellen. Naechster Schritt: Plan schreiben (`tasks/plan-setup-mechanism.md`)
-    und Stefan zeigen, erst dann bauen. Randbedingungen aus den Belegen: keine eigene SID, CDB bleibt AL32UTF8
+- [ ] Sprint KW49 (bis Do 2026-12-03): ein Setup fuer Free 23.26.3 und EE - Vertrag `docs/setup-contract.md`,
+  26ai-Labs auf dem Image-Weg `setup/` + `startup/`, EE-Lauf `enterprise_ru:23.26.4.0` [P1]
+  - Entscheid Stefan 2026-11-30: der dokumentierte Weg `setup/` + `startup/` bleibt, Labs auf Free 23.26.3 und EE.
+    Free 23.26.4 erfuellt den Vertrag nicht (`setup/` laeuft nie), erst mit oradba-docker (labs-M2). Mechanismus
+    "Setup einmal aus `startup/`" war gebaut und auf 23.26.4 beim ersten Start gruen, beim Neustart nicht -
+    verworfen, nicht committet. Plan `tasks/plan-setup-mechanism.md`. Commits auf main, audit26 nur Config
+  - Entscheid Stefan 2026-11-28: umstellen. Randbedingungen aus den Belegen: keine eigene SID, CDB bleibt AL32UTF8
     (nur PDB-Konvertierung), Startup-Hooks muessen idempotent sein und mit Exit 0 enden
   - `container-registry.oracle.com/database/free:23.26.4.0` (= `latest`) bringt kein dbca-Template mehr
     (`FREE_Database.dbc` fehlt, 23.26.3.0 hat es), nur `prebuilt-oradata.tar.gz`. `startPrebuilt.sh` entpackt es
@@ -36,14 +39,11 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
     ORA-12712. Fehlerhaftes Startup-SQL: 23.26.4 Exit 1 ohne Begruendung im Log, 23.26.3 laeuft weiter.
     `runOracle.sh` direkt: DBT-10508. **Neu:** `ORACLE_SID` != FREE startet gar nicht (`RELINK_BINARY_FILE` und
     `CONFIG_RSP` im Image nicht gesetzt, Abbruch vor dbca) - eigene SID gibt es auf 23.26.4 nicht
-- [ ] Mail Free 23.26.4 an Gerald Venzl / Martin Bach: `docs/evidence/free-23-26-4/mail-draft.md` reviewen und
-  senden (Belege seit 2026-11-27 gepusht, Link geht). Chris Saxon (UKOUG) wusste nichts, steht in der Mail [P2]
-  (due: 2026-11-30)
 
 ## Wartet
 
-- [ ] base26 neu erstellen (`make rebuild LAB=base26`) und in `labs/base26/verify.sh` `LABPDB1:SCOTT,TVD_HR`
-  erwarten - base26 belegt bis Di 2026-11-24 10:00 (MFA-Demo UKOUG), vorher meldet verify FAIL [P2] (due: 2026-11-25)
+- [ ] Antwort Gerald Venzl / Martin Bach zum Free-Image 23.26.4 - Mail an Gerald am 2026-11-30 raus, Adresse von
+  Martin war falsch, ueber LinkedIn angefragt; Text `docs/evidence/free-23-26-4/mail-draft.md` [P2]
 - [ ] audit26: Image erst nach dem Purge-Test von ora-db-audit-eng umstellen, auf dessen Zeichen (lab.env +
   rebuild; danach wiederholt ora-db-audit-eng `sql/tst_dmlddl_aud.sh`) [P2] (due: 2026-11-27)
 - [ ] seclab neu erstellen (`make up LAB=seclab`, 19c-dbca ca. 15 min) - am 2026-11-23 samt Daten geloescht

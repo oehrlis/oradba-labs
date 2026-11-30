@@ -54,3 +54,18 @@ gitignorierten `.work/`), beide Commits waren ungepusht und wurden per `--amend`
 
 verify: kein `make check ... | ... && git commit` und kein `<lint>; git commit` im Session-Verlauf; vor jedem
 Commit steht ein `make check` mit rc=0
+
+## 2026-11-30 - Abweichung vom dokumentierten Vertrag vorgeschlagen, ohne die Luecke in Stefans Begriffen zu zeigen
+
+**Was passiert ist:** Fuer Free 23.26.4 schlug ich einen eigenen Mechanismus vor (Setup einmal aus `startup/`)
+und baute ihn nach dem Go. Stefan hatte die Frage nicht verstanden: Aus seiner Sicht erstellt der Container die
+DB und `setup/` customized sie - laut Registry-Text auch bei Free. Erst die Tabelle "leeres Verzeichnis -> DB
+erstellt? -> `setup/` laeuft?" je Image machte klar, dass nur 23.26.4 ausschert. Danach entschied er: beim
+dokumentierten Weg bleiben, 23.26.4 erst mit oradba-docker. Der Bau war Arbeit fuer den Papierkorb.
+
+**Regel:** Bevor ein Mechanismus vorgeschlagen wird, der vom dokumentierten Vertrag abweicht: zuerst die Luecke
+in Stefans Begriffen zeigen (je Image: was die Doku verspricht, was gemessen ist), dann die Optionen - inklusive
+"beim Vertrag bleiben und das abweichende Image nicht nutzen" als eigene, gleichwertige Option.
+
+verify: jede Mechanismus-Frage an Stefan nennt die Doku-Stelle und den gemessenen Gegenbeleg, und "beim Vertrag
+bleiben" steht als Option da

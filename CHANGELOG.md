@@ -7,6 +7,10 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- `docs/setup-contract.md`: what a base image must deliver (data directory, empty vs existing data, `setup/` once
+  after create, `startup/` on every start, environment, character set), images against it (Free 23.26.3 and EE
+  fulfil it, Free 23.26.4 does not) and oradba-docker on paper. Decision 2026-11-30: the labs stay on the
+  documented `setup/` + `startup/` path
 - Labs `dict26` and `dict19`: single-use dictionary labs for `aitk oracle-check`. `make snapshot LAB=...` runs up,
   dictionary export of root and PDB, parse smoke test, purge (EXIT trap, also on failure) and seven cleanup checks;
   `lab-meta.json` with version, RU, behind flag and measured resources. Target levels in
@@ -26,10 +30,17 @@ All notable changes to this project are documented here. Format based on
 
 ### Changed
 
+- base26, dv26, audit26: `lab.env.example` defaults to the plain Oracle image
+  `container-registry.oracle.com/database/free:23.26.3.0` instead of `oracle-free-labs:latest` (being replaced);
+  base26 verify expects `LABPDB1:SCOTT,TVD_HR`
+- `docs/evidence/free-23-26-4/mail-draft.md`: short version, sent 2026-11-30
 - `make lint-shell` also checks scripts under `docs/`; `.work/` (throwaway work directories) is gitignored
 
 ### Fixed
 
+- base26, dv26, audit26: random first-start failure on Free 23.26.3 ("Database configuration failed", ORA-12721 in
+  DBCA "Altering charactersets") - the image healthcheck opened a sqlplus session while DBCA ran (Docker probes
+  every ~5 s in the start period). Healthcheck override in `compose.yml` skips the probe while `dbca` runs
 - CSPU level is read from the patch build date in `DBA_REGISTRY_SQLPATCH`, not the apply date (a fresh lab applies
   its RU today and looked current)
 
