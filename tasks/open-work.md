@@ -84,6 +84,20 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
     Image-Repos werden spaeter abgeloest oder ueberfuehrt
 - [ ] Docker named volumes + Podman (labs-M5) [P3]
 
+## Entra ID OAuth (docs/entra-oauth.md, seclab db26)
+
+- [ ] Token-Ablauf auswerten: Heartbeat-Session (Service Principal, Token bis 09:51 UTC) in seclab-db26,
+  `docker exec seclab-db26 cat /tmp/entra-batch/hb.log` nach 10:45 UTC, Ergebnis nach
+  `docs/evidence/entra-oauth-2026-12/` (Zeile 17) und `docs/entra-oauth.md` [P1] [QW] (due: 2026-12-01)
+- [ ] Entra ID P2-Testversion im Lab-Tenant aktivieren, Gruppen-Zuweisung auf App Role plus Conditional Access
+  (MFA nur fuer die DB-App) testen - die Testversion laeuft 30 Tage, an einen PoC-Termin koppeln wenn bekannt [P2]
+  (due: 2026-12-16)
+- [ ] Entra auf seclab db19 (19.27): TCPS (trivadis-Image ohne configTcps.sh - Mechanismus vorab klaeren),
+  Parameter, Mapping, Audit-Werte gegen 26ai - fuer 19c-Kunden und Talks [P3]
+- [ ] Entra-Lab-Setup als idempotentes Skript (`--dry-run`/`--delete`/`--yes`): DB-App mit Scope und App Roles,
+  Client-App mit Consent, Service Principal, Testuser mit Passwort per stdin nach 1Password, Gruppe; Vorlage ist das
+  einmalige Setup vom 2026-11-30/12-01 [P3] (due: 2027-01-15)
+
 ## Backlog
 
 - [ ] Lauf gegen Oracle-EE 26ai (`enterprise_ru:23.26.4.0`, `19.33.0.0`): nur amd64 (geprueft 2026-11-30), auf dem Mac
