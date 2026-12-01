@@ -56,9 +56,9 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
   Registry-Images nicht 1:1 aus `main`; Prebuilt-Logik byte-gleich mit dem offenen PR #3144 (ohne Review), der
   auch die DBCA-Templates loescht; strikte Startup-Hooks in keiner oeffentlichen Quelle. Probebau (D) nicht noetig
 - [ ] Free 23.26.4 auf oracle/docker-images melden: neues Issue (Verweis #2590, #2644, PR #3144) oder
-  Review-Kommentar in PR #3144 - Entscheid Stefan nach den Antworten von Oracle [P2]
-- [ ] Antwort Martin Bach auf die Rueckfrage vom 2026-12-01 (wie getestet: ohne Mount, Volume, Bind-Mount?
-  Mail oder Issue?) und Gerald auf die 1:1-Frage [P2]
+  Review-Kommentar in PR #3144 - beide von Oracle sagen Issue; posten nach Go von Stefan [P2]
+- [x] Antwort Martin Bach (2026-12-01): Issue, wie Gerald vorschlaegt; wie er getestet hat, sagt er nicht.
+  Geralds Antwort auf die 1:1-Frage ist nicht noetig, `06-build-origin.md` belegt sie (nicht 1:1)
 - [ ] audit26: Image erst nach dem Purge-Test von ora-db-audit-eng umstellen, auf dessen Zeichen (lab.env +
   rebuild; danach wiederholt ora-db-audit-eng `sql/tst_dmlddl_aud.sh`) [P2] [wartet: ora-db-audit-eng]
   - Stand 2026-12-01: dort seit 2026-11-23 kein Commit, Billing- und Purge-Test offen; audit26 laeuft auf

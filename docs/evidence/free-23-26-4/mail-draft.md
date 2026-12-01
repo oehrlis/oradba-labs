@@ -3,7 +3,8 @@
 Status: sent by Stefan on 2026-11-30 to Gerald Venzl; Martin Bach's address bounced, asked via LinkedIn.
 Answers 2026-12-01: Gerald - the registry images have no PM, open an issue on oracle/docker-images or propose a
 fix; Martin - both versions give a working database, the end effect should be identical. Follow-up to Martin sent
-2026-12-01 (text at the end, commands tested, see `06-build-origin.md`).
+2026-12-01 (text at the end, commands tested, see `06-build-origin.md`). Martin, 2026-12-01: if Gerald
+suggests an issue, open one - no answer on how he tested.
 Every statement below is backed by a file in this folder (see `README.md`). The character set finding
 (`04-characterset.md`) is left out of the mail on purpose. The long version with the reproduction commands is in
 the git history (commit `6660645`).
