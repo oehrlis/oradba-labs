@@ -32,8 +32,8 @@ Abbreviations for the sources used most often:
   of global users; connected-user DB links do not work; `SESSIONS_PER_USER` on a shared schema is shared by all
   mapped identities.
 - **Token expiry:** the session outlives the token (checked at logon only) - leavers keep open sessions.
-- **Still open:** how long the database caches the public keys, group assignment and Conditional Access (need P1), Windows tools.
-
+- **Still open:** how long the database caches the public keys, group assignment and Conditional Access (need P1),
+  Windows tools.
 ---
 
 ## Database prerequisites
