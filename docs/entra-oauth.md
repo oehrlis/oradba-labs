@@ -221,7 +221,7 @@ Status 2026-11-30. "Fetches token" = the client opens the browser or device-code
 | ODP.NET managed/core              | yes                       | 19.16+ / 21.7+; package `Oracle.ManagedDataAccess.Azure`             | `AzureInteractive`, `AzureDeviceCode`, `AzureServicePrincipal`, `AzureManagedIdentity`, `AzureDefault`, `OAuth`                       | not in ODP.NET unmanaged; user ID `/`                                 | [TokenAuthentication][odpnet]                        |
 | python-oracledb                   | yes (thin + thick)        | `access_token` 1.1; `azure_tokens` plugin 3.0; managed identity 26.2 | service principal, managed identity, token file                                                                                       | no interactive flow; thick needs client 19.15+/21.7+                  | [authentication methods][pyora]                      |
 | node-oracledb                     | yes                       | `accessToken` 6.3; plugin 6.8; managed identity 26.1                 | service principal, managed identity, token file                                                                                       | `externalAuth: true`, TCPS                                            | [authentication methods][nodeora]                    |
-| Toad for Oracle                   | not documented            | -                                                                    | -                                                                                                                                     | Quest documents OAuth only for Databricks                             | [Quest KB][toad]                                     |
+| Toad for Oracle                   | not documented            | -                                                                    | lab 2026 R2 macOS (Wine, bundled Windows Instant Client 23.7): `OAUTH` token file works, `AZURE_INTERACTIVE` ORA-25722 | Quest documents OAuth only for Databricks; uses OCI like SQL*Plus; on Windows a 23.4+ client should fetch the token itself (not tested) | [Quest KB][toad]                                     |
 | RMAN                              | no                        | -                                                                    | -                                                                                                                                     | needs SYS privileges, which Entra users cannot have                   | [S26 intro][s26-intro]                               |
 | Data Pump                         | yes (lab)                 | 26ai                                                                 | `expdp "/@alias"` with `TOKEN_AUTH=OAUTH` token file                                                                                  | lab-verified 2026-12-01, not documented                               | lab                                                  |
 <!-- markdownlint-restore -->
@@ -436,8 +436,10 @@ Steps 1-7 done in about half a day (estimate: 2.5 d for the same scope). Impleme
   in "Limits".
 - **Token expiry (2026-12-01):** service-principal session with a token valid until 09:51 UTC, heartbeat until
   10:41 UTC, new query after expiry succeeded - the session outlives the token (evidence row 17).
-- **Not yet tested:** group assignment and Conditional Access (P1 trial), 19c (seclab db19), Toad/DBeaver/MSTR
-  (Windows clients).
+- **Toad and device code (2026-12-01):** Toad for Oracle on macOS works only with a token file (evidence row 23);
+  the device-code flow was blocked by Security Defaults (AADSTS530035, row 24) - plan the browser login.
+- **Not yet tested:** group assignment and Conditional Access (P1 trial), 19c (seclab db19), Toad under Windows,
+  DBeaver/MSTR, SQL Developer for VS Code.
 
 ### Effort estimate
 

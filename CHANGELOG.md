@@ -39,6 +39,9 @@ All notable changes to this project are documented here. Format based on
 - Entra evidence row 22 measured (2026-12-01): SQL Developer Desktop 26.2 on macOS works with the thick driver
   (`jdbcoci` 23.26.2, browser login, `TOKEN_GLOBAL`); macOS prerequisites documented (`jspawnhelper` exec bit,
   `java.library.path` in `product.conf`, `TNS_ADMIN`); client matrix and backlog updated, Toad task now macOS or Windows
+- Entra evidence rows 23-24 (2026-12-01): Toad for Oracle 2026 R2 on macOS (Wine, Windows Instant Client 23.7)
+  works with an `OAUTH` token file, `AZURE_INTERACTIVE` fails (ORA-25722); device-code flow blocked by Security
+  Defaults (AADSTS530035). `raw/entra-pkce-token.py`: sanitized browser login that writes the token file
 - `docs/evidence/free-23-26-4/06-build-origin.md`: build origin of the Free 23.26.4 image (2026-12-01). The
   registry images are not built 1:1 from `main` of oracle/docker-images; the prebuilt scripts are byte-identical to
   the open, unreviewed PR #3144, which also deletes the DBCA templates; the strict startup hooks are in no public

@@ -12,6 +12,7 @@ anything not in this table is research or assumption and is marked as such in th
 - **Clients:** SQLcl 26.3 with `jdbc-azure` 1.1.0 on macOS (`AZURE_INTERACTIVE`), SQL*Plus 23.26 in the container
   (`AZURE_DEVICE_CODE`, `OAUTH` token file)
 - IDs (tenant, apps, object IDs) are deliberately replaced by placeholders
+- Token file for clients without a browser: [raw/entra-pkce-token.py](raw/entra-pkce-token.py)
 - Entra setup as it ran: [raw/entra-setup-oneoff.sh](raw/entra-setup-oneoff.sh) (sanitized reference; the
   idempotent script is planned in `tasks/plan-entra-setup-script.md`)
 
@@ -42,12 +43,16 @@ anything not in this table is research or assumption and is marked as such in th
 | 20 | ID token instead of access token | **rejected**, ORA-01017 (ID token: v2, `aud` = client app); not in the Unified Audit (fails before mapping). The access token from the same device-code login works | device-code flow with `openid profile <app-id-uri>/session:scope:connect`, both tokens as token file |
 | 21 | Data Pump with token | **works** - `expdp "/@alias"` and `impdp ... sqlfile=` with `TOKEN_AUTH=OAUTH` token file, jobs run as the shared schema; needs the usual privileges (`CREATE TABLE`, quota, directory) | service-principal token, test schema exported, objects removed - [raw/data-pump-token.txt](raw/data-pump-token.txt) |
 | 22 | SQL Developer Desktop 26.2 (macOS), thick driver | **works** - browser login, `TOKEN_GLOBAL`, `GLOBAL EXCLUSIVE`, TCPS; DB side `v$session_connect_info.client_driver = jdbcoci : 23.26.2.0.0` for all four LUKE sessions. Prerequisites on macOS: (1) the bundled JDK's `jdk/lib/jspawnhelper` must be executable - the download lost the x bit and macOS App Management blocks `chmod` in `/Applications`, so the client test failed with `posix_spawn failed` (fix: copy the app to `~/Applications`); (2) `AddVMOption -Djava.library.path=<instant client>` in `product.conf`, because SIP strips `DYLD_LIBRARY_PATH` from the launcher script - without it the OCI load fails and SQL Developer silently falls back to thin (ORA-18726, Azure provider missing); (3) `TNS_ADMIN` for the native client (`open --env TNS_ADMIN=...`). JDBC thin with provider JARs via `product.conf`: ORA-18726 (not visible to the driver's class loader) | 2026-12-01, Instant Client 23.26.2, "Use Oracle Client" on, TNS alias with `TOKEN_AUTH=AZURE_INTERACTIVE`; client test "native OCI library load ... OK" |
+| 23 | Toad for Oracle 2026 R2 (26.2) on macOS | **works with a token file only.** Toad on macOS is the Windows program under Wine (CrossOver) with its own Windows Instant Client 23.7 and 19.26 - the macOS Instant Client is not used. `AZURE_INTERACTIVE` fails with ORA-25722 (no browser from Wine). With `TOKEN_AUTH=OAUTH` + `TOKEN_LOCATION` (Windows path `Z:\...`) and client 23.7: logon as LUKE, `v$session_connect_info.client_driver = OCI 23.7.0.25.1`, authentication `GLOBAL`, Unified Audit LOGON with the Entra object ID. Token fetched outside Toad by a browser login | 2026-12-01; TNS files in `~/Library/Application Support/Quest Software/TnsAdmin/` (Toad's default when `TNS_ADMIN` is unset), wallet as `Z:\` path; token: [raw/entra-pkce-token.py](raw/entra-pkce-token.py) |
+| 24 | Device-code flow under Security Defaults | **blocked** on the second run of the day: AADSTS530035 ("blocked by security defaults") after a successful sign-in, for the public client app; the same flow had worked in the morning (row 20). Without P1 there is no per-app exception. Browser login (auth code + PKCE, `http://localhost`) works. Consequence: do not rely on `AZURE_DEVICE_CODE` - Security Defaults or Conditional Access can block it | 2026-12-01 14:43, free tenant with Security Defaults; error page "You don't have access to this", code 530035 |
 <!-- markdownlint-restore -->
 
 ## Not measured
 
 - Group assignment to App Roles and Conditional Access (need Entra ID P1)
 - 19c (seclab db19)
-- Windows tools (Toad, DBeaver, MSTR, ODBC) - Toad uses OCI directly (like SQL*Plus, row 16), so plausible
+- Windows tools (Toad under Windows, DBeaver, MSTR, ODBC) - Toad uses OCI (rows 16, 23), with a 23.4+ client
+  `AZURE_INTERACTIVE` should work natively on Windows; on macOS only the token file works (row 23)
+- SQL Developer for VS Code (25.4+, Entra ID in the connection dialog)
 - How long the database caches the Entra signing keys
 - Coexistence of CMU and Entra in one PDB
