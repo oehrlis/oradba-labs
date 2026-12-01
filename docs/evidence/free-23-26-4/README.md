@@ -9,7 +9,7 @@ It checks every claim in the draft against `23.26.3.0`. Without evidence, no mai
 - Registry data is from both architectures. File system and runtime tests ran on arm64 only; amd64 under emulation
   is too slow and was **not** tested
 - Status: gate (online, static) done on 2026-11-25; runtime tests t1-t6 done on 2026-11-26 (arm64, offline,
-  10 runs, `raw/runtime-summary.tsv`)
+  10 runs, `raw/runtime-summary.tsv`); build origin and issue search on 2026-12-01 (`06-build-origin.md`)
 
 ## Results
 
@@ -20,14 +20,15 @@ It checks every claim in the draft against `23.26.3.0`. Without evidence, no mai
 | 1a | "The 1.6 GB are the seed files" | refuted | `01-size.md` | seed files about 0.39 GB compressed; dnf cache 0.67 GB; prebuilt DB still in the image as tar.gz |
 | 2 | `FREE_Database.dbc` + seed files missing | confirmed | `02-dbca-template.md` | templates dir 428 MB -> empty |
 | 2a | `runOracle.sh` on an empty dir fails with DBT-10508 | confirmed (t3) | `02-dbca-template.md` | exit 1 after 2 s, `[FATAL] [DBT-10508]` |
-| 2b | New: `ORACLE_SID` other than `FREE` cannot start | confirmed (t4) | `02-dbca-template.md` | `RELINK_BINARY_FILE` and `CONFIG_RSP` unset, exit 1 before DBCA |
+| 2b | New: `ORACLE_SID` other than `FREE` cannot start | confirmed (t4), documented | `02-dbca-template.md`, `06-build-origin.md` | `RELINK_BINARY_FILE` and `CONFIG_RSP` unset, exit 1 before DBCA; upstream README: Free SID is always `FREE` |
 | 3 | Default command `startPrebuilt.sh`, extracts into an empty (mounted) dir | confirmed (config + code) | `03-startup.md` | Cmd changed, new script "Since: September, 2026" |
 | 3a | Setup scripts never run with an empty dir | confirmed (t1) | `03-startup.md` | 23.26.3: setup + startup ran (112 s); 23.26.4: only startup (31 s) |
 | 3b | `README.md` / `Dockerfile` missing in the image | confirmed | `03-startup.md` | - |
 | 3c | New: a failing startup script stops the container | confirmed (t6) | `03-startup.md` | ORA-00942 in startup SQL: 23.26.3 keeps running, 23.26.4 exits 1 |
 | 4 | Other character set via empty dir no longer works | partly confirmed (t2) | `04-characterset.md` | 23.26.3: CDB + PDB `WE8MSWIN1252`; 23.26.4: CDB `AL32UTF8`, only `FREEPDB1` converted |
 | 4a | Registry doc contradicts code on `ORACLE_CHARACTERSET` | confirmed | `04-characterset.md` | - |
-| 5 | No release notes, behaviour not documented | confirmed (not found) | `05-docs-origin.md` | registry doc describes 23.26.3; GitHub has none of the new scripts |
+| 5 | No release notes, behaviour not documented | confirmed (not found) | `05-docs-origin.md`, `06-build-origin.md` | registry doc describes 23.26.3; GitHub `main` has none of the new scripts - they are only in open PR #3144 (2026-12-01) |
+| 6 | Registry images are built 1:1 from the public build files | refuted | `06-build-origin.md` | OL9 vs OL8; prebuilt scripts byte-identical to unreviewed PR #3144, which also deletes the DBCA templates; strict startup hooks in no public source |
 <!-- markdownlint-restore -->
 
 Assessment (after runtime): the 23.26.4 image is an intended redesign (prebuilt database as tar.gz, PDB-only
@@ -64,7 +65,7 @@ stay. Each test writes `raw/rt-<test>-<tag>.txt` (command, digest, date, `docker
 
 ## Files
 
-- `01-size.md` ... `05-docs-origin.md` - one file per claim: command, raw output (shortened, marked), result
+- `01-size.md` ... `06-build-origin.md` - one file per claim: command, raw output (shortened, marked), result
 - `mail-draft.md` - corrected mail, only evidenced statements
 - `collect.sh` - reproduces the collection
 - `raw/` - raw output: manifests, `du` diff, file system probe, script diffs, the two new 23.26.4 scripts as

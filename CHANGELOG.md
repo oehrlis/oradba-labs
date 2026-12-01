@@ -7,6 +7,12 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- `docs/evidence/free-23-26-4/06-build-origin.md`: build origin of the Free 23.26.4 image (2026-12-01). The
+  registry images are not built 1:1 from `main` of oracle/docker-images; the prebuilt scripts are byte-identical to
+  the open, unreviewed PR #3144, which also deletes the DBCA templates; the strict startup hooks are in no public
+  source. Control flow with line numbers, issue search (no duplicate, related #2590 / #2644), repro of the commands
+  sent to Oracle (23.26.4: no `SETUP-RAN` after 31 s, 23.26.3: `SETUP-RAN` after 107 s), where an issue or fix
+  goes. README: claim 6, claim 2b documented upstream, claim 5 refined; `mail-draft.md`: answers and follow-up
 - seclab db26: optional TCPS and Microsoft Entra ID token logon. `common/scripts/enable_tcps.sh` (startup hook
   `05_enable_tcps.sh`, `LAB_TCPS=true`) calls the image's `configTcps.sh` once and keeps the certificate across
   restarts; host port `DB26_TCPS_PORT` (1578). `common/scripts/configure_entra_id.sh` with `configure_entra_id.sql`

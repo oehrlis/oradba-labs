@@ -1,6 +1,9 @@
 # Mail draft - Free 23.26.4.0 container image
 
 Status: sent by Stefan on 2026-11-30 to Gerald Venzl; Martin Bach's address bounced, asked via LinkedIn.
+Answers 2026-12-01: Gerald - the registry images have no PM, open an issue on oracle/docker-images or propose a
+fix; Martin - both versions give a working database, the end effect should be identical. Follow-up to Martin sent
+2026-12-01 (text at the end, commands tested, see `06-build-origin.md`).
 Every statement below is backed by a file in this folder (see `README.md`). The character set finding
 (`04-characterset.md`) is left out of the mail on purpose. The long version with the reproduction commands is in
 the git history (commit `6660645`).
@@ -40,3 +43,28 @@ I'm not sure whether you two are the right contacts for this, or whether I shoul
 
 Thanks and best regards,
 Stefan
+
+## Follow-up to Martin, 2026-12-01
+
+```text
+Hi Martin,
+
+Thanks for trying it. You're right, both give you a working database. The difference shows up as soon as you use the documented hooks:
+
+1. Setup scripts. With an empty mounted data directory, 23.26.3 creates a new database and runs /opt/oracle/scripts/setup. 23.26.4 extracts the prebuilt database, and the setup scripts never run. The log only says "Expanding prebuilt database files.", nothing about the skipped setup. My lab configuration depends on exactly this: the setup scripts create the PDB, users, schemas and audit policies once. On 23.26.4 I get a running but unconfigured database. The same applies to anyone who configures their database there (CI, testcontainers, labs).
+
+   mkdir -p o s && chmod 777 o && echo 'echo SETUP-RAN' > s/01_marker.sh
+   docker run -d --name f -e ORACLE_PWD=Welcome_1 -v $PWD/o:/opt/oracle/oradata -v $PWD/s:/opt/oracle/scripts/setup container-registry.oracle.com/database/free:23.26.4.0
+   sleep 180; docker logs f | grep -E 'Expanding|SETUP-RAN|DATABASE IS READY'
+
+   With 23.26.3.0 you see SETUP-RAN, with 23.26.4.0 you don't. In 2024 the maintainers confirmed in oracle/docker-images #2590 that a mount gives you a fresh database with setup scripts. That is the case that changed.
+
+2. Startup scripts. A failing startup script now stops the container with exit 1, and the log gives no reason. 23.26.3 logged the error and kept running.
+
+How did you handle the data directory in your tests: inside the container, a named volume, or a bind mount of an empty host directory? Without a mount and with a named volume, both versions end up with the prebuilt database, so they look the same. Only the empty bind mount behaves differently.
+
+Gerald suggested opening an issue on oracle/docker-images. I'm fine either way: we can continue by mail, or I open the issue with the full evidence and we discuss it there. Whatever you prefer.
+
+Cheers,
+Stefan
+```

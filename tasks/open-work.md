@@ -48,8 +48,16 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 
 ## Wartet
 
-- [ ] Antwort Gerald Venzl / Martin Bach zum Free-Image 23.26.4 - Mail an Gerald am 2026-11-30 raus, Adresse von
-  Martin war falsch, ueber LinkedIn angefragt; Text `docs/evidence/free-23-26-4/mail-draft.md` [P2]
+- [x] Antwort Gerald Venzl zum Free-Image 23.26.4 - kam 2026-12-01: kein PM fuer die Registry-Images, Issue auf
+  GitHub (oracle/docker-images) oder Fix vorschlagen. Rueckfrage von Stefan: werden die Registry-Images 1:1 aus
+  den oeffentlichen Build-Files gebaut? (Befund: 23.26.4 = OL9 + `startPrebuilt.sh`, Repo = OL8 + 23.26.2-RPM)
+- [x] Free 23.26.4 - Build-Review A-E verifiziert (2026-12-01), Ergebnis `docs/evidence/free-23-26-4/06-build-origin.md`:
+  Registry-Images nicht 1:1 aus `main`; Prebuilt-Logik byte-gleich mit dem offenen PR #3144 (ohne Review), der
+  auch die DBCA-Templates loescht; strikte Startup-Hooks in keiner oeffentlichen Quelle. Probebau (D) nicht noetig
+- [ ] Free 23.26.4 auf oracle/docker-images melden: neues Issue (Verweis #2590, #2644, PR #3144) oder
+  Review-Kommentar in PR #3144 - Entscheid Stefan nach den Antworten von Oracle [P2]
+- [ ] Antwort Martin Bach auf die Rueckfrage vom 2026-12-01 (wie getestet: ohne Mount, Volume, Bind-Mount?
+  Mail oder Issue?) und Gerald auf die 1:1-Frage [P2]
 - [ ] audit26: Image erst nach dem Purge-Test von ora-db-audit-eng umstellen, auf dessen Zeichen (lab.env +
   rebuild; danach wiederholt ora-db-audit-eng `sql/tst_dmlddl_aud.sh`) [P2] (due: 2026-11-27)
 - [ ] seclab neu erstellen (`make up LAB=seclab`, 19c-dbca ca. 15 min) - am 2026-11-23 samt Daten geloescht
