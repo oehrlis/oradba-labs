@@ -60,8 +60,10 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
   Mail oder Issue?) und Gerald auf die 1:1-Frage [P2]
 - [ ] audit26: Image erst nach dem Purge-Test von ora-db-audit-eng umstellen, auf dessen Zeichen (lab.env +
   rebuild; danach wiederholt ora-db-audit-eng `sql/tst_dmlddl_aud.sh`) [P2] (due: 2026-11-27)
-- [ ] seclab neu erstellen (`make up LAB=seclab`, 19c-dbca ca. 15 min) - am 2026-11-23 samt Daten geloescht
-  (Entscheid Stefan); damit sind auch die Weak-States der privesc-Demo weg [P2]
+- [x] seclab neu erstellen - db19 und db26 laufen wieder (db26 am 2026-11-30 von oci-labs-ef neu erzeugt, TCPS
+  nachgewiesen)
+- [ ] seclab: Weak-States der privesc-Demo pruefen - mit dem Loeschen am 2026-11-23 weg; klaeren, ob die Demo
+  sie beim Konsumenten selbst setzt oder ob das Lab sie liefern muss [P3]
 
 ## audit26 - Rest der Migration aus ora-db-audit-eng (labs-M3)
 
