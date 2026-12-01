@@ -1,0 +1,22 @@
+# Data Pump with an Entra token - commands and output as run on 2026-12-01 (seclab db26, LABPDB1)
+# Token: service principal (client credentials), written to /tmp/entra-batch/token, one JWT on one line.
+# TNS entry (TNS_ADMIN=/tmp/entra-batch):
+#   EMPIRE_BATCH = (DESCRIPTION = (ADDRESS = (PROTOCOL = TCPS)(HOST = localhost)(PORT = 2484))
+#     (CONNECT_DATA = (SERVICE_NAME = labpdb1.oradba.ch))
+#     (SECURITY = (SSL_SERVER_DN_MATCH = ON)(TOKEN_AUTH = OAUTH)(TOKEN_LOCATION = /tmp/entra-batch)))
+# Preparation as SYS in LABPDB1 (removed afterwards):
+#   GRANT CREATE TABLE TO empire; ALTER USER empire QUOTA 10M ON users; ALTER USER empire DEFAULT TABLESPACE users;
+#   GRANT READ, WRITE ON DIRECTORY common_data TO empire;
+#   CREATE TABLE empire.deathstar_plans (id NUMBER, part VARCHAR2(30)); INSERT ... VALUES (1, 'exhaust port');
+
+$ expdp \"/@EMPIRE_BATCH\" schemas=EMPIRE directory=COMMON_DATA dumpfile=entra_empire_test.dmp logfile=entra_empire_test.log reuse_dumpfiles=yes
+Connected to: Oracle AI Database 26ai Free Release 23.26.3.0.0 - Develop, Learn, and Run for Free
+Starting "EMPIRE"."SYS_EXPORT_SCHEMA_01":  "/********@EMPIRE_BATCH" schemas=EMPIRE directory=COMMON_DATA dumpfile=entra_empire_test.dmp logfile=entra_empire_test.log reuse_dumpfiles=yes
+. . exported "EMPIRE"."DEATHSTAR_PLANS"                    5.5 KB       1 rows
+Master table "EMPIRE"."SYS_EXPORT_SCHEMA_01" successfully loaded/unloaded
+Job "EMPIRE"."SYS_EXPORT_SCHEMA_01" successfully completed at Tue Dec 1 12:08:28 2026 elapsed 0 00:00:16
+
+$ impdp \"/@EMPIRE_BATCH\" directory=COMMON_DATA dumpfile=entra_empire_test.dmp sqlfile=entra_empire_test.sql
+Master table "EMPIRE"."SYS_SQL_FILE_FULL_01" successfully loaded/unloaded
+Starting "EMPIRE"."SYS_SQL_FILE_FULL_01":  "/********@EMPIRE_BATCH" directory=COMMON_DATA dumpfile=entra_empire_test.dmp sqlfile=entra_empire_test.sql
+Job "EMPIRE"."SYS_SQL_FILE_FULL_01" successfully completed at Tue Dec 1 12:08:31 2026 elapsed 0 00:00:01
