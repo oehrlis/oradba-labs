@@ -59,11 +59,13 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 - [ ] Antwort Martin Bach auf die Rueckfrage vom 2026-12-01 (wie getestet: ohne Mount, Volume, Bind-Mount?
   Mail oder Issue?) und Gerald auf die 1:1-Frage [P2]
 - [ ] audit26: Image erst nach dem Purge-Test von ora-db-audit-eng umstellen, auf dessen Zeichen (lab.env +
-  rebuild; danach wiederholt ora-db-audit-eng `sql/tst_dmlddl_aud.sh`) [P2] (due: 2026-11-27)
+  rebuild; danach wiederholt ora-db-audit-eng `sql/tst_dmlddl_aud.sh`) [P2] [wartet: ora-db-audit-eng]
+  - Stand 2026-12-01: dort seit 2026-11-23 kein Commit, Billing- und Purge-Test offen; audit26 laeuft auf
+    `oracle-free-labs` (23.26.3 + OraDBA) - gleiche DB-Version, der Rebuild ist fuer den Sprint nicht noetig
 - [x] seclab neu erstellen - db19 und db26 laufen wieder (db26 am 2026-11-30 von oci-labs-ef neu erzeugt, TCPS
   nachgewiesen)
-- [ ] seclab: Weak-States der privesc-Demo pruefen - mit dem Loeschen am 2026-11-23 weg; klaeren, ob die Demo
-  sie beim Konsumenten selbst setzt oder ob das Lab sie liefern muss [P3]
+- [x] seclab: Weak-States der privesc-Demo - geklaert 2026-12-01: die Demo setzt sie selbst beim Konsumenten
+  (`talks/talks/oracle-privesc/demos/stage.sh weak`, `requires: seclab`); vor dem naechsten Talk dort neu aufbauen
 
 ## audit26 - Rest der Migration aus ora-db-audit-eng (labs-M3)
 
@@ -92,7 +94,7 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
   Healthcheck wie EE, 19c mit `uniaud_on`, `ENABLE_ARCHIVELOG` auch fuer Prebuilt/Seed [P2]
 - [ ] Rollen-Abschnitt in hold-my-beer, talks, oradba, ora-db-audit-eng (nach DOAG) [P2]
 - [ ] Datenbank-VM auf OCI mit oci-labs + oradba-ansible (Architektur-Entscheid 12, Variante b) [P2]
-- [ ] Host-Platte: 92 % / 37 GB frei nach dem Loeschen von seclab; `~/oradba-labs-data/audit26` bleibt bis zum
+- [ ] Host-Platte: 88 % / 53 GB frei (gemessen 2026-12-01; seclab 21 GB, audit26 11 GB); vorher 92 % / 37 GB; `~/oradba-labs-data/audit26` bleibt bis zum
   Purge-Test (2026-11-27) [P3]
 - [ ] Archiver-Stillstand im Betrieb bleibt healthy: der Healthcheck liest nur `v$database.open_mode`, eine
   suspendierte Instanz meldet READ WRITE - nur `make verify` (FRA-WARN) zeigt es [P3]
