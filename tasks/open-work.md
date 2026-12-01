@@ -51,7 +51,8 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 - [x] Antwort Gerald Venzl zum Free-Image 23.26.4 - kam 2026-12-01: kein PM fuer die Registry-Images, Issue auf
   GitHub (oracle/docker-images) oder Fix vorschlagen. Rueckfrage von Stefan: werden die Registry-Images 1:1 aus
   den oeffentlichen Build-Files gebaut? (Befund: 23.26.4 = OL9 + `startPrebuilt.sh`, Repo = OL8 + 23.26.2-RPM)
-- [x] Free 23.26.4 - Build-Review A-E verifiziert (2026-12-01), Ergebnis `docs/evidence/free-23-26-4/06-build-origin.md`:
+- [x] Free 23.26.4 - Build-Review A-E verifiziert (2026-12-01), Ergebnis
+  `docs/evidence/free-23-26-4/06-build-origin.md`:
   Registry-Images nicht 1:1 aus `main`; Prebuilt-Logik byte-gleich mit dem offenen PR #3144 (ohne Review), der
   auch die DBCA-Templates loescht; strikte Startup-Hooks in keiner oeffentlichen Quelle. Probebau (D) nicht noetig
 - [ ] Free 23.26.4 auf oracle/docker-images melden: neues Issue (Verweis #2590, #2644, PR #3144) oder
@@ -94,7 +95,7 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
   Healthcheck wie EE, 19c mit `uniaud_on`, `ENABLE_ARCHIVELOG` auch fuer Prebuilt/Seed [P2]
 - [ ] Rollen-Abschnitt in hold-my-beer, talks, oradba, ora-db-audit-eng (nach DOAG) [P2]
 - [ ] Datenbank-VM auf OCI mit oci-labs + oradba-ansible (Architektur-Entscheid 12, Variante b) [P2]
-- [ ] Host-Platte: 88 % / 53 GB frei (gemessen 2026-12-01; seclab 21 GB, audit26 11 GB); vorher 92 % / 37 GB; `~/oradba-labs-data/audit26` bleibt bis zum
-  Purge-Test (2026-11-27) [P3]
+- [ ] Host-Platte: 88 % / 53 GB frei (gemessen 2026-12-01; seclab 21 GB, audit26 11 GB), vorher 92 % / 37 GB;
+  `~/oradba-labs-data/audit26` bleibt bis zum Purge-Test von ora-db-audit-eng [P3]
 - [ ] Archiver-Stillstand im Betrieb bleibt healthy: der Healthcheck liest nur `v$database.open_mode`, eine
   suspendierte Instanz meldet READ WRITE - nur `make verify` (FRA-WARN) zeigt es [P3]
