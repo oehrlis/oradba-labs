@@ -34,6 +34,7 @@ Abbreviations for the sources used most often:
 - **Token expiry:** the session outlives the token (checked at logon only) - leavers keep open sessions.
 - **Still open:** how long the database caches the public keys, group assignment and Conditional Access (need P1),
   Windows tools.
+
 ---
 
 ## Database prerequisites
