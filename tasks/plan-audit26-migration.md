@@ -1,6 +1,6 @@
 # Plan - audit26: rest of the migration from ora-db-audit-eng (labs-M3)
 
-Status: decided in part 2026-12-01 (Stefan): 1 yes, 3 as backlog task; 2 open. Tasks: `tasks/open-work.md`,
+Status: decided 2026-12-01 (Stefan): 1 yes, 2 consumer, 3 as backlog task. Tasks: `tasks/open-work.md`,
 section "audit26 - Rest der Migration". Source: `ora-db-audit-eng/lab/db/config/auditlab/setup/` and `.../common/`,
 `ora-db-audit-eng/lab/app/`.
 
@@ -31,7 +31,7 @@ policy definitions and the audit concept (ODB naming, context, DBA/audit account
 
 1. **Decided 2026-12-01: yes.** App accounts (step 23 + app roles from 20 + passwords) in the lab, as one setup
    hook `17_create_app_users_auditpdb1.sql`, because the simulator will be a lab service
-2. Wallet credentials for the app aliases (step 35) - proposal: consumer, as a demo prerequisite in
+2. **Decided 2026-12-01: consumer.** Wallet credentials for the app aliases (step 35): as a demo prerequisite in
    ora-db-audit-eng (the lab keeps only the persistent wallet directory); lab only if more than one consumer needs
    the aliases
 3. **Decided 2026-12-01: backlog task** (`tasks/open-work.md`, Backlog). Consumer part (20 concept roles, 24,

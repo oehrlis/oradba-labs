@@ -73,7 +73,7 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 - [ ] App-Simulator (classic/paas/k8s aus `ora-db-audit-eng/lab/app`) als Service in `labs/audit26`, nach Hook 17
   [P2] (due: 2026-12-04)
 - [x] Alte Setup-Schritte 20-35 eingeordnet (`tasks/plan-audit26-migration.md`) - Entscheid Stefan 2026-12-01:
-  App-Accounts ins Lab (ja), Konzeptteil zum Konsumenten (Backlog), Wallet-Zugangsdaten (Schritt 35) noch offen
+  App-Accounts ins Lab (ja), Konzeptteil zum Konsumenten (Backlog), Wallet-Zugangsdaten (35) beim Konsumenten
 - [ ] audit26: Setup-Hook `17_create_app_users_auditpdb1.sql` - `TVD_HR_APPUSER`, `SCOTT_APPUSER`,
   `TVD_HR_APPBATCH`, `SCOTT_APPBATCH`, App-Rollen `R_DB_CONN`/`R_TVD_HR_*`/`R_SCOTT_*`, Profil `P_LAB_APP`,
   Passwoerter aus `ORACLE_PWD`; Vorlage `ora-db-audit-eng/lab/db/config/` (20 App-Teil, 23, 29); Voraussetzung
@@ -107,8 +107,9 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 - [ ] Lauf gegen Oracle-EE 26ai (`enterprise_ru:23.26.4.0`, `19.33.0.0`): nur amd64 (geprueft 2026-11-30), auf dem Mac
   nur `enterprise:19.19.0.0` arm64. Entscheid Stefan 2026-11-30: naechster Sprint baut eigene Images, Reihenfolge
   1) Free, 2) eigene EE (oradba-docker), 3) Oracle-EE - dieser Lauf erst danach, ggf. auf einem OCI-Host [P3]
-- [ ] dict26, forensics (und dict19/forensics19 bei einem Wechsel auf Oracle-Images): Healthcheck-Override,
-  `01_drop_default_pdbs.sql`, Default-Image Free 23.26.3.0 wie base26 nachziehen - nicht im Sprint KW49 [P3]
+- [x] dict26, forensics an base26 angeglichen (2026-12-01, `e4a8fc8`): Healthcheck-Override, forensics auf Free
+  23.26.3 + `01_drop_default_pdbs.sql`; snapshot und up/verify gruen. dict19/forensics19 erst bei einem Wechsel auf
+  Oracle-Images
 - [ ] oradba-docker (labs-M1) gegen `docs/setup-contract.md` bauen: Create-Pfad auch fuer Free, sperrbewusster
   Healthcheck wie EE, 19c mit `uniaud_on`, `ENABLE_ARCHIVELOG` auch fuer Prebuilt/Seed [P2]
 - [ ] Rollen-Abschnitt in hold-my-beer, talks, oradba, ora-db-audit-eng (nach DOAG) [P2]
