@@ -35,14 +35,19 @@ anything not in this table is research or assumption and is marked as such in th
 | 13 | Scheduler jobs owned by global users | `SUCCEEDED` for the shared and the exclusive user (PL/SQL job, background run) | `DBMS_SCHEDULER.RUN_JOB(..., use_current_session => FALSE)` |
 | 14 | `NOAUDIT` of a `BY user` policy | needs the same `BY` clause, ORA-46361 otherwise | `configure_entra_id.sql` rerun |
 | 15 | `UNIFIED_AUDIT_TRAIL` access | only `AUDIT_ADMIN` / `AUDIT_VIEWER`; `SELECT_CATALOG_ROLE` is not enough | `DBA_TAB_PRIVS` |
-| 16 | macOS thick client | **works** - SQL*Plus 23.26.2 from Instant Client for macOS (arm64) fetches the token itself via browser (`AZURE_INTERACTIVE`), SQLcl via `jdbc:oracle:oci8` as well; the documentation names Windows/Linux only. `MFA_METHODS` stays empty - the DB does not see Entra MFA | `TNS_ADMIN=... sqlplus /@alias`, 2026-12-01 |
-| 17 | Token expiry in an open session | **session survives** - token valid until 09:51:59 UTC, session alive until 10:41:59 UTC and a new query after 50 min past expiry succeeded; the token is checked at logon only. **Not tested:** disabling the user in Entra - that open sessions survive it is an inference from this result | service-principal session, heartbeat every 5 min, final `SELECT` after the loop - [raw/token-expiry-heartbeat.txt](raw/token-expiry-heartbeat.txt) |
+| 16 | macOS thick client | **SQL*Plus works** - SQL*Plus 23.26.2 from Instant Client for macOS (arm64) fetches the token itself via browser (`AZURE_INTERACTIVE`); the documentation names Windows/Linux only. The SQLcl `jdbc:oracle:oci8` login is no proof for OCI: SQLcl had the Java provider (`jdbc-azure`) installed. `MFA_METHODS` stays empty | `TNS_ADMIN=... sqlplus /@alias`, 2026-12-01 |
+| 17 | Token expiry in an open session | **session survives** - token valid until 09:51:59 UTC, session alive until 10:41:59 UTC and a new query after 50 min past expiry succeeded; the token is checked at logon only. Disabling in Entra: see row 18 | service-principal session, heartbeat every 5 min, final `SELECT` after the loop - [raw/token-expiry-heartbeat.txt](raw/token-expiry-heartbeat.txt) |
+| 18 | Leaver: principal disabled in Entra | Entra issues **no new token** (AADSTS7000112), but a **new DB logon with the already issued token still works** until it expires, and the **open session keeps working**. Leaver window = remaining token lifetime for new logons, unlimited for open sessions. Tested with the service principal; for users **Assumption** (same validation, token signature and expiry only) | `accountEnabled=false` on the service principal with one session held, new token request, new logon with the old token file, re-enabled afterwards |
+| 19 | Parameters only in CDB$ROOT | **not inherited** - after `RESET` in the PDB, `IDENTITY_PROVIDER_TYPE` shows `NONE` there and the token logon fails; set both parameters per PDB. PDB restart not tested | `ALTER SYSTEM SET` in root, `RESET` in `LABPDB1`, logon, restored |
+| 20 | ID token instead of access token | **rejected**, ORA-01017 (ID token: v2, `aud` = client app); not in the Unified Audit (fails before mapping). The access token from the same device-code login works | device-code flow with `openid profile <app-id-uri>/session:scope:connect`, both tokens as token file |
+| 21 | Data Pump with token | **works** - `expdp "/@alias"` and `impdp ... sqlfile=` with `TOKEN_AUTH=OAUTH` token file, jobs run as the shared schema; needs the usual privileges (`CREATE TABLE`, quota, directory) | service-principal token, test schema exported, objects removed |
+| 22 | SQL Developer Desktop 26.2 (macOS) | **not working in the lab**: JDBC thin + Azure provider JARs via `product.conf` - ORA-18726 (provider not visible to the driver's class loader); "Use OCI/Thick driver" - the connection still goes through JDBC thin (ORA-17002 PKIX), and the client test fails to start (`posix_spawn failed`). Token parameters in `sqlnet.ora` instead of the TNS entry did not help either. Use SQL Developer for VS Code | 2026-12-01, both routes |
 <!-- markdownlint-restore -->
 
 ## Not measured
 
 - Group assignment to App Roles and Conditional Access (need Entra ID P1)
 - 19c (seclab db19)
-- Windows tools (Toad, DBeaver, MSTR, ODBC)
+- Windows tools (Toad, DBeaver, MSTR, ODBC) - Toad uses OCI directly (like SQL*Plus, row 16), so plausible
 - How long the database caches the Entra signing keys
 - Coexistence of CMU and Entra in one PDB

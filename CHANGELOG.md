@@ -32,6 +32,10 @@ All notable changes to this project are documented here. Format based on
   `tasks/plan-entra-setup-script.md` (brief for the idempotent setup script)
 - Entra evidence row 17: an open token session outlives the token (50 min past expiry, new query ok) -
   `raw/token-expiry-heartbeat.txt` (`.txt`, because `*.log` is git-ignored)
+- Entra evidence rows 18-22 (2026-12-01): leaver - disabled principal keeps open sessions and can still log on
+  with an issued token; parameters in CDB$ROOT are not inherited by the PDB; ID token rejected (ORA-01017); Data
+  Pump with token works; SQL Developer Desktop not working in the lab (ORA-18726 / ORA-17002); row 16 corrected
+  (only the SQL*Plus test proves macOS OCI)
 - `docs/evidence/free-23-26-4/06-build-origin.md`: build origin of the Free 23.26.4 image (2026-12-01). The
   registry images are not built 1:1 from `main` of oracle/docker-images; the prebuilt scripts are byte-identical to
   the open, unreviewed PR #3144, which also deletes the DBCA templates; the strict startup hooks are in no public

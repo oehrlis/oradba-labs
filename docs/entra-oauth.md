@@ -31,8 +31,8 @@ Abbreviations for the sources used most often:
 - **Also lab-verified:** service-principal logon, proxy authentication (`TOKEN_GLOBAL_PROXY`), scheduler jobs
   of global users; connected-user DB links do not work; `SESSIONS_PER_USER` on a shared schema is shared by all
   mapped identities.
-- **Token expiry:** the session outlives the token (checked at logon only); **Assumption:** leavers keep open
-  sessions (no disable test).
+- **Token expiry and leavers:** the session outlives the token; after disabling in Entra the issued token still
+  allows new logons until it expires (tested with a service principal).
 - **Still open:** how long the database caches the public keys, group assignment and Conditional Access (need P1),
   Windows tools.
 
@@ -72,8 +72,8 @@ ALTER SYSTEM RESET IDENTITY_PROVIDER_TYPE;
 Sources: [IDENTITY_PROVIDER_TYPE][refrn19-type], [IDENTITY_PROVIDER_CONFIG][refrn26-config],
 [S19 configuration][s19-config]. `application_id_uri` is compared with the `aud` claim of the token.
 
-**Assumption:** a value set in CDB$ROOT is inherited by PDBs without their own value, as with other
-PDB-modifiable parameters. Not documented.
+**Lab-verified 2026-12-01:** a value set only in CDB$ROOT is **not** inherited - after `RESET` in the PDB the
+parameter shows `NONE` there and token logons fail. Set both parameters in every PDB (PDB restart not tested).
 
 ### Network and TLS
 
@@ -107,8 +107,8 @@ PDB-modifiable parameters. Not documented.
 - **Token v2:** `aud` carries only the app ID; the optional claim `upn` must be added for the interactive
   flow ([S19 configuration][s19-config]). A v2 token without `upn` or `roles` fails with
   [ORA-25725][ora-25725].
-- **Token type:** Oracle documents only the OAuth2 **access token** ([S26 intro][s26-intro]). **Assumption:**
-  ID tokens are rejected.
+- **Token type:** Oracle documents only the OAuth2 **access token** ([S26 intro][s26-intro]). Lab-verified: an ID
+  token (v2, `aud` = client app) is rejected with ORA-01017 and does not appear in the Unified Audit.
 
 ### Mapping
 
@@ -214,7 +214,7 @@ Status 2026-11-30. "Fetches token" = the client opens the browser or device-code
 | --------------------------------- | ------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------- |
 | SQL*Plus / Instant Client / OCI-C | yes                       | token file/API: 19.16+ (not 21c); fetches token: 23.4+               | `TOKEN_AUTH=AZURE_INTERACTIVE`, `AZURE_DEVICE_CODE`, `OAUTH` (file); 26ai: `AZURE_SERVICE_PRINCIPAL` with wallet                      | documented: Windows and Linux only - **lab: Instant Client 23.26.2 on macOS works too**; TCPS                               | [DR26][dr26], [OCI client credential][lnoci26]       |
 | SQLcl                             | yes, via JDBC + Azure SDK | `sdk install jdbc-azure` documented in 25.1; lab-verified 26.3       | `AZURE_INTERACTIVE` (browser + MFA) lab-verified on macOS; **Assumption:** other flows as JDBC thin                                   | no SQLcl page documents `TOKEN_AUTH`                                  | [SQLcl sdk][sqlcl-sdk], lab 2026-11-30               |
-| SQL Developer (desktop)           | not officially            | -                                                                    | only an A-Team workaround with self-built provider JARs                                                                               | MOS 3010989.1: ORA-01017 with 23.1.1+ and tokens                      | [A-Team][ateam-sqldev], [MOS 3010989.1][mos-3010989] |
+| SQL Developer (desktop)           | not officially            | -                                                                    | lab 26.2 macOS: JDBC + provider JARs ORA-18726, thick route not engaged (ORA-17002)                                                  | MOS 3010989.1: ORA-01017 with 23.1.1+ and tokens                      | [A-Team][ateam-sqldev], [MOS 3010989.1][mos-3010989] |
 | SQL Developer for VS Code         | yes                       | 25.4                                                                 | `AZURE_INTERACTIVE` via TNS entry                                                                                                     | `sdk install jdbc-azure` in the SQLcl terminal, restart VS Code; TCPS | [VS Code connect][vscode]                            |
 | JDBC thin (ojdbc)                 | yes                       | 19.16+, 21.7/21.8+, 26ai                                             | token file, `accessToken`, `setTokenSupplier`; 26ai driver: interactive, device code, client credentials, managed identity, OBO, ROPC | token file: one JWT on one line                                       | [JDBC 26ai][jjdbc26]                                 |
 | ojdbc-provider-azure              | yes                       | ojdbc 23.7+                                                          | service-principal, managed-identity, password, device-code, interactive, auto-detect                                                  | refreshes the token 1 min before expiry                               | [README][ojdbc-azure]                                |
@@ -223,7 +223,7 @@ Status 2026-11-30. "Fetches token" = the client opens the browser or device-code
 | node-oracledb                     | yes                       | `accessToken` 6.3; plugin 6.8; managed identity 26.1                 | service principal, managed identity, token file                                                                                       | `externalAuth: true`, TCPS                                            | [authentication methods][nodeora]                    |
 | Toad for Oracle                   | not documented            | -                                                                    | -                                                                                                                                     | Quest documents OAuth only for Databricks                             | [Quest KB][toad]                                     |
 | RMAN                              | no                        | -                                                                    | -                                                                                                                                     | needs SYS privileges, which Entra users cannot have                   | [S26 intro][s26-intro]                               |
-| Data Pump                         | not documented            | -                                                                    | **Assumption:** `/@alias` with `TOKEN_AUTH=OAUTH` as a mapped user                                                                    | untested                                                              | -                                                    |
+| Data Pump                         | yes (lab)                 | 26ai                                                                 | `expdp "/@alias"` with `TOKEN_AUTH=OAUTH` token file                                                                                  | lab-verified 2026-12-01, not documented                               | lab                                                  |
 <!-- markdownlint-restore -->
 
 ### Configuration keys
@@ -282,8 +282,9 @@ chmod 700 ~/.oracle/token && chmod 600 ~/.oracle/token/token
   ([access tokens][ms-tokens]); configurable 10 minutes to 1 day via policy, not for managed identities
   ([token lifetimes][ms-ctl]). An expired token fails at logon with [OCI-25708][oci-25708].
   **Lab-verified 2026-12-01:** the token is checked at logon only - a session ran 50 minutes past token expiry
-  and new queries kept working. **Assumption** (inferred, no disable test): disabling a user in Entra does not end
-  open sessions either; limit with profile `CONNECT_TIME` / `IDLE_TIME` or end sessions on the DB side.
+  and new queries kept working. **Leaver (lab, service principal disabled in Entra):** no new token from Entra,
+  but the already issued token still allows **new** DB logons until it expires, and open sessions keep working.
+  Limit with profile `CONNECT_TIME` / `IDLE_TIME`, short token lifetimes, or end sessions on the DB side.
 - **Availability:** without Entra no new tokens, so no new logons once client tokens expire - independent of
   the database key cache (**Assumption**). Plan a break-glass account (local or CMU).
 - **Platforms:** client-side Entra support is documented for Windows and Linux only ([New Features][nfcoa26]).
