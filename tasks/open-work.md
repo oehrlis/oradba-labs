@@ -70,9 +70,14 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 
 ## audit26 - Rest der Migration aus ora-db-audit-eng (labs-M3)
 
-- [ ] App-Simulator (classic/paas/k8s aus `ora-db-audit-eng/lab/app`) als Service in `labs/audit26` [P2] (due: 2026-12-04)
-- [ ] Alte Setup-Schritte 20-35 einordnen: Rollen, DBA-/Audit-User, ODBDBA-Kontext - Lab (`common/`) oder
-  Demo beim Konsumenten; Policy-SQL bleibt in `ora-db-audit-eng/sql/` [P2] (due: 2026-12-04)
+- [ ] App-Simulator (classic/paas/k8s aus `ora-db-audit-eng/lab/app`) als Service in `labs/audit26`, nach Hook 17
+  [P2] (due: 2026-12-04)
+- [x] Alte Setup-Schritte 20-35 eingeordnet (`tasks/plan-audit26-migration.md`) - Entscheid Stefan 2026-12-01:
+  App-Accounts ins Lab (ja), Konzeptteil zum Konsumenten (Backlog), Wallet-Zugangsdaten (Schritt 35) noch offen
+- [ ] audit26: Setup-Hook `17_create_app_users_auditpdb1.sql` - `TVD_HR_APPUSER`, `SCOTT_APPUSER`,
+  `TVD_HR_APPBATCH`, `SCOTT_APPBATCH`, App-Rollen `R_DB_CONN`/`R_TVD_HR_*`/`R_SCOTT_*`, Profil `P_LAB_APP`,
+  Passwoerter aus `ORACLE_PWD`; Vorlage `ora-db-audit-eng/lab/db/config/` (20 App-Teil, 23, 29); Voraussetzung
+  fuer den App-Simulator; Test erst mit dem audit26-Rebuild (geteiltes Lab) [P2] (due: 2026-12-04)
 - [ ] `ora-db-audit-eng/lab` abloesen (Makefile `lab-*` auf `make ... LAB=audit26`, `lab/` per `git rm`,
   CHANGELOG `Removed`), Migrationstabelle in `~/notes/prompts/lab-architecture.md` nachfuehren [P2] (due: 2026-12-04)
 
@@ -110,5 +115,15 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 - [ ] Datenbank-VM auf OCI mit oci-labs + oradba-ansible (Architektur-Entscheid 12, Variante b) [P2]
 - [ ] Host-Platte: 88 % / 53 GB frei (gemessen 2026-12-01; seclab 21 GB, audit26 11 GB), vorher 92 % / 37 GB;
   `~/oradba-labs-data/audit26` bleibt bis zum Purge-Test von ora-db-audit-eng [P3]
+- [ ] ora-db-audit-eng: Konzeptteil als Demo-Setup auf audit26 bauen [P2] [wartet: ora-db-audit-eng]
+  - Was: ODB-Konzept-Rollen (Teil von Schritt 20), `C##ODB_DBA1/2` (24), `C##ODB_AUDIT1/2` (25), ODB-Policies
+    anlegen und aktivieren (30, 31), Schema ODBDBA (32), Kontext `ODB_AUDIT_CTX` + `AUDIT CONTEXT` (33, 34)
+  - Wo: Repo ora-db-audit-eng, in `sql/` (Policy-SQL ist dort schon die einzige Quelle), Kopfzeile
+    `requires: audit26`; ausgefuehrt in einer ora-db-audit-eng-Session, nicht hier
+  - Wie: ein Setup-Skript, das gegen `audit26-db26` laeuft (docker exec, SID-Fallback wie `labctl.sh`), mit
+    Cleanup-Gegenstueck (NOAUDIT zu jedem AUDIT, DROP); alternativ `make reset LAB=audit26` als Cleanup
+  - Wann: nach dem Purge- und DS$ADMIN-Test dort und nachdem Hook 17 (App-Accounts) im Lab ist; vor
+    "`ora-db-audit-eng/lab` abloesen" - das haengt daran
+  - Uebergabe: Task in `~/notes` mit Praefix `ora-db-audit-eng:` (forge remind zeigt ihn dort)
 - [ ] Archiver-Stillstand im Betrieb bleibt healthy: der Healthcheck liest nur `v$database.open_mode`, eine
   suspendierte Instanz meldet READ WRITE - nur `make verify` (FRA-WARN) zeigt es [P3]
