@@ -57,6 +57,11 @@ All notable changes to this project are documented here. Format based on
 
 ### Changed
 
+- dict26 and forensics aligned with base26 (2026-12-01): healthcheck override in both compose files (no sqlplus
+  probe while DBCA runs, ORA-12721); forensics on plain Free 23.26.3.0 instead of `oracle-free-labs`, setup hook
+  `01_drop_pdb_freepdb1.sql` -> `01_drop_default_pdbs.sql`. dict26 keeps `FREEPDB1` (snapshot target). Tested:
+  `make snapshot LAB=dict26` green with all cleanup checks (2:32), `make up LAB=forensics` green incl. verify (2:28,
+  only `PDB$SEED` and `FXPDB1`), then `make down LAB=forensics PURGE=1`
 - base26, dv26, audit26: `01_drop_pdb_freepdb1.sql` -> `01_drop_default_pdbs.sql`, drops `FREEPDB1` (Free) and
   `ORCLPDB1` (EE) if present. Tested on the official EE image `enterprise:19.19.0.0` (arm64): base26 green except
   Unified Auditing pure mode (19c mixed mode, an image matter)

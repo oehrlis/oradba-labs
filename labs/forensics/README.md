@@ -1,8 +1,8 @@
 # forensics - Oracle AI Database 26ai Free, CDB FREE + FXPDB1
 
 Throwaway lab for Oracle forensics and data-recovery recipes (delphi-oradba
-`topics/forensics/recipes/`). Free 23.26.3 with OraDBA (23.26.4 cannot create a new
-database), `FREEPDB1` dropped, PDB `FXPDB1` with the `base26` configuration, archivelog
+`topics/forensics/recipes/`). Oracle Free 23.26.3 (23.26.4 cannot create a new
+database, `docs/setup-contract.md`), image default PDB dropped, PDB `FXPDB1` with the `base26` configuration, archivelog
 mode, minimal supplemental logging and a small tablespace `FX_DATA` (one datafile) as the
 object of single-datafile extraction recipes.
 
@@ -13,7 +13,7 @@ lab (`base19`, `base26`, `seclab`, `audit26`).
 <!-- markdownlint-disable MD013 MD060 -->
 | Item | Value |
 | --- | --- |
-| Image | `oracle-free-labs:latest` (Free 23.26.3 + OraDBA, `make build` in oracle-free-labs) |
+| Image | `container-registry.oracle.com/database/free:23.26.3.0` (Oracle image, healthcheck override as base26) |
 | Port | `127.0.0.1:1576` -> 1521 |
 | PDB | `FXPDB1` (SCOTT, TVD_HR, tablespaces `USERS`, `FX_DATA`) |
 | Logging | `ARCHIVELOG`, minimal supplemental logging (`02_supplemental_logging.sql`) |
