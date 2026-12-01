@@ -1,8 +1,7 @@
 # Issue draft - oracle/docker-images, Free 23.26.4.0
 
-Status: draft 2026-12-01, not posted. Target: new issue on
-[oracle/docker-images](https://github.com/oracle/docker-images/issues), or the root-cause part as a review comment
-on [PR #3144](https://github.com/oracle/docker-images/pull/3144) - Stefan decides after the answers from Oracle.
+Status: posted 2026-12-01 as [oracle/docker-images#3161](https://github.com/oracle/docker-images/issues/3161)
+(text below the line, unchanged); Gerald Venzl and Martin Bach both suggested an issue.
 Every statement is backed by `06-build-origin.md`, `02-dbca-template.md` and `03-startup.md` in this folder.
 
 Title: Free 23.26.4.0: empty bind-mounted oradata gets the prebuilt database, setup scripts never run (regression

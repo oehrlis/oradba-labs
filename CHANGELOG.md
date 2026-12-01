@@ -49,7 +49,7 @@ All notable changes to this project are documented here. Format based on
   sent to Oracle (23.26.4: no `SETUP-RAN` after 31 s, 23.26.3: `SETUP-RAN` after 107 s), where an issue or fix
   goes. README: claim 6, claim 2b documented upstream, claim 5 refined; `mail-draft.md`: answers and follow-up
 - `docs/evidence/free-23-26-4/issue-draft.md`: draft issue for oracle/docker-images (empty bind mount gets the
-  prebuilt database, setup scripts never run; silent stop on a failing startup script), not posted
+  prebuilt database, setup scripts never run; silent stop on a failing startup script), posted 2026-12-01 as oracle/docker-images#3161
 - seclab db26: optional TCPS and Microsoft Entra ID token logon. `common/scripts/enable_tcps.sh` (startup hook
   `05_enable_tcps.sh`, `LAB_TCPS=true`) calls the image's `configTcps.sh` once and keeps the certificate across
   restarts; host port `DB26_TCPS_PORT` (1578). `common/scripts/configure_entra_id.sh` with `configure_entra_id.sql`

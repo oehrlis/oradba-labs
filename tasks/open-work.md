@@ -55,8 +55,9 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
   `docs/evidence/free-23-26-4/06-build-origin.md`:
   Registry-Images nicht 1:1 aus `main`; Prebuilt-Logik byte-gleich mit dem offenen PR #3144 (ohne Review), der
   auch die DBCA-Templates loescht; strikte Startup-Hooks in keiner oeffentlichen Quelle. Probebau (D) nicht noetig
-- [ ] Free 23.26.4 auf oracle/docker-images melden: neues Issue (Verweis #2590, #2644, PR #3144) oder
-  Review-Kommentar in PR #3144 - beide von Oracle sagen Issue; posten nach Go von Stefan [P2]
+- [x] Free 23.26.4 auf oracle/docker-images gemeldet: Issue #3161 (2026-12-01, Verweis #2590, #2644, PR #3144)
+- [ ] Issue oracle/docker-images#3161 verfolgen: Rueckfragen beantworten, bei einem Fix den Lab-Pin (23.26.3.0)
+  pruefen [P3]
 - [x] Antwort Martin Bach (2026-12-01): Issue, wie Gerald vorschlaegt; wie er getestet hat, sagt er nicht.
   Geralds Antwort auf die 1:1-Frage ist nicht noetig, `06-build-origin.md` belegt sie (nicht 1:1)
 - [ ] audit26: Image erst nach dem Purge-Test von ora-db-audit-eng umstellen, auf dessen Zeichen (lab.env +
