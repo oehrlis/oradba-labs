@@ -70,8 +70,9 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 
 ## audit26 - Rest der Migration aus ora-db-audit-eng (labs-M3)
 
-- [ ] App-Simulator (classic/paas/k8s aus `ora-db-audit-eng/lab/app`) als Service in `labs/audit26`, nach Hook 17
-  [P2] (due: 2026-12-04)
+- [x] App-Simulator als Service in `labs/audit26` (2026-12-01): `labs/audit26/app/`, Profil `app`
+  (`COMPOSE_PROFILES=app`), Netz `172.28.0.0/24`, classic fest `172.28.0.21`; auf forensics getestet. Im echten
+  audit26 erst mit dem Rebuild (Netzwechsel erzeugt den DB-Container neu, Daten bleiben)
 - [x] Alte Setup-Schritte 20-35 eingeordnet (`tasks/plan-audit26-migration.md`) - Entscheid Stefan 2026-12-01:
   App-Accounts ins Lab (ja), Konzeptteil zum Konsumenten (Backlog), Wallet-Zugangsdaten (35) beim Konsumenten
 - [x] audit26: Setup-Hook `17_create_app_users_auditpdb1.sh` + `common/scripts/create_app_users.sql` (2026-12-01):

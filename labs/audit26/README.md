@@ -4,7 +4,7 @@ The Unified Auditing lab on top of `base26`: same image and core configuration, 
 schemas and lab accounts but **no lab-owned audit policies**. Demos bring and remove their own policies, so every
 measurement (record counts per policy, user, action) starts from a known state. This is the database part of the
 planned migration of `ora-db-audit-eng/lab` (M3, see [../../docs/architecture.md](../../docs/architecture.md)); the
-application simulator follows in M3.
+application simulator is in [app/](app/README.md) (opt-in, `COMPOSE_PROFILES=app`).
 
 | Item | Value |
 | --- | --- |

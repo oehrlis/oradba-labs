@@ -7,10 +7,19 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- audit26: app simulator from `ora-db-audit-eng/lab/app` as lab services (2026-12-01) - `labs/audit26/app/`,
+  services `app-classic` (TVD_HR, fixed `172.28.0.21`), `app-paas` (SCOTT, replicas), `app-k8s-1..3` (pod-style
+  hostnames), opt-in with `COMPOSE_PROFILES=app` in `lab.env` (decision Stefan). Lab network `172.28.0.0/24`, DB at
+  `172.28.0.10`, so the `IP_ADDRESS` / `HOST` conditions of ora-db-audit-eng work unchanged. `simulate.py` reads
+  valid TVD_HR job and department keys at runtime (the lab TVD_HR data differs; fixed keys failed with ORA-02291).
+  Tested against forensics/FXPDB1: classic and k8s-1 containers, logins, DML, failed logins (1017) and refused DDL
+  (1031) in the audit trail with the expected hosts; compose config with and without the profile. The off-path
+  demo stays with ora-db-audit-eng
 - audit26: application accounts for the app simulator (2026-12-01) - setup hook `17_create_app_users_auditpdb1.sh`
   with `common/scripts/create_app_users.sql`: `TVD_HR_APPUSER`, `SCOTT_APPUSER`, `TVD_HR_APPBATCH`,
   `SCOTT_APPBATCH`, roles `R_DB_CONN` and `R_<SCHEMA>_RD/_RW/_BATCH` (grants on all tables, views, sequences),
-  profile `P_LAB_APP` (no lockout, also for the schema owners), password `LAB_APP_PWD` in `lab.env`. Rerunnable.
+  profile `P_LAB_APP` (no lockout, also for the schema owners), password `LAB_APP_PWD` in `lab.env`. Rerunnable,
+  also while the simulator is connected (accounts are altered, never dropped - DROP failed with ORA-01940).
   Tested on forensics/FXPDB1: two runs, listener logins, DML allowed, DDL refused. In audit26 with the next rebuild.
   Classification of the old steps 20-35: `tasks/plan-audit26-migration.md`
 - `docs/entra-oauth.md`: Oracle Database logon with Microsoft Entra ID OAuth2 tokens (19c/26ai) - prerequisites,

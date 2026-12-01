@@ -5,8 +5,29 @@
 # Contract: Oracle container pattern (E8). Storage: LAB_STORAGE=bind|volume (E9),
 # the DB*_DATA / DB*_ORADATA variables are set by common/scripts/labctl.sh.
 # Image, version, ports and passwords: lab.env (copy of lab.env.example)
+# App simulator (classic/paas/k8s, from ora-db-audit-eng lab/app): opt-in with
+# COMPOSE_PROFILES=app in lab.env. Own subnet 172.28.0.0/24 so that app-classic
+# has the fixed address the IP_ADDRESS conditions of ora-db-audit-eng expect.
 # ------------------------------------------------------------------------------
 name: oradba-labs-audit26
+
+x-app-env: &app-env
+  DB_HOST: db26
+  DB_PORT: "1521"
+  DB_SERVICE: auditpdb1.oradba.ch
+  APP_PASSWORD: ${LAB_APP_PWD}
+  SIMULATE_INTERVAL: ${APP_SIM_INTERVAL:-30}
+  TZ: ${TZ}
+
+x-app-base: &app-base
+  build:
+    context: ./app
+  image: oradba-labs-audit26-app:local
+  profiles: ["app"]
+  restart: "no"
+  depends_on:
+    db26:
+      condition: service_healthy
 
 services:
   db26:
@@ -32,6 +53,9 @@ services:
       - ./startup/db26:/opt/oracle/scripts/startup:ro
     ports:
       - "127.0.0.1:${DB26_PORT}:1521"
+    networks:
+      audit26:
+        ipv4_address: 172.28.0.10
     mem_limit: ${DB26_MEM}
     # Image healthcheck, but no sqlplus session while DBCA runs: Docker probes every ~5 s during the start
     # period, a session during "Altering charactersets" fails DBCA with ORA-12721 (docs/setup-contract.md).
@@ -39,6 +63,69 @@ services:
     # [d]bca does not match this command line itself. Interval and start period come from the image.
     healthcheck:
       test: ["CMD-SHELL", "pgrep -f '[d]bca' >/dev/null && exit 1; for f in \"$$ORACLE_BASE/$${CHECK_DB_LOCK_FILE:-none}\" \"$${SCRIPT_BASE_DIR:-$$ORACLE_BASE}/$$CHECK_DB_FILE\"; do [ -x \"$$f\" ] && exec \"$$f\" >/dev/null; done; exit 1"]
+
+  # App simulator classic (TVD_HR): on-prem application with a known fixed IP, single instance
+  app-classic:
+    <<: *app-base
+    container_name: audit26-app-classic
+    hostname: app-classic
+    environment:
+      <<: *app-env
+      APP_USER: TVD_HR_APPUSER
+      SIMULATE_SCHEMA: tvd_hr
+    networks:
+      audit26:
+        ipv4_address: 172.28.0.21
+
+  # App simulator PaaS (SCOTT): dynamic IPs, scalable; all replicas share the hostname app-paas
+  app-paas:
+    <<: *app-base
+    hostname: app-paas
+    deploy:
+      replicas: ${APP_PAAS_REPLICAS:-1}
+    environment:
+      <<: *app-env
+      APP_USER: SCOTT_APPUSER
+      SIMULATE_SCHEMA: scott
+    networks:
+      - audit26
+
+  # App simulator K8s (SCOTT): fixed pod-style hostnames odb-svc-<10>-<5> (sethostname needs CAP_SYS_ADMIN)
+  app-k8s-1:
+    <<: *app-base
+    hostname: odb-svc-a1b2c3d4e5-f6g7h
+    environment:
+      <<: *app-env
+      APP_USER: SCOTT_APPUSER
+      SIMULATE_SCHEMA: scott
+    networks:
+      - audit26
+
+  app-k8s-2:
+    <<: *app-base
+    hostname: odb-svc-b2c3d4e5f6-g7h8i
+    environment:
+      <<: *app-env
+      APP_USER: SCOTT_APPUSER
+      SIMULATE_SCHEMA: scott
+    networks:
+      - audit26
+
+  app-k8s-3:
+    <<: *app-base
+    hostname: odb-svc-c3d4e5f6g7-h8i9j
+    environment:
+      <<: *app-env
+      APP_USER: SCOTT_APPUSER
+      SIMULATE_SCHEMA: scott
+    networks:
+      - audit26
+
+networks:
+  audit26:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
 
 # used only with LAB_STORAGE=volume
 volumes:

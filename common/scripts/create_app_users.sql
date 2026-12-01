@@ -5,7 +5,7 @@
 --  Author....: Stefan Oehrli (oes) stefan.oehrli@oradba.ch
 --  Editor....: Stefan Oehrli
 --  Date......: 2026-12-01
---  Revision..: 0.1.0
+--  Revision..: 0.2.0
 --  Purpose...: Create the application accounts of the sample schemas TVD_HR and
 --              SCOTT in the current PDB, for an application simulator:
 --              TVD_HR_APPUSER / SCOTT_APPUSER   (R_DB_CONN + R_<SCHEMA>_RW)
@@ -21,8 +21,9 @@
 --              - &1 = password of the four application accounts.
 --              - Requires the schemas TVD_HR and SCOTT (create_tvd_hr.sql,
 --                create_scott.sql) - fails if one is missing.
---              - Rerunnable: roles and profile are kept and completed, the
---                four accounts are dropped and recreated.
+--              - Rerunnable, also while the simulator is connected: roles,
+--                profile and accounts are kept and completed (password,
+--                profile, grants), never dropped.
 --              - Audit-concept roles and accounts (schema owner roles, DBA and
 --                audit users, developer users) belong to the consumer's demo
 --                setup, not to the lab (tasks/plan-audit26-migration.md).
@@ -74,6 +75,20 @@ DECLARE
     exec_ddl('ALTER USER ' || p_schema || ' PROFILE P_LAB_APP');
     dbms_output.put_line('  roles R_' || p_schema || '_RD/_RW/_BATCH granted, ' || p_schema || ' -> P_LAB_APP');
   END grant_schema;
+
+  -- existing accounts are altered, not dropped: a connected simulator would block DROP USER (ORA-01940)
+  PROCEDURE ensure_app_user(p_user IN VARCHAR2, p_role IN VARCHAR2) IS
+  BEGIN
+    SELECT COUNT(*) INTO l_count FROM dba_users WHERE username = p_user;
+    IF l_count = 0 THEN
+      exec_ddl('CREATE USER ' || p_user || ' IDENTIFIED BY "&&app_pwd" DEFAULT TABLESPACE users PROFILE p_lab_app');
+      dbms_output.put_line('  created ' || p_user);
+    ELSE
+      exec_ddl('ALTER USER ' || p_user || ' IDENTIFIED BY "&&app_pwd" PROFILE p_lab_app ACCOUNT UNLOCK');
+      dbms_output.put_line('  updated ' || p_user);
+    END IF;
+    exec_ddl('GRANT r_db_conn, ' || p_role || ' TO ' || p_user);
+  END ensure_app_user;
 BEGIN
   SELECT COUNT(*) INTO l_count FROM dba_profiles WHERE profile = 'P_LAB_APP';
   IF l_count = 0 THEN
@@ -88,21 +103,12 @@ BEGIN
   grant_schema('TVD_HR');
   grant_schema('SCOTT');
 
-  FOR u IN (SELECT username FROM dba_users
-            WHERE username IN ('TVD_HR_APPUSER', 'SCOTT_APPUSER', 'TVD_HR_APPBATCH', 'SCOTT_APPBATCH')) LOOP
-    exec_ddl('DROP USER ' || u.username || ' CASCADE');
-  END LOOP;
+  ensure_app_user('TVD_HR_APPUSER', 'R_TVD_HR_RW');
+  ensure_app_user('SCOTT_APPUSER', 'R_SCOTT_RW');
+  ensure_app_user('TVD_HR_APPBATCH', 'R_TVD_HR_BATCH');
+  ensure_app_user('SCOTT_APPBATCH', 'R_SCOTT_BATCH');
 END;
 /
-
-CREATE USER tvd_hr_appuser IDENTIFIED BY "&&app_pwd" DEFAULT TABLESPACE users PROFILE p_lab_app;
-GRANT r_db_conn, r_tvd_hr_rw TO tvd_hr_appuser;
-CREATE USER scott_appuser IDENTIFIED BY "&&app_pwd" DEFAULT TABLESPACE users PROFILE p_lab_app;
-GRANT r_db_conn, r_scott_rw TO scott_appuser;
-CREATE USER tvd_hr_appbatch IDENTIFIED BY "&&app_pwd" DEFAULT TABLESPACE users PROFILE p_lab_app;
-GRANT r_db_conn, r_tvd_hr_batch TO tvd_hr_appbatch;
-CREATE USER scott_appbatch IDENTIFIED BY "&&app_pwd" DEFAULT TABLESPACE users PROFILE p_lab_app;
-GRANT r_db_conn, r_scott_batch TO scott_appbatch;
 
 UNDEFINE app_pwd
 -- EOF ---------------------------------------------------------------------

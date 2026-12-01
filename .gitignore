@@ -23,3 +23,7 @@ compose.override.yml
 !common/config/*.env
 # Throwaway work directories (evidence runs, bind mounts)
 .work/
+
+# Python bytecode (app simulator)
+__pycache__/
+*.pyc
