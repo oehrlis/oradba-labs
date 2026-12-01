@@ -36,6 +36,9 @@ All notable changes to this project are documented here. Format based on
   with an issued token; parameters in CDB$ROOT are not inherited by the PDB; ID token rejected (ORA-01017); Data
   Pump with token works; SQL Developer Desktop inconclusive (JDBC route ORA-18726, thick route to test); row 16 corrected
   (only the SQL*Plus test proves macOS OCI)
+- Entra evidence row 22 measured (2026-12-01): SQL Developer Desktop 26.2 on macOS works with the thick driver
+  (`jdbcoci` 23.26.2, browser login, `TOKEN_GLOBAL`); macOS prerequisites documented (`jspawnhelper` exec bit,
+  `java.library.path` in `product.conf`, `TNS_ADMIN`); client matrix and backlog updated, Toad task now macOS or Windows
 - `docs/evidence/free-23-26-4/06-build-origin.md`: build origin of the Free 23.26.4 image (2026-12-01). The
   registry images are not built 1:1 from `main` of oracle/docker-images; the prebuilt scripts are byte-identical to
   the open, unreviewed PR #3144, which also deletes the DBCA templates; the strict startup hooks are in no public

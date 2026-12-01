@@ -96,11 +96,7 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 - [ ] Entra ID P2-Testversion im Lab-Tenant aktivieren, Gruppen-Zuweisung auf App Role plus Conditional Access
   (MFA nur fuer die DB-App) testen - die Testversion laeuft 30 Tage, an einen PoC-Termin koppeln wenn bekannt [P2]
   (due: 2026-12-16)
-- [ ] SQL Developer Desktop 26.2 mit Thick-Treiber im Detail testen: welcher Lauf hat funktioniert (Alias
-  `SECLAB_ENTRA` mit SECURITY-Teil oder `SECLAB_ENTRA_OCI` + Token-Parameter in `sqlnet.ora`), Start aus Terminal
-  mit `TNS_ADMIN`, Treiber-Nachweis (`SYS_CONTEXT('USERENV','CLIENT_DRIVER')`), JDBC-Provider-JARs nicht im Pfad;
-  Ergebnis Evidence Zeile 22 und Client-Matrix [P2] (due: 2026-12-04)
-- [ ] Toad unter Windows mit Instant Client 23.x/26ai und Token-Parametern in `sqlnet.ora` (OCI wie SQL*Plus,
+- [ ] Toad (macOS oder Windows) mit Instant Client 23.x/26ai und Token-Parametern in `sqlnet.ora` (OCI wie SQL*Plus,
   Evidence 16/22) - im Kunden-PoC (AVD) oder auf einer Windows-VM [P3]
 - [ ] Key-Cache und Entra-Ausfall: nach einem Login ausgehend 443 im Container sperren, neue Logins mit gueltigem
   Token, Dauer bis zum Fehler messen - Evidence-Zeile 22 [P2] (due: 2026-12-09)
