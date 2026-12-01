@@ -74,10 +74,11 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
   [P2] (due: 2026-12-04)
 - [x] Alte Setup-Schritte 20-35 eingeordnet (`tasks/plan-audit26-migration.md`) - Entscheid Stefan 2026-12-01:
   App-Accounts ins Lab (ja), Konzeptteil zum Konsumenten (Backlog), Wallet-Zugangsdaten (35) beim Konsumenten
-- [ ] audit26: Setup-Hook `17_create_app_users_auditpdb1.sql` - `TVD_HR_APPUSER`, `SCOTT_APPUSER`,
-  `TVD_HR_APPBATCH`, `SCOTT_APPBATCH`, App-Rollen `R_DB_CONN`/`R_TVD_HR_*`/`R_SCOTT_*`, Profil `P_LAB_APP`,
-  Passwoerter aus `ORACLE_PWD`; Vorlage `ora-db-audit-eng/lab/db/config/` (20 App-Teil, 23, 29); Voraussetzung
-  fuer den App-Simulator; Test erst mit dem audit26-Rebuild (geteiltes Lab) [P2] (due: 2026-12-04)
+- [x] audit26: Setup-Hook `17_create_app_users_auditpdb1.sh` + `common/scripts/create_app_users.sql` (2026-12-01):
+  vier App-User, Rollen `R_DB_CONN`/`R_<SCHEMA>_RD/_RW/_BATCH` (Grants dynamisch), Profil `P_LAB_APP`, Passwort
+  `LAB_APP_PWD`. Getestet auf forensics/FXPDB1 (zweimal, Logins, DML ja, DDL ORA-01031); im audit26-Hook erst mit
+  dem Rebuild - bis dahin fehlt `LAB_APP_PWD` im lokalen lab.env, `make up LAB=audit26` ergaenzt es und erzeugt
+  den Container neu (Daten bleiben)
 - [ ] `ora-db-audit-eng/lab` abloesen (Makefile `lab-*` auf `make ... LAB=audit26`, `lab/` per `git rm`,
   CHANGELOG `Removed`), Migrationstabelle in `~/notes/prompts/lab-architecture.md` nachfuehren [P2] (due: 2026-12-04)
 

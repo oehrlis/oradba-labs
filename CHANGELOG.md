@@ -7,6 +7,12 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- audit26: application accounts for the app simulator (2026-12-01) - setup hook `17_create_app_users_auditpdb1.sh`
+  with `common/scripts/create_app_users.sql`: `TVD_HR_APPUSER`, `SCOTT_APPUSER`, `TVD_HR_APPBATCH`,
+  `SCOTT_APPBATCH`, roles `R_DB_CONN` and `R_<SCHEMA>_RD/_RW/_BATCH` (grants on all tables, views, sequences),
+  profile `P_LAB_APP` (no lockout, also for the schema owners), password `LAB_APP_PWD` in `lab.env`. Rerunnable.
+  Tested on forensics/FXPDB1: two runs, listener logins, DML allowed, DDL refused. In audit26 with the next rebuild.
+  Classification of the old steps 20-35: `tasks/plan-audit26-migration.md`
 - `docs/entra-oauth.md`: Oracle Database logon with Microsoft Entra ID OAuth2 tokens (19c/26ai) - prerequisites,
   Entra setup, client matrix, limits, comparison with Kerberos + CMU, test-tenant guide, lab result. Moved from
   oci-labs `docs/runbook-entra-oauth.md` on 2026-12-01 (the lab lives here)

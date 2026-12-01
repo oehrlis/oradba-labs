@@ -20,6 +20,7 @@ services:
       TZ: ${TZ}
       LAB_ADMIN_PWD: ${LAB_ADMIN_PWD}
       LAB_USER_PWD: ${LAB_USER_PWD}
+      LAB_APP_PWD: ${LAB_APP_PWD}
     volumes:
       - ${DB26_ORADATA}:/opt/oracle/oradata${LAB_VOLOPT:-}
       - ${DB26_DBCONFIG}:/opt/oracle/dbconfig${LAB_VOLOPT:-}

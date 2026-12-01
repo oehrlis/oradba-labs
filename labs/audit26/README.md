@@ -13,6 +13,7 @@ application simulator follows in M3.
 | Port | `127.0.0.1:1573` -> 1521 |
 | Container | `audit26-db26` |
 | Accounts in `AUDITPDB1` | `SCOTT`, `TVD_HR` (schema-only), `LAB_ADMIN` (DBA in the PDB), `LAB_USER` (CREATE SESSION) |
+| App accounts in `AUDITPDB1` | `TVD_HR_APPUSER`, `SCOTT_APPUSER` (RW), `TVD_HR_APPBATCH`, `SCOTT_APPBATCH` (batch), password `LAB_APP_PWD`, profile `P_LAB_APP` (no lockout) - for the app simulator |
 
 What the lab sets up:
 

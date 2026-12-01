@@ -30,7 +30,8 @@ policy definitions and the audit concept (ODB naming, context, DBA/audit account
 ## Open decisions (Stefan)
 
 1. **Decided 2026-12-01: yes.** App accounts (step 23 + app roles from 20 + passwords) in the lab, as one setup
-   hook `17_create_app_users_auditpdb1.sql`, because the simulator will be a lab service
+   hook `17_create_app_users_auditpdb1.sh` (built 2026-12-01, password `LAB_APP_PWD` like the other lab accounts
+   instead of `ORACLE_PWD`), because the simulator will be a lab service
 2. **Decided 2026-12-01: consumer.** Wallet credentials for the app aliases (step 35): as a demo prerequisite in
    ora-db-audit-eng (the lab keeps only the persistent wallet directory); lab only if more than one consumer needs
    the aliases
