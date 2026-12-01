@@ -31,8 +31,8 @@ Abbreviations for the sources used most often:
 - **Also lab-verified:** service-principal logon, proxy authentication (`TOKEN_GLOBAL_PROXY`), scheduler jobs
   of global users; connected-user DB links do not work; `SESSIONS_PER_USER` on a shared schema is shared by all
   mapped identities.
-- **Still open:** session behaviour after the token expires (running), how long the database caches the public
-  keys, group assignment and Conditional Access (need P1), Windows tools.
+- **Token expiry:** the session outlives the token (checked at logon only) - leavers keep open sessions.
+- **Still open:** how long the database caches the public keys, group assignment and Conditional Access (need P1), Windows tools.
 
 ---
 
@@ -278,7 +278,9 @@ chmod 700 ~/.oracle/token && chmod 600 ~/.oracle/token/token
 - **Token lifetime:** Entra default 60-90 minutes (random), with Continuous Access Evaluation 20-28 hours
   ([access tokens][ms-tokens]); configurable 10 minutes to 1 day via policy, not for managed identities
   ([token lifetimes][ms-ctl]). An expired token fails at logon with [OCI-25708][oci-25708].
-  **Assumption:** the token is checked only at logon and the session continues after expiry.
+  **Lab-verified 2026-12-01:** the token is checked at logon only - a session ran 50 minutes past token expiry
+  and new queries kept working. Disabling a user in Entra therefore does not end open sessions; limit with profile
+  `CONNECT_TIME` / `IDLE_TIME` or end sessions on the DB side.
 - **Availability:** without Entra no new tokens, so no new logons once client tokens expire - independent of
   the database key cache (**Assumption**). Plan a break-glass account (local or CMU).
 - **Platforms:** client-side Entra support is documented for Windows and Linux only ([New Features][nfcoa26]).
@@ -427,8 +429,8 @@ Steps 1-7 done in about half a day (estimate: 2.5 d for the same scope). Impleme
 - **Limits tests (2026-12-01, service principal, no browser):** proxy authentication works
   (`TOKEN_GLOBAL_PROXY`), connected-user DB link fails (ORA-01017), scheduler jobs of global users succeed - details
   in "Limits".
-- **Token expiry:** a service-principal session was opened 2026-12-01 ~08:50 UTC with a token valid until 09:51
-  UTC and keeps a heartbeat until ~10:40 UTC - result to be added (`hb.log` in the container).
+- **Token expiry (2026-12-01):** service-principal session with a token valid until 09:51 UTC, heartbeat until
+  10:41 UTC, new query after expiry succeeded - the session outlives the token (evidence row 17).
 - **Not yet tested:** group assignment and Conditional Access (P1 trial), 19c (seclab db19), Toad/DBeaver/MSTR
   (Windows clients).
 

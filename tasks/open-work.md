@@ -92,9 +92,6 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 
 ## Entra ID OAuth (docs/entra-oauth.md, seclab db26)
 
-- [ ] Token-Ablauf auswerten: Heartbeat-Session (Service Principal, Token bis 09:51 UTC) in seclab-db26,
-  `docker exec seclab-db26 cat /tmp/entra-batch/hb.log` nach 10:45 UTC, Ergebnis nach
-  `docs/evidence/entra-oauth-2026-12/` (Zeile 17) und `docs/entra-oauth.md` [P1] [QW] (due: 2026-12-01)
 - [ ] Entra ID P2-Testversion im Lab-Tenant aktivieren, Gruppen-Zuweisung auf App Role plus Conditional Access
   (MFA nur fuer die DB-App) testen - die Testversion laeuft 30 Tage, an einen PoC-Termin koppeln wenn bekannt [P2]
   (due: 2026-12-16)
