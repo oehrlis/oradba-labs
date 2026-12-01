@@ -36,7 +36,7 @@ anything not in this table is research or assumption and is marked as such in th
 | 14 | `NOAUDIT` of a `BY user` policy | needs the same `BY` clause, ORA-46361 otherwise | `configure_entra_id.sql` rerun |
 | 15 | `UNIFIED_AUDIT_TRAIL` access | only `AUDIT_ADMIN` / `AUDIT_VIEWER`; `SELECT_CATALOG_ROLE` is not enough | `DBA_TAB_PRIVS` |
 | 16 | macOS thick client | **works** - SQL*Plus 23.26.2 from Instant Client for macOS (arm64) fetches the token itself via browser (`AZURE_INTERACTIVE`), SQLcl via `jdbc:oracle:oci8` as well; the documentation names Windows/Linux only. `MFA_METHODS` stays empty - the DB does not see Entra MFA | `TNS_ADMIN=... sqlplus /@alias`, 2026-12-01 |
-| 17 | Token expiry in an open session | **session survives** - token valid until 09:51:59 UTC, session alive until 10:41:59 UTC and a new query after 50 min past expiry succeeded; the token is checked at logon only. Disabling the user in Entra does not end open sessions | service-principal session, heartbeat every 5 min, final `SELECT` after the loop - [raw/token-expiry-heartbeat.log](raw/token-expiry-heartbeat.log) |
+| 17 | Token expiry in an open session | **session survives** - token valid until 09:51:59 UTC, session alive until 10:41:59 UTC and a new query after 50 min past expiry succeeded; the token is checked at logon only. Disabling the user in Entra does not end open sessions | service-principal session, heartbeat every 5 min, final `SELECT` after the loop - [raw/token-expiry-heartbeat.txt](raw/token-expiry-heartbeat.txt) |
 <!-- markdownlint-restore -->
 
 ## Not measured
