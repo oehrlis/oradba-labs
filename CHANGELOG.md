@@ -13,6 +13,8 @@ All notable changes to this project are documented here. Format based on
 - `docs/evidence/entra-oauth-2026-12/`: measurements on seclab db26 - audit identity (Entra object ID, app client
   ID for service principals), shared-schema session limit, proxy (`TOKEN_GLOBAL_PROXY`), scheduler, connected-user
   DB link (fails), TCPS certificate across recreate
+- `docs/evidence/entra-oauth-2026-12/raw/entra-setup-oneoff.sh` (sanitized one-off Entra setup) and
+  `tasks/plan-entra-setup-script.md` (brief for the idempotent setup script)
 - `docs/evidence/free-23-26-4/06-build-origin.md`: build origin of the Free 23.26.4 image (2026-12-01). The
   registry images are not built 1:1 from `main` of oracle/docker-images; the prebuilt scripts are byte-identical to
   the open, unreviewed PR #3144, which also deletes the DBCA templates; the strict startup hooks are in no public

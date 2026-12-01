@@ -94,9 +94,8 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
   (due: 2026-12-16)
 - [ ] Entra auf seclab db19 (19.27): TCPS (trivadis-Image ohne configTcps.sh - Mechanismus vorab klaeren),
   Parameter, Mapping, Audit-Werte gegen 26ai - fuer 19c-Kunden und Talks [P3]
-- [ ] Entra-Lab-Setup als idempotentes Skript (`--dry-run`/`--delete`/`--yes`): DB-App mit Scope und App Roles,
-  Client-App mit Consent, Service Principal, Testuser mit Passwort per stdin nach 1Password, Gruppe; Vorlage ist das
-  einmalige Setup vom 2026-11-30/12-01 [P3] (due: 2027-01-15)
+- [ ] Entra-Lab-Setup als idempotentes Skript (`--dry-run`/`--delete`/`--yes`), Start `tasks/plan-entra-setup-script.md`
+  (Objekte, Ziel, Abnahme; Vorlage `docs/evidence/entra-oauth-2026-12/raw/entra-setup-oneoff.sh`) [P3] (due: 2027-01-15)
 
 ## Backlog
 

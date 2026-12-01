@@ -12,6 +12,8 @@ anything not in this table is research or assumption and is marked as such in th
 - **Clients:** SQLcl 26.3 with `jdbc-azure` 1.1.0 on macOS (`AZURE_INTERACTIVE`), SQL*Plus 23.26 in the container
   (`AZURE_DEVICE_CODE`, `OAUTH` token file)
 - IDs (tenant, apps, object IDs) are deliberately replaced by placeholders
+- Entra setup as it ran: [raw/entra-setup-oneoff.sh](raw/entra-setup-oneoff.sh) (sanitized reference; the
+  idempotent script is planned in `tasks/plan-entra-setup-script.md`)
 
 ## Results
 
