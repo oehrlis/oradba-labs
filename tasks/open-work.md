@@ -99,11 +99,11 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
   (due: 2026-12-16)
 - [ ] Toad unter Windows mit Instant Client 23.4+ und `AZURE_INTERACTIVE` (nativ, ohne Token-Datei) - macOS ist
   gemessen (Evidence 23: nur Token-Datei, Wine) - im Kunden-PoC (AVD) oder auf einer Windows-VM [P3]
-- [ ] Key-Cache und Entra-Ausfall: nach einem Login ausgehend 443 im Container sperren, neue Logins mit gueltigem
-  Token, Dauer bis zum Fehler messen - Evidence-Zeile 22 [P2] (due: 2026-12-09)
+- [ ] Entra Key-Cache-Dauer ohne Neustart: Entra im Container sperren und ueber Stunden pruefen, wann ein Login mit
+  gueltigem Token scheitert (Evidence 27: Ausfall ueberlebt, PDB-Neustart nicht) [P3]
 - [ ] `APPLICATION_ID` in `UNIFIED_AUDIT_TRAIL` mit dem naechsten 26ai-RU-Image pruefen (fehlt in 23.26.3) [P3]
-- [ ] Entra auf seclab db19 (19.27): TCPS (trivadis-Image ohne configTcps.sh - Mechanismus vorab klaeren),
-  Parameter, Mapping, Audit-Werte gegen 26ai - fuer 19c-Kunden und Talks [P3]
+- [ ] Entra auf seclab db19 dauerhaft: TCPS-Mechanismus fuer das trivadis-Image (vorab klaeren) und Audit-Werte
+  gegen 26ai - Login selbst ist belegt (Evidence 28, temporaerer Listener) [P3]
 - [ ] Entra-Lab-Setup als idempotentes Skript (`--dry-run`/`--delete`/`--yes`), Start `tasks/plan-entra-setup-script.md`
   (Objekte, Ziel, Abnahme; Vorlage `docs/evidence/entra-oauth-2026-12/raw/entra-setup-oneoff.sh`) [P3] (due: 2027-01-15)
 

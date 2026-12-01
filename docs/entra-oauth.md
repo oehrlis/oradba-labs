@@ -32,7 +32,9 @@ Abbreviations for the sources used most often:
   of global users; connected-user DB links do not work; `SESSIONS_PER_USER` on a shared schema is shared by all
   mapped identities.
 - **Token expiry and leavers:** the session outlives the token; after disabling in Entra the issued token still
-  allows new logons until it expires (tested with a service principal).
+  allows new logons until it expires (tested with a service principal and a user).
+- **Entra outage:** the PDB caches the signing keys - logons with valid tokens keep working during an outage,
+  but not after a PDB/instance restart (keys endpoint `login.windows.net`). 19c (19.27) works like 26ai.
 - **Still open:** how long the database caches the public keys, group assignment and Conditional Access (need P1),
   Windows tools.
 
@@ -90,8 +92,9 @@ parameter shows `NONE` there and token logons fail. Set both parameters in every
   ([S19 configuration][s19-config]). `TLS_SERVER_DN_MATCH=ON` is required
   ([client registration 26ai][s26-client-reg]).
 - **Key cache:** the database caches the Entra public key ([proxy/Power BI 26ai][s26-proxyauth]); the duration
-  is not documented. Microsoft recommends refreshing the keys about every 24 hours
-  ([access tokens][ms-tokens]).
+  is not documented. **Lab 2026-12-01:** the cache survives an Entra outage but not a PDB close/open; the
+  database fetches `https://login.windows.net/common/discovery/keys` (allow it in the firewall).
+  Microsoft recommends refreshing the keys about every 24 hours ([access tokens][ms-tokens]).
 
 ---
 
@@ -215,7 +218,7 @@ Status 2026-11-30. "Fetches token" = the client opens the browser or device-code
 | SQL*Plus / Instant Client / OCI-C | yes                       | token file/API: 19.16+ (not 21c); fetches token: 23.4+               | `TOKEN_AUTH=AZURE_INTERACTIVE`, `AZURE_DEVICE_CODE`, `OAUTH` (file); 26ai: `AZURE_SERVICE_PRINCIPAL` with wallet                      | documented: Windows and Linux only - **lab: Instant Client 23.26.2 on macOS works too**; TCPS                               | [DR26][dr26], [OCI client credential][lnoci26]       |
 | SQLcl                             | yes, via JDBC + Azure SDK | `sdk install jdbc-azure` documented in 25.1; lab-verified 26.3       | `AZURE_INTERACTIVE` (browser + MFA) lab-verified on macOS; **Assumption:** other flows as JDBC thin                                   | no SQLcl page documents `TOKEN_AUTH`                                  | [SQLcl sdk][sqlcl-sdk], lab 2026-11-30               |
 | SQL Developer (desktop)           | not officially            | -                                                                    | lab 26.2 macOS: **thick driver works** (Instant Client 23.26.2, `jdbcoci`, browser login); thin + provider JARs ORA-18726 | MOS 3010989.1: ORA-01017 with 23.1.1+ and tokens; macOS thick: `java.library.path` in `product.conf`, `TNS_ADMIN`, executable `jspawnhelper` (Evidence 22) | [A-Team][ateam-sqldev], [MOS 3010989.1][mos-3010989] |
-| SQL Developer for VS Code         | yes                       | 25.4                                                                 | `AZURE_INTERACTIVE` via TNS entry                                                                                                     | `sdk install jdbc-azure` in the SQLcl terminal, restart VS Code; TCPS | [VS Code connect][vscode]                            |
+| SQL Developer for VS Code         | yes                       | 25.4                                                                 | `AZURE_INTERACTIVE` via TNS entry - lab-verified 26.3.1 (`jdbcthin`); the dialog has no Entra option, use Connection Type TNS | `sdk install jdbc-azure` with the extension SQLcl, reload window; repeat after an extension update; TCPS | [VS Code connect][vscode]                            |
 | JDBC thin (ojdbc)                 | yes                       | 19.16+, 21.7/21.8+, 26ai                                             | token file, `accessToken`, `setTokenSupplier`; 26ai driver: interactive, device code, client credentials, managed identity, OBO, ROPC | token file: one JWT on one line                                       | [JDBC 26ai][jjdbc26]                                 |
 | ojdbc-provider-azure              | yes                       | ojdbc 23.7+                                                          | service-principal, managed-identity, password, device-code, interactive, auto-detect                                                  | refreshes the token 1 min before expiry                               | [README][ojdbc-azure]                                |
 | ODP.NET managed/core              | yes                       | 19.16+ / 21.7+; package `Oracle.ManagedDataAccess.Azure`             | `AzureInteractive`, `AzureDeviceCode`, `AzureServicePrincipal`, `AzureManagedIdentity`, `AzureDefault`, `OAuth`                       | not in ODP.NET unmanaged; user ID `/`                                 | [TokenAuthentication][odpnet]                        |
@@ -284,9 +287,11 @@ chmod 700 ~/.oracle/token && chmod 600 ~/.oracle/token/token
   **Lab-verified 2026-12-01:** the token is checked at logon only - a session ran 50 minutes past token expiry
   and new queries kept working. **Leaver (lab, service principal disabled in Entra):** no new token from Entra,
   but the already issued token still allows **new** DB logons until it expires, and open sessions keep working.
+  The same holds for a disabled **user** (evidence row 26).
   Limit with profile `CONNECT_TIME` / `IDLE_TIME`, short token lifetimes, or end sessions on the DB side.
-- **Availability:** without Entra no new tokens, so no new logons once client tokens expire - independent of
-  the database key cache (**Assumption**). Plan a break-glass account (local or CMU).
+- **Availability:** without Entra no new tokens, so no new logons once client tokens expire. Valid tokens keep
+  working while the PDB holds the keys in its cache; a restart during the outage blocks every token logon
+  (lab, evidence row 27). Plan a break-glass account (local or CMU).
 - **Platforms:** client-side Entra support is documented for Windows and Linux only ([New Features][nfcoa26]).
   **Lab 2026-12-01:** SQL*Plus from Instant Client 23.26.2 for macOS fetched the token via browser - works, but
   not documented, so not a supported configuration.
@@ -320,7 +325,8 @@ chmod 700 ~/.oracle/token && chmod 600 ~/.oracle/token/token
   `SYS_CONTEXT('USERENV','AUTHENTICATED_IDENTITY')`.
 - `APPLICATION_ID` does **not exist** in `UNIFIED_AUDIT_TRAIL` of 23.26.3 (ORA-00904), although the 26ai
   Reference lists it - a later RU, **Assumption**.
-- 19c not yet measured. **Assumption:** same values, by analogy with OCI IAM on 19c, where `EXTERNAL_USERID`
+- 19c (19.27) logon lab-verified (evidence row 28), audit values not measured. **Assumption:** same values, by
+  analogy with OCI IAM on 19c, where `EXTERNAL_USERID`
   carries the OCID ([UNIFIED_AUDIT_TRAIL 19c][refrn19-uat]).
 
 ### Known issues
@@ -438,8 +444,10 @@ Steps 1-7 done in about half a day (estimate: 2.5 d for the same scope). Impleme
   10:41 UTC, new query after expiry succeeded - the session outlives the token (evidence row 17).
 - **Toad and device code (2026-12-01):** Toad for Oracle on macOS works only with a token file (evidence row 23);
   the device-code flow was blocked by Security Defaults (AADSTS530035, row 24) - plan the browser login.
-- **Not yet tested:** group assignment and Conditional Access (P1 trial), 19c (seclab db19), Toad under Windows,
-  DBeaver/MSTR, SQL Developer for VS Code.
+- **Also tested 2026-12-01:** SQL Developer for VS Code (row 25), disabled user (26), Entra outage and key cache
+  (27), 19c (28).
+- **Not yet tested:** group assignment and Conditional Access (P1 trial), Toad under Windows, DBeaver/MSTR, CMU
+  coexistence.
 
 ### Effort estimate
 

@@ -42,6 +42,10 @@ All notable changes to this project are documented here. Format based on
 - Entra evidence rows 23-24 (2026-12-01): Toad for Oracle 2026 R2 on macOS (Wine, Windows Instant Client 23.7)
   works with an `OAUTH` token file, `AZURE_INTERACTIVE` fails (ORA-25722); device-code flow blocked by Security
   Defaults (AADSTS530035). `raw/entra-pkce-token.py`: sanitized browser login that writes the token file
+- Entra evidence rows 25-28 (2026-12-01): SQL Developer for VS Code 26.3.1 works via TNS alias (no Entra option in
+  the dialog, `sdk install jdbc-azure` in the extension SQLcl); disabled user keeps open sessions and new logons
+  with an issued token; key cache survives an Entra outage but not a PDB restart (keys from `login.windows.net`);
+  19c (19.27) token logon works over TCPS, ORA-25700 without TLS. Runbook assumptions and backlog reduced
 - `docs/evidence/free-23-26-4/06-build-origin.md`: build origin of the Free 23.26.4 image (2026-12-01). The
   registry images are not built 1:1 from `main` of oracle/docker-images; the prebuilt scripts are byte-identical to
   the open, unreviewed PR #3144, which also deletes the DBCA templates; the strict startup hooks are in no public
