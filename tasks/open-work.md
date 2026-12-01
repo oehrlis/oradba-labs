@@ -95,6 +95,12 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 - [ ] Entra ID P2-Testversion im Lab-Tenant aktivieren, Gruppen-Zuweisung auf App Role plus Conditional Access
   (MFA nur fuer die DB-App) testen - die Testversion laeuft 30 Tage, an einen PoC-Termin koppeln wenn bekannt [P2]
   (due: 2026-12-16)
+- [ ] Annahmen-Quickwins im Entra-Lab (ein Durchgang, ein Browser-Login): Vader in Entra sperren bei offener
+  Session (Leaver), Parameter in CDB$ROOT statt PDB (Vererbung), ID-Token statt Access-Token (erwartet abgelehnt),
+  Data Pump `expdp /@alias` mit Token-Datei - Ergebnisse als Evidence-Zeilen 18-21 [P2] [QW] (due: 2026-12-03)
+- [ ] Key-Cache und Entra-Ausfall: nach einem Login ausgehend 443 im Container sperren, neue Logins mit gueltigem
+  Token, Dauer bis zum Fehler messen - Evidence-Zeile 22 [P2] (due: 2026-12-09)
+- [ ] `APPLICATION_ID` in `UNIFIED_AUDIT_TRAIL` mit dem naechsten 26ai-RU-Image pruefen (fehlt in 23.26.3) [P3]
 - [ ] Entra auf seclab db19 (19.27): TCPS (trivadis-Image ohne configTcps.sh - Mechanismus vorab klaeren),
   Parameter, Mapping, Audit-Werte gegen 26ai - fuer 19c-Kunden und Talks [P3]
 - [ ] Entra-Lab-Setup als idempotentes Skript (`--dry-run`/`--delete`/`--yes`), Start `tasks/plan-entra-setup-script.md`

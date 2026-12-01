@@ -78,14 +78,14 @@ PDB-modifiable parameters. Not documented.
 ### Network and TLS
 
 - **Outbound HTTPS from the database host** to the Entra key endpoint. Oracle tests with
-  `https://login.windows.net/common/discovery/keys` ([network/proxy 26ai][s26-proxy]). Port not stated,
-  **Assumption:** 443.
+  `https://login.windows.net/common/discovery/keys` ([network/proxy 26ai][s26-proxy]). Port not stated;
+  lab-verified: 443 (HTTPS, no proxy).
 - **Proxy:** `http_proxy` in the listener environment, then restart the listener (not the database). RAC:
   `srvctl setenv database -env "http_proxy=..."`. `http_proxy` must be set even if `https_proxy` exists
   ([network/proxy 19c][s19-proxy]).
 - **Trust store:** no database wallet for the outbound call; the database uses the system certificate store,
-  tested with `UTL_HTTP.SET_WALLET('system:')` ([network/proxy 26ai][s26-proxy]). **Assumption:** the OS
-  trust store (ca-certificates) must contain the Microsoft/DigiCert roots.
+  tested with `UTL_HTTP.SET_WALLET('system:')` ([network/proxy 26ai][s26-proxy]). Lab-verified: the
+  container's OS trust store was enough, no database wallet was configured for the outbound call.
 - **Client to database: TCPS is mandatory**, one-way TLS is enough, mTLS is optional
   ([S19 configuration][s19-config]). `TLS_SERVER_DN_MATCH=ON` is required
   ([client registration 26ai][s26-client-reg]).
@@ -134,7 +134,8 @@ Source: [mapping 26ai][s26-mapping].
 
 - Enforced by Entra when the token is acquired. Conditional Access needs Entra ID P1, risk-based policies P2;
   security defaults (basic MFA) are available in every tenant ([Conditional Access][ms-ca]).
-- **Assumption:** the database never sees MFA; it validates signature, `aud` and expiry only.
+- The database does not see the MFA: lab-verified `SYS_CONTEXT('USERENV','MFA_METHODS')` stays empty for an Entra
+  login with MFA; the database validates signature, `aud` and expiry.
 
 ### Test tenant
 
@@ -262,9 +263,9 @@ chmod 700 ~/.oracle/token && chmod 600 ~/.oracle/token/token
   Entra users ([S26 intro][s26-intro]). DBA operations with SYS privileges stay on local accounts or CMU.
 - **Batch and service accounts:** client credentials ("applications that connect as themselves") are
   supported; service principals only via App Role, i.e. shared schema ([S19 intro][s19-intro]). Managed
-  identity needs an Entra-managed host such as an Azure VM ([direct retrieval 19c][dr19]). Cron with
-  SQL*Plus on 19c: an external job refreshes a token file (client credentials), SQL*Plus connects with
-  `TOKEN_AUTH=OAUTH` (**Assumption**, no documented recipe).
+  identity needs an Entra-managed host such as an Azure VM ([direct retrieval 19c][dr19]). Batch
+  pattern lab-verified on 26ai: client-credentials token into a file, SQL*Plus with `TOKEN_AUTH=OAUTH` and
+  `TOKEN_LOCATION` logs on without a browser; the token refresh (cron) is the job's responsibility.
 - **Database links:** not mentioned in the Entra chapter. `CONNECT TO CURRENT_USER` needs a global user in an
   LDAP directory, i.e. EUS ([CREATE DATABASE LINK][sqlrf-dblink]); OCI IAM on ADB does not support current-user
   links ([ADB IAM][adb-iam]). **Lab-verified 2026-12-01:** a connected-user link from a token session fails with
@@ -346,7 +347,7 @@ Lab basis for the fallback: oci-labs [runbook-ad-cmu-lab.md](https://github.com/
 | Infrastructure       | outbound HTTPS from DB, TCPS listener + certificates, app registrations    | AD service account, keytab per DB, krb5.conf, for password logon a password filter on every DC ([CMU config][cmu-config])                                                                                           |
 | Operational risk     | Entra outage stops new logons; key rotation handled by Entra               | keytab/SPN maintenance, DC reachability, clock skew; password filter on DCs                                                                                                                                         |
 | Client coverage      | uneven (see matrix), macOS only via Java/thin                              | broad: every OCI/JDBC client with Kerberos                                                                                                                                                                          |
-| Audit identity       | `EXTERNAL_USERID` - exact value open                                       | Kerberos principal / AD DN (**Assumption**, test as well)                                                                                                                                                           |
+| Audit identity       | `EXTERNAL_USERID` = Entra object ID (lab-verified)               | Kerberos principal / AD DN (**Assumption**, test as well)                                                                                                                                                           |
 <!-- markdownlint-restore -->
 
 **Rule of thumb:** Entra OAuth fits when the users are cloud identities, MFA via Conditional Access is
