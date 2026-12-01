@@ -67,6 +67,7 @@ stay. Each test writes `raw/rt-<test>-<tag>.txt` (command, digest, date, `docker
 
 - `01-size.md` ... `06-build-origin.md` - one file per claim: command, raw output (shortened, marked), result
 - `mail-draft.md` - corrected mail, only evidenced statements
+- `issue-draft.md` - draft issue for oracle/docker-images (not posted)
 - `collect.sh` - reproduces the collection
 - `raw/` - raw output: manifests, `du` diff, file system probe, script diffs, the two new 23.26.4 scripts as
   `.txt` (Oracle UPL, header kept), runtime results. Full script copies and the registry page stay in the work
