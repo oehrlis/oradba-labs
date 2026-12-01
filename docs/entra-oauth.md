@@ -31,7 +31,8 @@ Abbreviations for the sources used most often:
 - **Also lab-verified:** service-principal logon, proxy authentication (`TOKEN_GLOBAL_PROXY`), scheduler jobs
   of global users; connected-user DB links do not work; `SESSIONS_PER_USER` on a shared schema is shared by all
   mapped identities.
-- **Token expiry:** the session outlives the token (checked at logon only) - leavers keep open sessions.
+- **Token expiry:** the session outlives the token (checked at logon only); **Assumption:** leavers keep open
+  sessions (no disable test).
 - **Still open:** how long the database caches the public keys, group assignment and Conditional Access (need P1),
   Windows tools.
 
@@ -280,8 +281,8 @@ chmod 700 ~/.oracle/token && chmod 600 ~/.oracle/token/token
   ([access tokens][ms-tokens]); configurable 10 minutes to 1 day via policy, not for managed identities
   ([token lifetimes][ms-ctl]). An expired token fails at logon with [OCI-25708][oci-25708].
   **Lab-verified 2026-12-01:** the token is checked at logon only - a session ran 50 minutes past token expiry
-  and new queries kept working. Disabling a user in Entra therefore does not end open sessions; limit with profile
-  `CONNECT_TIME` / `IDLE_TIME` or end sessions on the DB side.
+  and new queries kept working. **Assumption** (inferred, no disable test): disabling a user in Entra does not end
+  open sessions either; limit with profile `CONNECT_TIME` / `IDLE_TIME` or end sessions on the DB side.
 - **Availability:** without Entra no new tokens, so no new logons once client tokens expire - independent of
   the database key cache (**Assumption**). Plan a break-glass account (local or CMU).
 - **Platforms:** client-side Entra support is documented for Windows and Linux only ([New Features][nfcoa26]).
