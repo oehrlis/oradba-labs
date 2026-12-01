@@ -54,7 +54,6 @@ anything not in this table is research or assumption and is marked as such in th
 ## Not measured
 
 - Group assignment to App Roles and Conditional Access (need Entra ID P1)
-- 19c (seclab db19)
 - Windows tools (Toad under Windows, DBeaver, MSTR, ODBC) - Toad uses OCI (rows 16, 23), with a 23.4+ client
   `AZURE_INTERACTIVE` should work natively on Windows; on macOS only the token file works (row 23)
 - How long the database caches the Entra signing keys without a restart (row 27: survives an outage, not a
