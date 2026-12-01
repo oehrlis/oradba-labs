@@ -88,6 +88,13 @@ All notable changes to this project are documented here. Format based on
 
 ### Changed
 
+- Sprint KW49, goal 1 "one setup for all base images" closed (2026-12-01): labs stay on the documented image path
+  (`setup/` + `startup/`, contract `docs/setup-contract.md`) on Free 23.26.3.0 and the official EE images. Green:
+  base26, dv26, dict26, forensics on Free 23.26.3.0; base26 on `enterprise:19.19.0.0` except Unified Auditing
+  pure mode (19c mixed mode, image). Image switch = `DB26_IMAGE` / `DB26_VERSION` in `lab.env.example` plus the
+  documented healthcheck override. Cut on purpose (backlog): `enterprise_ru:23.26.4.0` and `19.33.0.0` (amd64
+  only). Free 23.26.4.0 not used (setup never runs), reported as oracle/docker-images#3161
+
 - dict26 and forensics aligned with base26 (2026-12-01): healthcheck override in both compose files (no sqlplus
   probe while DBCA runs, ORA-12721); forensics on plain Free 23.26.3.0 instead of `oracle-free-labs`, setup hook
   `01_drop_pdb_freepdb1.sql` -> `01_drop_default_pdbs.sql`. dict26 keeps `FREEPDB1` (snapshot target). Tested:
@@ -115,6 +122,11 @@ All notable changes to this project are documented here. Format based on
   its RU today and looked current)
 
 ### Removed
+
+- `tasks/plan-setup-mechanism.md`: sprint KW49 plan done, decision and result in `tasks/open-work.md`, this
+  CHANGELOG and `tasks/state-2026-12-01.md` (last content: `68c46d9`)
+- `tasks/state-2026-11-30.md`: superseded by `tasks/state-2026-12-01.md`, all open items done or in
+  `tasks/open-work.md` (last content: `70f1115`)
 
 - `tasks/state-2026-11-23-wait.md` and `tasks/state-2026-11-25-free.md`: superseded by
   `tasks/state-2026-11-30.md`, open items carried into it and `tasks/open-work.md` (last content: `4776ba2`,

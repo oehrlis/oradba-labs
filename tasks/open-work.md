@@ -4,62 +4,18 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 
 ## Jetzt
 
-- [ ] Sprint KW49 (bis Do 2026-12-03): ein Setup fuer Free 23.26.3 und EE - Vertrag `docs/setup-contract.md`,
-  26ai-Labs auf dem Image-Weg `setup/` + `startup/`, EE-Lauf `enterprise_ru:23.26.4.0` [P1]
-  - Entscheid Stefan 2026-11-30: der dokumentierte Weg `setup/` + `startup/` bleibt, Labs auf Free 23.26.3 und EE.
-    Free 23.26.4 erfuellt den Vertrag nicht (`setup/` laeuft nie), erst mit oradba-docker (labs-M2). Mechanismus
-    "Setup einmal aus `startup/`" war gebaut und auf 23.26.4 beim ersten Start gruen, beim Neustart nicht -
-    verworfen, nicht committet. Plan `tasks/plan-setup-mechanism.md`. Commits auf main, audit26 nur Config
-  - Stand 2026-11-30 abends: Vertrag `docs/setup-contract.md` gepusht. Free 23.26.3: base26 + dv26 gruen (Rebuild,
-    Neustart, Reset). Offizielles EE `enterprise:19.19.0.0` (arm64): base26 gruen ausser Unified Auditing Pure Mode
-    (19c Mixed Mode, Image-Sache). Unterwegs behoben: ORA-12721 durch Image-Healthcheck waehrend DBCA, SID auf EE
-    (`ora_pmon_`), Standard-PDB ORCLPDB1. Offen im Sprint: oradba-docker gegen den Vertrag (Papier), Park
-  - Entscheid Stefan 2026-11-30: kein Oracle-EE-26ai-Lauf in KW49 (Backlog). Offener Punkt mit Gewicht: Free
-    23.26.4 - Antwort Gerald / Martin abwarten (Wartet), bis dahin bleiben die Labs auf 23.26.3
-  - Entscheid Stefan 2026-11-28: umstellen. Randbedingungen aus den Belegen: keine eigene SID, CDB bleibt AL32UTF8
-    (nur PDB-Konvertierung), Startup-Hooks muessen idempotent sein und mit Exit 0 enden
-  - `container-registry.oracle.com/database/free:23.26.4.0` (= `latest`) bringt kein dbca-Template mehr
-    (`FREE_Database.dbc` fehlt, 23.26.3.0 hat es), nur `prebuilt-oradata.tar.gz`. `startPrebuilt.sh` entpackt es
-    in das leere Bind-Verzeichnis, `setup/` laeuft nie; `runOracle.sh` direkt (compose `command:`) scheitert mit
-    DBT-10508. Getestet 2026-11-23 auf leerem seclab-db26, zurueckgenommen. Kein anderer 23.26.4-Tag ausser `-lite`
-  - Die Registry-Doku beschreibt das Gegenteil: "An empty host directory hides the prebuilt database at
-    /opt/oracle/oradata and starts a new database setup" und "Setup scripts ... run when an empty data directory
-    causes a new database setup". Keine Release Notes, im Image fehlen README.md und Dockerfile - vermutlich
-    fehlerhafter Build (Stand 2026-11-23, durch die Belege widerlegt: gewollter Umbau)
-  - Optionen vor dem Entscheid: Setup-Schritte als idempotente Startup-Hooks auf der Prebuilt-DB (Umbau der
-    Lab-Mechanik, Architektur-Entscheid 8) - oder bei 23.26.3 bleiben, bis oradba-docker ein eigenes Image baut
-    (labs-M2)
-  - Danach umstellen: base26, audit26 (nach dem Purge-Test), seclab beim Neuaufbau; 19c bleibt `trivadis/ora_db`
-  - Stand 2026-11-25 (Belege `docs/evidence/free-23-26-4/`, Gate erledigt): kein fehlerhafter Build, sondern ein
-    gewollter Umbau mit unvollstaendiger Doku. `startPrebuilt.sh` und `configurePrebuiltPdb.sh` sind neu ("Since:
-    September, 2026"), die Prebuilt-DB liegt als tar.gz im Image. `ORACLE_CHARACTERSET` konvertiert nur noch
-    `FREEPDB1` per `INTERNAL_CONVERT`, `CDB$ROOT` bleibt AL32UTF8. Ein fehlerhaftes Startup-Skript beendet den
-    Container. Der Create-Pfad hat kein Template mehr, bei SID != FREE fehlt auch das Response-Template.
-    Registry-Doku und GitHub (oracle/docker-images) beschreiben noch 23.26.3. Groessendifferenz: dnf-Cache 0.67
-    GB und Seed-Dateien 0.39 GB komprimiert - die Vermutung "1.6 GB = Seed" ist widerlegt
-  - Fuer den Entscheid: Startup-Hooks auf der Prebuilt-DB muessen idempotent sein **und** fehlerfrei enden (sonst
-    stoppt der Container). Ein anderer Zeichensatz (z.B. dict-Labs) geht nur auf PDB-Ebene, die CDB bleibt AL32UTF8
-  - Stand 2026-11-26 (Laufzeit-Tests t1-t6, arm64, alle 10 Laeufe durch): alles aus dem Gate bestaetigt.
-    Leeres Bind-Verzeichnis: 23.26.4 entpackt in 31 s, nur `startup/` laeuft (23.26.3: dbca 112 s, `setup/` +
-    `startup/`). `ORACLE_CHARACTERSET=WE8MSWIN1252`: CDB AL32UTF8, nur `FREEPDB1` konvertiert - geht, kein
-    ORA-12712. Fehlerhaftes Startup-SQL: 23.26.4 Exit 1 ohne Begruendung im Log, 23.26.3 laeuft weiter.
-    `runOracle.sh` direkt: DBT-10508. **Neu:** `ORACLE_SID` != FREE startet gar nicht (`RELINK_BINARY_FILE` und
-    `CONFIG_RSP` im Image nicht gesetzt, Abbruch vor dbca) - eigene SID gibt es auf 23.26.4 nicht
+- Kein Sprint offen. Sprint KW49 (Ziel 1, ein Setup fuer alle Basis-Images) abgeschlossen am 2026-12-01, Ergebnis
+  im CHANGELOG und in `tasks/state-2026-12-01.md`. Naechster Sprint: Image-Repo oradba-docker (labs-M1) gegen
+  `docs/setup-contract.md` bauen - Tasks unter Milestones und Backlog
+- Free 23.26.4 bleibt aussen vor, bis oradba-docker ein eigenes Image baut (labs-M2): ein leeres Bind-Verzeichnis
+  bekommt die Prebuilt-DB, `setup/` laeuft nie (Belege `docs/evidence/free-23-26-4/`, gemeldet als
+  oracle/docker-images#3161). Fuer einen spaeteren Wechsel gilt: keine eigene SID, CDB bleibt AL32UTF8
+  (Zeichensatz nur je PDB), Startup-Hooks idempotent und mit Exit 0
 
 ## Wartet
 
-- [x] Antwort Gerald Venzl zum Free-Image 23.26.4 - kam 2026-12-01: kein PM fuer die Registry-Images, Issue auf
-  GitHub (oracle/docker-images) oder Fix vorschlagen. Rueckfrage von Stefan: werden die Registry-Images 1:1 aus
-  den oeffentlichen Build-Files gebaut? (Befund: 23.26.4 = OL9 + `startPrebuilt.sh`, Repo = OL8 + 23.26.2-RPM)
-- [x] Free 23.26.4 - Build-Review A-E verifiziert (2026-12-01), Ergebnis
-  `docs/evidence/free-23-26-4/06-build-origin.md`:
-  Registry-Images nicht 1:1 aus `main`; Prebuilt-Logik byte-gleich mit dem offenen PR #3144 (ohne Review), der
-  auch die DBCA-Templates loescht; strikte Startup-Hooks in keiner oeffentlichen Quelle. Probebau (D) nicht noetig
-- [x] Free 23.26.4 auf oracle/docker-images gemeldet: Issue #3161 (2026-12-01, Verweis #2590, #2644, PR #3144)
 - [ ] Issue oracle/docker-images#3161 verfolgen: Rueckfragen beantworten, bei einem Fix den Lab-Pin (23.26.3.0)
   pruefen [P3]
-- [x] Antwort Martin Bach (2026-12-01): Issue, wie Gerald vorschlaegt; wie er getestet hat, sagt er nicht.
-  Geralds Antwort auf die 1:1-Frage ist nicht noetig, `06-build-origin.md` belegt sie (nicht 1:1)
 - [ ] audit26: Image erst nach dem Purge-Test von ora-db-audit-eng umstellen, auf dessen Zeichen (lab.env +
   rebuild; danach wiederholt ora-db-audit-eng `sql/tst_dmlddl_aud.sh`) [P2] [wartet: ora-db-audit-eng]
   - Stand 2026-12-01: dort seit 2026-11-23 kein Commit, Billing- und Purge-Test offen; audit26 laeuft auf
@@ -82,7 +38,8 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
   dem Rebuild - bis dahin fehlt `LAB_APP_PWD` im lokalen lab.env, `make up LAB=audit26` ergaenzt es und erzeugt
   den Container neu (Daten bleiben)
 - [ ] `ora-db-audit-eng/lab` abloesen (Makefile `lab-*` auf `make ... LAB=audit26`, `lab/` per `git rm`,
-  CHANGELOG `Removed`), Migrationstabelle in `~/notes/prompts/lab-architecture.md` nachfuehren [P2] (due: 2026-12-04)
+  CHANGELOG `Removed`), Migrationstabelle in `~/notes/prompts/lab-architecture.md` nachfuehren [P2]
+  [wartet: ora-db-audit-eng] - erst nach dem Konzeptteil und dem Purge-Test dort; aus Sprint KW49 verschoben
 
 ## Milestones
 
