@@ -203,7 +203,18 @@ Gehoeren als Patch-Release nach odb_autoupgrade (Phase 3); im Spike nur in der e
 <!-- markdownlint-restore -->
 
 Folge: **19c braucht OL8** (Oracle-Basis 19c ARM: OL 8.6 + UEK7; wie cpu-patch-tests und oci-labs). OL9 bleibt fuer
-26ai. Entscheid Stefan offen (Frage in der Session).
+26ai. Entschieden Stefan 2026-12-02.
+
+## Ergebnis Schritt 2 - Repo und erstes Image (2026-12-02)
+
+- Repo github.com/oehrlis/oradba-docker (public, Apache-2.0, aitk), `4d244df` .. `ec29f3a`
+- `make build RU=19.33 EDITION=EE` gruen: Builder-RUN 8.9 min (`create_home` 8.7 min, `uniaud_on` 7 s),
+  Slim 8.1 -> 5.9 GB;
+  Image `oradba/database:19.33-ee` 10.2 GB (Layer: OS 307 MB, preinstall 347 MB, Home 6.23 GB)
+- `make test` 17/17: RU/OJVM in lspatches, Unified Auditing pure, root.sh, kein Java/expect/Engine/Keystore/Zip;
+  gcc bleibt als Abhaengigkeit des preinstall-RPM
+- Engine-Pin auf das veroeffentlichte Release-Asset (lokale `dist/`-Kopie weicht ab, an odb_autoupgrade gemeldet)
+- Offen fuer M2: Runtime (wartet auf oradba-Release), Engine-Fix-Release, base19, OCIR, Tag v0.1.0
 
 ## Phasen (nach Freigabe)
 

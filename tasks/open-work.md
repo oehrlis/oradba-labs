@@ -43,10 +43,12 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 
 ## Milestones
 
-- [-] Image-Repo oradba-docker anlegen (labs-M1) - Plan `tasks/plan-oradba-docker.md` (Analyse, Entscheide
-  2026-12-02), Phase 1 Machbarkeit 19c ARM laeuft;
-  Lebenszyklus-Bausteine in oradba (`~/notes/prompts/oradba-db-lifecycle.md`) [P1]
-- [ ] Lab-Images auf oradba-docker umstellen, Free-Version pinnen (labs-M2) [P2]
+- [x] Image-Repo oradba-docker anlegen (labs-M1, 2026-12-02): github.com/oehrlis/oradba-docker (public),
+  19c EE arm64 RU 19.33 + CSPU als Home-Image gruen (`ec29f3a`, `make test` 17/17); Plan
+  `tasks/plan-oradba-docker.md`
+- [ ] base19 auf `oradba/database:19.33-ee` umstellen, sobald die Runtime steht (labs-M2, due 2026-12-18)
+  [wartet: oradba] [P1]
+- [ ] Lab-Images auf oradba-docker umstellen, Free bleibt Oracle-Image, Version pinnen (labs-M2) [P2]
   - Entscheid Stefan 2026-11-23: bis dahin bleiben `trivadis/ora_db` und `oracle-free-labs`; die alten aehnlichen
     Image-Repos werden spaeter abgeloest oder ueberfuehrt
 - [ ] Docker named volumes + Podman (labs-M5) [P3]
