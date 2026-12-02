@@ -43,7 +43,9 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 
 ## Milestones
 
-- [ ] Image-Repo oradba-docker anlegen (labs-M1) - gibt es noch nicht; Task in `~/notes/areas/oci-labs.md` [P1]
+- [-] Image-Repo oradba-docker anlegen (labs-M1) - Plan `tasks/plan-oradba-docker.md` (Analyse, Entscheide
+  2026-12-02), Phase 1 Machbarkeit 19c ARM laeuft;
+  Lebenszyklus-Bausteine in oradba (`~/notes/prompts/oradba-db-lifecycle.md`) [P1]
 - [ ] Lab-Images auf oradba-docker umstellen, Free-Version pinnen (labs-M2) [P2]
   - Entscheid Stefan 2026-11-23: bis dahin bleiben `trivadis/ora_db` und `oracle-free-labs`; die alten aehnlichen
     Image-Repos werden spaeter abgeloest oder ueberfuehrt
@@ -72,8 +74,8 @@ Nur offene Tasks. Erledigtes steht im CHANGELOG, in `docs/architecture.md` und i
 - [x] dict26, forensics an base26 angeglichen (2026-12-01, `e4a8fc8`): Healthcheck-Override, forensics auf Free
   23.26.3 + `01_drop_default_pdbs.sql`; snapshot und up/verify gruen. dict19/forensics19 erst bei einem Wechsel auf
   Oracle-Images
-- [ ] oradba-docker (labs-M1) gegen `docs/setup-contract.md` bauen: Create-Pfad auch fuer Free, sperrbewusster
-  Healthcheck wie EE, 19c mit `uniaud_on`, `ENABLE_ARCHIVELOG` auch fuer Prebuilt/Seed [P2]
+- [ ] oradba-docker (labs-M1) gegen `docs/setup-contract.md` bauen: nur EE/SE2 (Free bleibt Oracle), sperrbewusster
+  Healthcheck wie EE, 19c mit `uniaud_on`, `ENABLE_ARCHIVELOG`, Details im Plan [P2]
 - [ ] Rollen-Abschnitt in hold-my-beer, talks, oradba, ora-db-audit-eng (nach DOAG) [P2]
 - [ ] Datenbank-VM auf OCI mit oci-labs + oradba-ansible (Architektur-Entscheid 12, Variante b) [P2]
 - [ ] Host-Platte: 88 % / 53 GB frei (gemessen 2026-12-01; seclab 21 GB, audit26 11 GB), vorher 92 % / 37 GB;
