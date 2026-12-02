@@ -7,6 +7,10 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- `tasks/plan-oradba-docker.md` (2026-12-02): plan for the image repo oradba-docker (labs-M1) - analysis,
+  decisions (EE/SE2 only, home via AutoUpgrade, Oracle container interface, lifecycle building blocks in oradba,
+  19c on OL8), phase 1 result (19c ARM home green on OL8, red on OL9) and 13 odb_autoupgrade findings; first image
+  `oradba/database:19.33-ee` (arm64) green in github.com/oehrlis/oradba-docker
 - audit26: app simulator from `ora-db-audit-eng/lab/app` as lab services (2026-12-01) - `labs/audit26/app/`,
   services `app-classic` (TVD_HR, fixed `172.28.0.21`), `app-paas` (SCOTT, replicas), `app-k8s-1..3` (pod-style
   hostnames), opt-in with `COMPOSE_PROFILES=app` in `lab.env` (decision Stefan). Lab network `172.28.0.0/24`, DB at
@@ -111,6 +115,7 @@ All notable changes to this project are documented here. Format based on
 
 ### Fixed
 
+- seclab README: Entra ID link points to `docs/entra-oauth.md` (moved from oci-labs on 2026-12-01)
 - base26, dv26, audit26: random first-start failure on Free 23.26.3 ("Database configuration failed", ORA-12721 in
   DBCA "Altering charactersets") - the image healthcheck opened a sqlplus session while DBCA ran (Docker probes
   every ~5 s in the start period). Healthcheck override in `compose.yml` skips the probe while `dbca` runs; it
@@ -127,6 +132,8 @@ All notable changes to this project are documented here. Format based on
   CHANGELOG and `tasks/state-2026-12-01.md` (last content: `68c46d9`)
 - `tasks/state-2026-11-30.md`: superseded by `tasks/state-2026-12-01.md`, all open items done or in
   `tasks/open-work.md` (last content: `70f1115`)
+- `tasks/state-2026-12-01.md`: superseded by `tasks/state-2026-12-02.md`, image repo task done (labs-M1), the
+  Oracle-EE run is in `tasks/open-work.md` (last content: `0f387f2`)
 
 - `tasks/state-2026-11-23-wait.md` and `tasks/state-2026-11-25-free.md`: superseded by
   `tasks/state-2026-11-30.md`, open items carried into it and `tasks/open-work.md` (last content: `4776ba2`,
