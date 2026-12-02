@@ -184,6 +184,27 @@ Gehoeren als Patch-Release nach odb_autoupgrade (Phase 3); im Spike nur in der e
 6. `AUTOUPGRADE_BASE` aus dem Env wird ignoriert (aus dem Skriptpfad abgeleitet) - WARN, Pfade daher einzeln
    (`AU_KEYSTORE`, `AU_DOWNLOAD_FOLDER`, `AU_LOG_DIR`)
 
+7. `create_home` verlangt zusaetzlich `zip` (AutoUpgrade-Vorpruefung "Validating Utility Availability")
+8. Wiederaufnahme: liegt im `global_log_dir` ein abgebrochener Job, nimmt AutoUpgrade ihn wieder auf statt neu zu
+   installieren - im Build ein frisches Log-Verzeichnis je Lauf (oder `-clear_recovery_data`)
+9. Auto-Login-Keystore ist hostgebunden: Keystore und Download im selben `RUN` (passt zum tmpfs-Plan)
+10. `au_keystore.sh --check` ohne `mkstore` (kein Home im Builder) = Exit 2 "PKEY unverified"
+11. `-mode download` prueft die OS-Gruppen aus `home_settings` - Gruppen muessen vor dem Download existieren
+
+## Ergebnis Phase 1 (2026-12-02, Docker Desktop arm64)
+
+<!-- markdownlint-disable MD013 MD060 -->
+| Schritt | Ergebnis |
+| --- | --- |
+| AutoUpgrade-Download `ARM.X64`, `gold_image=NO` | **gruen**, 1.5 min, 2.1 GB: RU 19.33 (`p39915792`), OJVM 19.33 (`p39803650`), OPatch 12.2.0.1.56, DPBP 19.33 (`p40057600`), **CSPU 19.33.0.0.261117 (`p40245657`) - CSPU gibt es fuer ARM** |
+| Base-Zip `LINUX.ARM64_1919000_db_home.zip` | OTN, 2'415'583'176 Bytes, SHA256 bestaetigt; per Bind-Mount in den `download_folder` |
+| `create_home` 19c EE auf **OL9** | **rot**: der 19.19-ARM-Installer braucht `libnsl.so.2`, auf OL9 aarch64 liefert kein Paket diese Version (`libnsl2` 2.0.0 = `libnsl.so.3`); `oracle-database-preinstall-19c` fuer OL9 aarch64 nicht verfuegbar |
+| `create_home` 19c EE auf **OL8** | **gruen**: 7.6 min inkl. OS-Setup, preinstall-RPM vorhanden, `orainstRoot.sh`/`root.sh` ok; Home 8.0 GB (davon `.patch_storage` 2.1 GB); `opatch lspatches`: RU, OJVM, DPBP, CSPU-Fixes; `sqlplus -v` 19.33.0.0.0; Unified Auditing **aus** (Relink `uniaud_on` als eigener Build-Schritt) |
+<!-- markdownlint-restore -->
+
+Folge: **19c braucht OL8** (Oracle-Basis 19c ARM: OL 8.6 + UEK7; wie cpu-patch-tests und oci-labs). OL9 bleibt fuer
+26ai. Entscheid Stefan offen (Frage in der Session).
+
 ## Phasen (nach Freigabe)
 
 1. **Machbarkeit 19c ARM** (ohne Repo): AutoUpgrade `-mode download --dry-run` gegen MOS mit `ARM.X64`
