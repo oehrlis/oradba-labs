@@ -40,7 +40,7 @@ later as an option (`PROFILE=insecure`, M3). Memory: both containers need about 
 
 ## Optional: TCPS and Microsoft Entra ID token logon (db26)
 
-Off by default. Lab plan, client matrix and limits: oci-labs `docs/runbook-entra-oauth.md`.
+Off by default. Lab plan, client matrix and limits: [docs/entra-oauth.md](../../docs/entra-oauth.md).
 
 - **TCPS** (`LAB_TCPS=true` in `lab.env`): the startup hook `05_enable_tcps.sh` calls the image's own
   `configTcps.sh` once - self-signed certificate `CN=localhost`, listener endpoint 2484, host port

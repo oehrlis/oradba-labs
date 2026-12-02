@@ -96,6 +96,29 @@ Makefile                      # build, push, test (base19 aus oradba-labs), lint
 software/                     # gitignored, Base-Zip fuer ARM 19c
 ```
 
+## Build-Stufen - nichts vom Bau im finalen Image (Stefan, 2026-12-02)
+
+<!-- markdownlint-disable MD013 MD060 -->
+| Stufe | Inhalt | Ins finale Image |
+| --- | --- | --- |
+| `base` | OL9 + preinstall-RPM, User/Gruppen 54321, Verzeichnisse | ja (Grundlage von `final`) |
+| `builder` (FROM base) | Java 11, expect, gettext, unzip, `odb_autoupgrade` (Tarball, sha256), `autoupgrade.jar`, MOS-Keystore, Download-Ordner, Base-Zip; `create_home`, Relink `uniaud_on`, Slim (`.patch_storage`, Backups, Doku nach Flavor) | **nein** - nur das fertige Home und `oraInventory` per `COPY --from=builder` |
+| `final` (FROM base) | Home, Inventory, `root.sh`, Runtime-Skripte, oradba (Tarball, sha256), rlwrap | - |
+<!-- markdownlint-restore -->
+
+- MOS-Zugang nur als BuildKit-Secret (`RUN --mount=type=secret`), Keystore in einem `tmpfs`-Mount desselben `RUN` -
+  nie in einem Layer, auch nicht im Builder-Cache
+- Download-Ordner als `RUN --mount=type=cache`: Patches werden zwischen Builds wiederverwendet, ohne Layer
+- Base-Zip per `RUN --mount=type=bind` aus `software/`, nicht per `COPY` (sonst liegt es im Builder-Layer)
+- Datapatch beim Start braucht nur `$ORACLE_HOME/OPatch/datapatch` - AutoUpgrade bleibt im Builder
+- **Reuse-Nebenprodukt:** optionales Target `make goldimage` exportiert aus dem Builder ein Gold Image
+  (`au_goldimage.sh`, ab eigenem Gold Image 3.5 min statt 13 laut cpu-patch-tests) - nutzbar fuer OCI-Hosts und
+  Ansible-VMs und als schnellere Quelle fuer den naechsten Image-Build. Ablage konfigurierbar: lokales
+  Verzeichnis oder ein beliebiger Bucket (orarepo oder ein eigener, Ziel/PAR nur in lokaler Konfiguration, nie im
+  public Repo); gleiche Quelle auch fuer das Base-Zip
+- Pruefung: `docker history` und ein Lauf im finalen Image (`which java expect`, kein `autoupgrade.jar`, kein
+  Keystore, kein Zip) gehoeren in `make test`
+
 ## Schnittstelle nach aussen (= Oracle-Image)
 
 - Daten `/opt/oracle/oradata` (UID 54321), Hooks `/opt/oracle/scripts/{setup,startup}` und
@@ -141,6 +164,25 @@ sind unabhaengig.
 <!-- markdownlint-restore -->
 
 Default A; D1/D2 waehlt `runOracle.sh`, wenn unter `/opt/oracle/templates` etwas liegt. Kein Seed im Image.
+
+## Funde Phase 1 - odb_autoupgrade v0.6.1 (2026-12-02, OL9 arm64 Container)
+
+Gehoeren als Patch-Release nach odb_autoupgrade (Phase 3); im Spike nur in der entpackten Kopie umgangen.
+
+1. `au_keystore.sh --create` kann nicht funktionieren: `lib/au_env.sh:708` laesst `global.keystore` weg, wenn kein
+   `-mode download` gesetzt ist - `-load_password` hat keinen Mode, AutoUpgrade bricht mit "global.keystore
+   configuration parameter is required" ab. Kein Test fuer `-load_password`
+2. Das `expect`-Muster `-re {^MOS>\s*$}` (`bin/au_keystore.sh:270`, `:372`) passt nie: `^` verankert in expect am
+   Pufferanfang, vor dem Prompt steht "...successfully created". Folge: Timeout nach 120 s
+2b. Ebenso das Auto-Login-Muster `-re {Select auto-login mode.*\[(YES|NO|SHARED)\].*}` (`:287`, `:384`): der
+   Prompt lautet "... [YES|NO|SHARED]:" (alle drei Werte in einer Klammer), Muster passt nie -> Timeout
+3. Mit `-v` (expect `log_user 1`) stehen die Eingaben im Log - die AutoUpgrade-Konsole echot sie, auch das
+   Keystore-Passwort. Gilt ebenso fuer das MOS-Passwort. `-v` darf die Eingaben nicht zeigen
+4. Stille Voraussetzung `unzip`: `au_update_jar.sh:158` liest das Manifest mit `unzip -p ... 2>/dev/null || true`
+   und meldet ohne unzip faelschlich "not an AutoUpgrade JAR"
+5. Nur Java 8/11 erlaubt; OL9 installiert standardmaessig 17 - Image installiert `java-11-openjdk-headless`
+6. `AUTOUPGRADE_BASE` aus dem Env wird ignoriert (aus dem Skriptpfad abgeleitet) - WARN, Pfade daher einzeln
+   (`AU_KEYSTORE`, `AU_DOWNLOAD_FOLDER`, `AU_LOG_DIR`)
 
 ## Phasen (nach Freigabe)
 
