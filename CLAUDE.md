@@ -45,7 +45,7 @@ make tag       # check, tag v$(cat VERSION), push branch + tag
 
 ## Task management
 
-`tasks/open-work.md` is the one checkbox file of this repo.
+`tasks/open-work.md` is the one checkbox file of this repo - `tasks/` is local and gitignored (public repo).
 
 ## Rules (always active)
 

@@ -14,7 +14,7 @@ anything not in this table is research or assumption and is marked as such in th
 - IDs (tenant, apps, object IDs) are deliberately replaced by placeholders
 - Token file for clients without a browser: [raw/entra-pkce-token.py](raw/entra-pkce-token.py)
 - Entra setup as it ran: [raw/entra-setup-oneoff.sh](raw/entra-setup-oneoff.sh) (sanitized reference; the
-  idempotent script is planned in `tasks/plan-entra-setup-script.md`)
+  idempotent setup script is planned)
 
 ## Results
 

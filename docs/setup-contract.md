@@ -66,7 +66,7 @@ mixed mode, see above).
 | --- | --- | --- | --- | --- | --- |
 | `container-registry.oracle.com/database/free:23.26.3.0` | yes, DBCA from template (about 2 min arm64) | yes | SID `FREE`, PDB `FREEPDB1`; ARCHIVELOG yes | CDB | **fulfils** - default for the 26ai labs |
 | `container-registry.oracle.com/database/free:23.26.4.0` | **no** - extracts a prebuilt database, `setup/` never runs; forcing the create path fails (DBT-10508) | yes, first error stops the container | SID only `FREE`; ARCHIVELOG of the prebuilt database | PDB only | **does not fulfil** - not used until oradba-docker (labs-M2) |
-| `container-registry.oracle.com/database/enterprise_ru:<RU>`, `enterprise:<version>` | yes, DBCA (15+ min) | yes | SID default `ORCLCDB`, PDB default `ORCLPDB1`; ARCHIVELOG off unless set; healthcheck lock-aware | CDB | fulfils per documentation. Architectures (2026-11-30): `enterprise_ru:23.26.4.0` and `19.33.0.0` amd64 only, `enterprise:19.19.0.0` arm64 - lab runs see `tasks/open-work.md` |
+| `container-registry.oracle.com/database/enterprise_ru:<RU>`, `enterprise:<version>` | yes, DBCA (15+ min) | yes | SID default `ORCLCDB`, PDB default `ORCLPDB1`; ARCHIVELOG off unless set; healthcheck lock-aware | CDB | fulfils per documentation. Architectures (2026-11-30): `enterprise_ru:23.26.4.0` and `19.33.0.0` amd64 only, `enterprise:19.19.0.0` arm64 - lab runs are tracked in the repo working notes |
 | `oracle-free-labs` (legacy, Free 23.26.3 + OraDBA) | as Free 23.26.3 | yes | as Free 23.26.3 | CDB | fulfils, being replaced by the plain Free image |
 | `trivadis/ora_db` 19c (legacy) | yes, via `INSTANCE_INIT=/u01/config/setup` | via `/u01/config/startup` | data under `/u01` | CDB | mapped in the 19c lab compose files until M2 |
 <!-- markdownlint-restore -->

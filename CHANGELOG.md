@@ -5,6 +5,13 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+### Security
+
+- Public repo: `tasks/`, `.claude/aitk.toml`, `CLAUDE.local.md`, `prompts/` and `.mcp.json` are gitignored and
+  `tasks/` plus `aitk.toml` untracked (`git rm --cached`, files stay local; Rule claude-code "Public Repos",
+  leak scan 2026-12-03 by ai-toolkit-1). No history rewrite (decision Stefan). Public docs no longer name
+  `tasks/` files
+
 ### Added
 
 - `tasks/plan-oradba-docker.md` (2026-12-02): plan for the image repo oradba-docker (labs-M1) - analysis,

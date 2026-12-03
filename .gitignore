@@ -27,3 +27,11 @@ compose.override.yml
 # Python bytecode (app simulator)
 __pycache__/
 *.pyc
+
+# Public repo (Rule claude-code "Public Repos"): working state stays local, never in the public tree
+tasks/
+CLAUDE.local.md
+.claude/aitk.toml
+.claude/settings.local.json
+prompts/
+.mcp.json

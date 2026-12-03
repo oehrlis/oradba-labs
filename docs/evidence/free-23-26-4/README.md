@@ -42,7 +42,7 @@ leftover create path:
 - the control run with the documented prebuilt path (t5, no bind mount) behaves the same in both images
 
 Recommendation: send the mail as documentation feedback plus the two create-path defects (`mail-draft.md`), not as
-"is the build incomplete?". The labs side is decided in `tasks/open-work.md`.
+"is the build incomplete?". The labs side is decided in the repo working notes.
 
 Timing (arm64, ready to use): empty bind dir 31 s on 23.26.4 (extraction) vs 112 s on 23.26.3 (DBCA from
 template); no bind mount 21 s vs 10 s.
