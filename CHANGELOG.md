@@ -11,6 +11,8 @@ All notable changes to this project are documented here. Format based on
   `tasks/` plus `aitk.toml` untracked (`git rm --cached`, files stay local; Rule claude-code "Public Repos",
   leak scan 2026-12-03 by ai-toolkit-1). No history rewrite (decision Stefan). Public docs no longer name
   `tasks/` files
+- `tasks` can be a symlink to a local working-notes folder; `.gitignore` matches `tasks`
+  without the trailing slash, which only matches directories, not the symlink
 
 ### Added
 
