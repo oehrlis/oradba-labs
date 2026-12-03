@@ -5,8 +5,8 @@
 # Name.......: labctl.sh
 # Author.....: Stefan Oehrli (oes) stefan.oehrli@oradba.ch
 # Editor.....: Stefan Oehrli
-# Date.......: 2026-11-23
-# Version....: 0.3.0
+# Date.......: 2026-12-03
+# Version....: 0.3.1
 # Purpose....: Lab lifecycle behind the Makefile: list, up, down, reset,
 #              rebuild, status, connect, verify, snapshot for labs/<name>.
 # Notes......: - Thin wrapper around docker compose (podman later, COMPOSE=).
@@ -38,6 +38,7 @@
 # 2026-11-23  oes  reset deletes archived logs of orphan incarnations 0.2.1
 # 2026-11-23  oes  wait_ready: start vs create, abort with alert log 0.2.2
 # 2026-11-25  oes  snapshot (dict26/dict19): up, hook, purge, checks   0.3.0
+# 2026-12-03  oes  only db19/db26 containers (app simulator ignored)  0.3.1
 # ------------------------------------------------------------------------------
 
 # ------------------------------------------------------------------------------
@@ -48,7 +49,7 @@ SCRIPT_NAME=$(basename "$0")
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 LABS_DIR="${REPO_ROOT}/labs"
-VERSION="0.2.0"
+VERSION="0.3.1"
 DRY_RUN=${DRY_RUN:-"FALSE"}
 case "${DRY_RUN}" in
     [Tt][Rr][Uu][Ee] | 1 | [Yy][Ee][Ss]) DRY_RUN="TRUE" ;;
@@ -233,11 +234,29 @@ compose() {
 
 # ------------------------------------------------------------------------------
 # Function: containers
-# Purpose.: Containers of a lab (compose project label), one per line
+# Purpose.: Database containers of a lab (compose project label, service
+#           db19|db26), one per line. Other services (audit26 app simulator,
+#           profile 'app') have no database: no healthcheck, no restore point,
+#           no sqlplus - wait, reset, status and connect leave them out
 # ------------------------------------------------------------------------------
 containers() {
+    local name svc
     ${COMPOSE} ps -a --filter "label=com.docker.compose.project=oradba-labs-$1" \
-        --format '{{.Names}}' | sort
+        --format '{{.Names}} {{.Label "com.docker.compose.service"}}' | sort |
+        while read -r name svc; do
+            if is_db_service "${svc}"; then echo "${name}"; fi
+        done
+}
+
+# ------------------------------------------------------------------------------
+# Function: is_db_service
+# Purpose.: True for a compose service that runs a database (db19, db26)
+# ------------------------------------------------------------------------------
+is_db_service() {
+    case "$1" in
+        db19 | db26) return 0 ;;
+        *) return 1 ;;
+    esac
 }
 
 sql_sysdba() {
@@ -287,6 +306,10 @@ classify_services() {
     local lab="$1" svc
     CREATING=""
     for svc in $(compose "${lab}" config --services); do
+        if ! is_db_service "${svc}"; then
+            log_info "${lab}-${svc}: no database service - started by compose, not waited for"
+            continue
+        fi
         # 'make up' again during dbca: oradata/<SID>/ exists already, the database does not
         if ${COMPOSE} exec "${lab}-${svc}" pgrep -f dbca >/dev/null 2>&1; then
             CREATING+=" ${svc}"

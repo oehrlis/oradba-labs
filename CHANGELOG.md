@@ -124,6 +124,12 @@ All notable changes to this project are documented here. Format based on
 
 ### Fixed
 
+- `labctl.sh` 0.3.1 and `lab_verify.sh` 0.2.3: only the database services (`db19`, `db26`) count as lab
+  containers. With the audit26 app simulator (`COMPOSE_PROFILES=app`) `make up` waited for the five app
+  containers, which have no healthcheck, and failed after `START_TIMEOUT` with the recovery-area hint; verify
+  stopped silently on the first app container (no listener port), and `make connect` without `DB=` picked
+  `audit26-app-classic`. Measured 2026-12-03 on a fresh audit26 (Free 23.26.3): `make up` and verify green with
+  the profile, the app accounts write DML and the expected failed logins (ORA-1017) into the trail
 - seclab README: Entra ID link points to `docs/entra-oauth.md` (moved from oci-labs on 2026-12-01)
 - base26, dv26, audit26: random first-start failure on Free 23.26.3 ("Database configuration failed", ORA-12721 in
   DBCA "Altering charactersets") - the image healthcheck opened a sqlplus session while DBCA ran (Docker probes

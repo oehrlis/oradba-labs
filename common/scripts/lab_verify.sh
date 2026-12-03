@@ -5,8 +5,8 @@
 # Name.......: lab_verify.sh
 # Author.....: Stefan Oehrli (oes) stefan.oehrli@oradba.ch
 # Editor.....: Stefan Oehrli
-# Date.......: 2026-11-22
-# Version....: 0.2.2
+# Date.......: 2026-12-03
+# Version....: 0.2.3
 # Purpose....: Verify a running lab: container health, database state, Unified
 #              Auditing, restore point, recovery area usage (WARN from 80 %),
 #              listener connection per PDB, expected lab accounts - and print
@@ -27,6 +27,7 @@
 # CHANGE LOG:
 # 2026-11-13  oes  Initial release                                    0.1.0
 # 2026-11-25  oes  VERIFY_PROFILE=snapshot (dict26/dict19)             0.2.2
+# 2026-12-03  oes  only db19/db26 containers (app simulator ignored)  0.2.3
 # ------------------------------------------------------------------------------
 
 # ------------------------------------------------------------------------------
@@ -181,10 +182,17 @@ main() {
             ;;
     esac
     LAB="$1"
-    local list c
+    local list c name svc
     shift
+    # database services only (db19, db26) - the audit26 app simulator has no listener and no PDB to check
     list=$(${COMPOSE} ps --filter "label=com.docker.compose.project=oradba-labs-${LAB}" \
-        --format '{{.Names}}' | sort)
+        --format '{{.Names}} {{.Label "com.docker.compose.service"}}' | sort |
+        while read -r name svc; do
+            case "${svc}" in
+                db19 | db26) echo "${name}" ;;
+                *) ;;
+            esac
+        done)
     if [[ -z "${list}" ]]; then
         echo "ERROR: lab ${LAB} is not running - make up LAB=${LAB}" >&2
         exit 1
