@@ -132,7 +132,7 @@ All notable changes to this project are documented here. Format based on
   CHANGELOG and `tasks/state-2026-12-01.md` (last content: `68c46d9`)
 - `tasks/state-2026-11-30.md`: superseded by `tasks/state-2026-12-01.md`, all open items done or in
   `tasks/open-work.md` (last content: `70f1115`)
-- `tasks/state-2026-12-01.md`: superseded by `tasks/state-2026-12-02.md`, image repo task done (labs-M1), the
+- `tasks/state-2026-12-01.md`: superseded by `tasks/state-2026-12-03.md`, image repo task done (labs-M1), the
   Oracle-EE run is in `tasks/open-work.md` (last content: `0f387f2`)
 
 - `tasks/state-2026-11-23-wait.md` and `tasks/state-2026-11-25-free.md`: superseded by
