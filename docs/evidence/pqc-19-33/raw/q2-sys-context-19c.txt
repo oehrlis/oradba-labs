@@ -1,0 +1,10 @@
+
+TLS_VERSION=[]
+
+TLS_CIPHERSUITE=[]
+select 'BOGUS=' || sys_context('USERENV','TLS_BOGUS_ATTR') from dual
+                                                                *
+ERROR at line 1:
+ORA-02003: invalid USERENV parameter
+
+

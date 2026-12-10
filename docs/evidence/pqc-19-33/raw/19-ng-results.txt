@@ -1,0 +1,399 @@
+== 19-ng-default (2026-12-09T15:34:25Z, Version 19.33.0.0.0)
+server sqlnet.ora: <no TLS parameters>
+client sqlnet.ora: <no TLS parameters>
+alias: PQCPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=
+BANNER=Authentication service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-ng-default.pcap
+== pcap/19-ng-default.pcap
+ 172.27.0.2:37614 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ @1889 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ 172.27.0.2:2484 -> 172.27.0.2:37614
+ @0
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+ @2438
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+
+== 19-ng-srv-hybrid (2026-12-09T15:34:30Z, Version 19.33.0.0.0)
+server sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=hybrid
+client sqlnet.ora: <no TLS parameters>
+alias: PQCPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=
+BANNER=Authentication service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-ng-srv-hybrid.pcap
+== pcap/19-ng-srv-hybrid.pcap
+ 172.27.0.2:37624 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ @1889 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ 172.27.0.2:2484 -> 172.27.0.2:37624
+ @0
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+ @2438
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+
+== 19-ng-srv-mlkem (2026-12-09T15:34:34Z, Version 19.33.0.0.0)
+server sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=ml-kem
+client sqlnet.ora: <no TLS parameters>
+alias: PQCPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=
+BANNER=Authentication service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-ng-srv-mlkem.pcap
+== pcap/19-ng-srv-mlkem.pcap
+ 172.27.0.2:56874 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ @1889 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ @3416 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: MLKEM512 (0x0200) [800 bytes]
+ 172.27.0.2:2484 -> 172.27.0.2:56874
+ @0
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+ @2438
+  HelloRetryRequest: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: MLKEM512 (0x0200)
+ @2537
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: MLKEM512 (0x0200)
+
+== 19-ng-both-mlkem (2026-12-09T15:34:38Z, Version 19.33.0.0.0)
+server sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=ml-kem
+client sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=ml-kem
+alias: PQCPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=
+BANNER=Authentication service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-ng-both-mlkem.pcap
+== pcap/19-ng-both-mlkem.pcap
+ 172.27.0.2:56878 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: MLKEM512 (0x0200) [800 bytes]
+ @1417 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: MLKEM512 (0x0200) [800 bytes]
+ 172.27.0.2:2484 -> 172.27.0.2:56878
+ @0
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: MLKEM512 (0x0200)
+ @2122
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: MLKEM512 (0x0200)
+
+== 19-ng-cli-ec (2026-12-09T15:34:43Z, Version 19.33.0.0.0)
+server sqlnet.ora: <no TLS parameters>
+client sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=ec
+alias: PQCPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=
+BANNER=Authentication service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-ng-cli-ec.pcap
+== pcap/19-ng-cli-ec.pcap
+ 172.27.0.2:45470 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100)
+  client share: secp521r1 (0x0019) [133 bytes]
+ @770 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100)
+  client share: secp521r1 (0x0019) [133 bytes]
+ 172.27.0.2:2484 -> 172.27.0.2:45470
+ @0
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: secp521r1 (0x0019)
+ @1487
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: secp521r1 (0x0019)
+
+== 19-ng-srv-hybrid-cli-ec (2026-12-09T15:34:47Z, Version 19.33.0.0.0)
+server sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=hybrid
+client sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=ec
+alias: PQCPDB1, port 2484
+ERROR:
+ORA-28860: Fatal SSL error
+
+
+SP2-0640: Not connected
+SP2-0640: Not connected
+SP2-0640: Not connected
+SP2-0640: Not connected
+pcap: /tmp/pqc/19-ng-srv-hybrid-cli-ec.pcap
+== pcap/19-ng-srv-hybrid-cli-ec.pcap
+ 172.27.0.2:45472 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100)
+  client share: secp521r1 (0x0019) [133 bytes]
+ @770 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100)
+  client share: secp521r1 (0x0019) [133 bytes]
+ 172.27.0.2:2484 -> 172.27.0.2:45472
+ @0
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: secp521r1 (0x0019)
+
+== 19-ng-tls13-hybrid (2026-12-09T15:34:51Z, Version 19.33.0.0.0)
+server sqlnet.ora: TLS_VERSION=1.3;TLS_KEY_EXCHANGE_GROUPS=hybrid
+client sqlnet.ora: <no TLS parameters>
+alias: PQCPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=
+BANNER=Authentication service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-ng-tls13-hybrid.pcap
+== pcap/19-ng-tls13-hybrid.pcap
+ 172.27.0.2:45484 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ @1889 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ 172.27.0.2:2484 -> 172.27.0.2:45484
+ @0
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+ @2438
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+
+== 19-ng-srv-tls12 (2026-12-09T15:34:56Z, Version 19.33.0.0.0)
+server sqlnet.ora: TLS_VERSION=1.2
+client sqlnet.ora: <no TLS parameters>
+alias: PQCPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=
+BANNER=Authentication service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-ng-srv-tls12.pcap
+== pcap/19-ng-srv-tls12.pcap
+ 172.27.0.2:60444 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ @1889 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ 172.27.0.2:2484 -> 172.27.0.2:60444
+ @0
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+ @2438
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp521r1 (0x0019)
+
+== 19-ng-eztls-tcp (2026-12-09T15:35:00Z, Version 19.33.0.0.0)
+server sqlnet.ora: SQLNET.ENCRYPTION_SERVER=REQUIRED;SQLNET.ENCRYPTION_TYPES_SERVER=(EZTLS,AES256)
+client sqlnet.ora: SQLNET.ENCRYPTION_CLIENT=REQUIRED;SQLNET.ENCRYPTION_TYPES_CLIENT=(EZTLS,AES256)
+alias: PQCPDB1_TCP, port 1521
+NETWORK_PROTOCOL=tcp
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=TCP/IP NT Protocol Adapter for Linux: Version 19.0.0.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=TLS_AES_256_GCM_SHA384 Encryption service adapter for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-ng-eztls-tcp.pcap
+== pcap/19-ng-eztls-tcp.pcap
+ 172.27.0.2:36900 -> 172.27.0.2:1521
+ @668 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d)
+  client share: secp521r1 (0x0019) [133 bytes]
+ 172.27.0.2:1521 -> 172.27.0.2:36900
+ @163
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: secp521r1 (0x0019)
+
+== 19-ng-eztls-tcp-hybrid (2026-12-09T15:35:04Z, Version 19.33.0.0.0)
+server sqlnet.ora: SQLNET.ENCRYPTION_SERVER=REQUIRED;SQLNET.ENCRYPTION_TYPES_SERVER=(EZTLS,AES256);TLS_KEY_EXCHANGE_GROUPS=hybrid
+client sqlnet.ora: SQLNET.ENCRYPTION_CLIENT=REQUIRED;SQLNET.ENCRYPTION_TYPES_CLIENT=(EZTLS,AES256);TLS_KEY_EXCHANGE_GROUPS=hybrid
+alias: PQCPDB1_TCP, port 1521
+NETWORK_PROTOCOL=tcp
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=TCP/IP NT Protocol Adapter for Linux: Version 19.0.0.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=TLS_AES_256_GCM_SHA384 Encryption service adapter for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-ng-eztls-tcp-hybrid.pcap
+== pcap/19-ng-eztls-tcp-hybrid.pcap
+ 172.27.0.2:33812 -> 172.27.0.2:1521
+ @668 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d)
+  client share: secp521r1 (0x0019) [133 bytes]
+ 172.27.0.2:1521 -> 172.27.0.2:33812
+ @163
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: secp521r1 (0x0019)
+
+== 19-ng-eztls-tcps-true (2026-12-09T15:35:09Z, Version 19.33.0.0.0)
+server sqlnet.ora: EZTLS=TRUE;TLS_CLIENT_AUTHENTICATION=OPTIONAL
+client sqlnet.ora: EZTLS=TRUE
+alias: PQCPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=
+BANNER=Authentication service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-ng-eztls-tcps-true.pcap
+== pcap/19-ng-eztls-tcps-true.pcap
+ 172.27.0.2:55740 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ @1889 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ 172.27.0.2:2484 -> 172.27.0.2:55740
+ @0
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+ @2438
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+
+== 19-ng-eztls-tcps-on (2026-12-09T15:35:13Z, Version 19.33.0.0.0)
+server sqlnet.ora: EZTLS=ON;TLS_CLIENT_AUTHENTICATION=OPTIONAL
+client sqlnet.ora: EZTLS=ON
+alias: PQCPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=
+BANNER=Authentication service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-ng-eztls-tcps-on.pcap
+== pcap/19-ng-eztls-tcps-on.pcap
+ 172.27.0.2:49026 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ @1889 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ 172.27.0.2:2484 -> 172.27.0.2:49026
+ @0
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+ @2438
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+
+== 19-ng-tcps-nowallet (2026-12-09T15:35:17Z, Version 19.33.0.0.0)
+server sqlnet.ora: TLS_CLIENT_AUTHENTICATION=OPTIONAL
+client sqlnet.ora: <no TLS parameters>
+alias: PQCPDB1, port 2484
+ERROR:
+ORA-29024: Certificate validation failure
+
+
+SP2-0640: Not connected
+SP2-0640: Not connected
+SP2-0640: Not connected
+SP2-0640: Not connected
+pcap: /tmp/pqc/19-ng-tcps-nowallet.pcap
+== pcap/19-ng-tcps-nowallet.pcap
+ 172.27.0.2:49042 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 29, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ 172.27.0.2:2484 -> 172.27.0.2:49042
+ @0
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+

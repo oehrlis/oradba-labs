@@ -16,6 +16,14 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- `docs/evidence/pqc-19-33/` (2026-12-09): PQC lab run on 19.33 EE (RU 19.33.0.0.261020, dbca in a throwaway
+  container) and 26ai Free 23.26.4 - `crypto_provider.py` switch (library swap, restart needed), negotiated TLS 1.3
+  groups per `TLS_KEY_EXCHANGE_GROUPS` from handshake captures (default and `hybrid` X25519MLKEM768, `ml-kem`
+  MLKEM512), legacy client against a next-gen server (ECDHE; with `hybrid` RSA key transport), ezTLS (works with
+  the legacy provider, EC groups only on TCP, `EZTLS=TRUE` and `ON` both accepted), TDE / RMAN / Data Pump AES128
+  defaults. Scripts: `tls_probe.sh`, `run_variants.sh`, `tls_groups.py` (pcap decoder, standard library only).
+  Session decisions (reversible): openssl cross-check from the 26ai container instead of the Mac (no host ports),
+  pcap of the NNE comparison not kept (O5LOGON exchange)
 - `tasks/plan-oradba-docker.md` (2026-12-02): plan for the image repo oradba-docker (labs-M1) - analysis,
   decisions (EE/SE2 only, home via AutoUpgrade, Oracle container interface, lifecycle building blocks in oradba,
   19c on OL8), phase 1 result (19c ARM home green on OL8, red on OL9) and 13 odb_autoupgrade findings; first image

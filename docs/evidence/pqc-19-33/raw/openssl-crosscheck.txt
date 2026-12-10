@@ -1,0 +1,18 @@
+pqc19 listener maps: /opt/oracle/product/19c/dbhome_1/lib/libnnz19.so (deleted) (next-generation copy, replaced on disk by the switch back to legacy)
+### 2026-12-09T15:59:09Z OpenSSL 3.5.8 - s_client -tls1_3 -groups <g> (listener handshake only, certificate not verified)
+pqc26 offer=X25519MLKEM768 -> Negotiated TLS1.3 group: X25519MLKEM768 
+pqc26 offer=SecP256r1MLKEM768 -> Negotiated TLS1.3 group: SecP256r1MLKEM768 
+pqc26 offer=SecP384r1MLKEM1024 -> Negotiated TLS1.3 group: SecP384r1MLKEM1024 
+pqc26 offer=MLKEM512 -> Negotiated TLS1.3 group: MLKEM512 
+pqc26 offer=MLKEM768 -> Negotiated TLS1.3 group: MLKEM768 
+pqc26 offer=MLKEM1024 -> Negotiated TLS1.3 group: MLKEM1024 
+pqc26 offer=X25519 -> Peer Temp Key: X25519, 253 bits 
+pqc26 offer=secp384r1 -> Peer Temp Key: ECDH, secp384r1, 384 bits 
+pqc19 offer=X25519MLKEM768 -> Negotiated TLS1.3 group: X25519MLKEM768 
+pqc19 offer=SecP256r1MLKEM768 -> Negotiated TLS1.3 group: SecP256r1MLKEM768 
+pqc19 offer=SecP384r1MLKEM1024 -> Negotiated TLS1.3 group: SecP384r1MLKEM1024 
+pqc19 offer=MLKEM512 -> Negotiated TLS1.3 group: MLKEM512 
+pqc19 offer=MLKEM768 -> Negotiated TLS1.3 group: MLKEM768 
+pqc19 offer=MLKEM1024 -> Negotiated TLS1.3 group: MLKEM1024 
+pqc19 offer=X25519 -> Peer Temp Key: X25519, 253 bits 
+pqc19 offer=secp384r1 -> Peer Temp Key: ECDH, secp384r1, 384 bits 

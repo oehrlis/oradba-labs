@@ -1,0 +1,217 @@
+== 19-legacy-default (2026-12-09T15:30:34Z, Version 19.33.0.0.0)
+server sqlnet.ora: <no TLS parameters>
+client sqlnet.ora: <no TLS parameters>
+alias: PQCPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=
+BANNER=Authentication service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-legacy-default.pcap
+== pcap/19-legacy-default.pcap
+ 172.27.0.2:52674 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 25, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ @599 ClientHello
+  suites offered: 25, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ 172.27.0.2:2484 -> 172.27.0.2:52674
+ @0
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp256r1 (0x0017)
+ @1216
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp256r1 (0x0017)
+
+== 19-legacy-srv-tls13 (2026-12-09T15:30:39Z, Version 19.33.0.0.0)
+server sqlnet.ora: TLS_VERSION=1.3
+client sqlnet.ora: <no TLS parameters>
+alias: PQCPDB1, port 2484
+ERROR:
+ORA-28865: SSL connection closed
+
+
+SP2-0640: Not connected
+SP2-0640: Not connected
+SP2-0640: Not connected
+SP2-0640: Not connected
+pcap: /tmp/pqc/19-legacy-srv-tls13.pcap
+== pcap/19-legacy-srv-tls13.pcap
+ 172.27.0.2:52680 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 25, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ 172.27.0.2:2484 -> 172.27.0.2:52680
+ @0
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp256r1 (0x0017)
+
+== 19-legacy-both-tls13 (2026-12-09T15:30:43Z, Version 19.33.0.0.0)
+server sqlnet.ora: TLS_VERSION=1.3
+client sqlnet.ora: TLS_VERSION=1.3
+alias: PQCPDB1, port 2484
+ERROR:
+ORA-12560: TNS:protocol adapter error
+
+
+SP2-0640: Not connected
+SP2-0640: Not connected
+SP2-0640: Not connected
+SP2-0640: Not connected
+pcap: /tmp/pqc/19-legacy-both-tls13.pcap
+== pcap/19-legacy-both-tls13.pcap
+
+== 19-legacy-srv-hybrid (2026-12-09T15:30:47Z, Version 19.33.0.0.0)
+server sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=hybrid
+client sqlnet.ora: <no TLS parameters>
+alias: PQCPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=
+BANNER=Authentication service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-legacy-srv-hybrid.pcap
+== pcap/19-legacy-srv-hybrid.pcap
+ 172.27.0.2:52474 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 25, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ @599 ClientHello
+  suites offered: 25, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ 172.27.0.2:2484 -> 172.27.0.2:52474
+ @0
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp256r1 (0x0017)
+ @1216
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp256r1 (0x0017)
+
+== 19-legacy-eztls-tcp (2026-12-09T15:30:52Z, Version 19.33.0.0.0)
+server sqlnet.ora: SQLNET.ENCRYPTION_SERVER=REQUIRED;SQLNET.ENCRYPTION_TYPES_SERVER=(EZTLS,AES256)
+client sqlnet.ora: SQLNET.ENCRYPTION_CLIENT=REQUIRED;SQLNET.ENCRYPTION_TYPES_CLIENT=(EZTLS,AES256)
+alias: PQCPDB1_TCP, port 1521
+NETWORK_PROTOCOL=tcp
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=TCP/IP NT Protocol Adapter for Linux: Version 19.0.0.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 Encryption service adapter
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-legacy-eztls-tcp.pcap
+== pcap/19-legacy-eztls-tcp.pcap
+ 172.27.0.2:49238 -> 172.27.0.2:1521
+ @668 ClientHello
+  suites offered: 25, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017)
+ 172.27.0.2:1521 -> 172.27.0.2:49238
+ @163
+  ServerHello: TLS 1.2, TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 (0xc02c)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp256r1 (0x0017)
+
+== 19-legacy-eztls-tcp-only (2026-12-09T15:30:56Z, Version 19.33.0.0.0)
+server sqlnet.ora: SQLNET.ENCRYPTION_SERVER=REQUIRED;SQLNET.ENCRYPTION_TYPES_SERVER=(EZTLS)
+client sqlnet.ora: SQLNET.ENCRYPTION_CLIENT=REQUIRED;SQLNET.ENCRYPTION_TYPES_CLIENT=(EZTLS)
+alias: PQCPDB1_TCP, port 1521
+NETWORK_PROTOCOL=tcp
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=TCP/IP NT Protocol Adapter for Linux: Version 19.0.0.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 Encryption service adapter
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-legacy-eztls-tcp-only.pcap
+== pcap/19-legacy-eztls-tcp-only.pcap
+ 172.27.0.2:41862 -> 172.27.0.2:1521
+ @667 ClientHello
+  suites offered: 25, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017)
+ 172.27.0.2:1521 -> 172.27.0.2:41862
+ @163
+  ServerHello: TLS 1.2, TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 (0xc02c)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp256r1 (0x0017)
+
+== 19-legacy-eztls-tcps-true (2026-12-09T15:32:01Z, Version 19.33.0.0.0)
+server sqlnet.ora: EZTLS=TRUE;TLS_CLIENT_AUTHENTICATION=OPTIONAL
+client sqlnet.ora: EZTLS=TRUE
+alias: PQCPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=
+BANNER=Authentication service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-legacy-eztls-tcps-true.pcap
+== pcap/19-legacy-eztls-tcps-true.pcap
+ 172.27.0.2:43800 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 25, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ @599 ClientHello
+  suites offered: 25, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ 172.27.0.2:2484 -> 172.27.0.2:43800
+ @0
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp256r1 (0x0017)
+ @1216
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp256r1 (0x0017)
+
+== 19-legacy-eztls-tcps-on (2026-12-09T15:32:19Z, Version 19.33.0.0.0)
+server sqlnet.ora: EZTLS=ON;TLS_CLIENT_AUTHENTICATION=OPTIONAL
+client sqlnet.ora: EZTLS=ON
+alias: PQCPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=
+BANNER=Authentication service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-legacy-eztls-tcps-on.pcap
+== pcap/19-legacy-eztls-tcps-on.pcap
+ 172.27.0.2:49462 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 25, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ @599 ClientHello
+  suites offered: 25, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ 172.27.0.2:2484 -> 172.27.0.2:49462
+ @0
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp256r1 (0x0017)
+ @1216
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp256r1 (0x0017)
+
+== 19-legacy-tcps-nowallet (2026-12-09T15:32:23Z, Version 19.33.0.0.0)
+server sqlnet.ora: TLS_CLIENT_AUTHENTICATION=OPTIONAL
+client sqlnet.ora: <no TLS parameters>
+alias: PQCPDB1, port 2484
+ERROR:
+ORA-29024: Certificate validation failure
+
+
+SP2-0640: Not connected
+SP2-0640: Not connected
+SP2-0640: Not connected
+SP2-0640: Not connected
+pcap: /tmp/pqc/19-legacy-tcps-nowallet.pcap
+== pcap/19-legacy-tcps-nowallet.pcap
+ 172.27.0.2:42714 -> 172.27.0.2:2484
+ @0 ClientHello
+  suites offered: 25, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ 172.27.0.2:2484 -> 172.27.0.2:42714
+ @0
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp256r1 (0x0017)
+

@@ -1,0 +1,21 @@
+schemas=SYSTEM
+include=TABLE:"= 'PQC_DP_T'"
+directory=pqc_dp
+dumpfile=pqc_dp2.dmp
+logfile=pqc_dp2.log
+encryption=all
+keep_master=yes
+job_name=PQC_DP_KEEP
+. . exported "SYSTEM"."PQC_DP_T"                         5.125 KB      10 rows
+Master table "SYS"."PQC_DP_KEEP" successfully loaded/unloaded
+Job "SYS"."PQC_DP_KEEP" successfully completed at Wed Dec 9 15:57:24 2026 elapsed 0 00:00:04
+
+NAME			     VALUE_T
+---------------------------- --------------------
+ENCRYPTION		     ALL
+ENCRYPTION_ALGORITHM	     AES128
+ENCRYPTION_MODE 	     TRANSPARENT
+
+
+Table dropped.
+

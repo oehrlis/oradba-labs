@@ -1,0 +1,122 @@
+### 2026-12-09T15:33:01Z before switch
+Current cryptographic provider is: Legacy
+468189 5011632 Oct 27 /opt/oracle/product/19c/dbhome_1/lib/libnnz19.so
+468194 5011632 Oct 27 /opt/oracle/product/19c/dbhome_1/lib/libnnzsrv19.so
+ora_pmon_CDB19 pid 3142:
+468194 /opt/oracle/product/19c/dbhome_1/lib/libnnzsrv19.so 
+tnslsnr pid 4568:
+468189 /opt/oracle/product/19c/dbhome_1/lib/libnnz19.so 
+### 2026-12-09T15:33:01Z python3 bin/crypto_provider.py next-generation (DB and listener running)
+Current cryptographic provider is: Legacy
+
+Using ENVIRONMENT VARIABLE search (No custom directory specified).
+Adding current directory: /opt/oracle/product/19c/dbhome_1
+Found ORACLE_HOME: /opt/oracle/product/19c/dbhome_1
+
+=== Processing /opt/oracle/product/19c/dbhome_1 ===
+No relevant crypto libraries found. Skipping.
+
+=== Processing /opt/oracle/product/19c/dbhome_1/lib ===
+Backup already exists. Skipping backup.
+Switching libnnz19.so to next-generation version.
+Switched successfully.
+Backup already exists. Skipping backup.
+Switching libnnzsrv19.so to next-generation version.
+Switched successfully.
+rc=0
+### status
+Current cryptographic provider is: Next Generation
+415819 11570024 Nov 23 /opt/oracle/product/19c/dbhome_1/lib/libnnz19.so
+415820 11570024 Nov 23 /opt/oracle/product/19c/dbhome_1/lib/libnnzsrv19.so
+d886e6e312d46d62ff17c5e21f236cde764177e3984f0717bd96cbe5126690e7  /opt/oracle/product/19c/dbhome_1/lib/libnnz19.so
+aee73c380d0aebe19453ea84f23c87e5d31ee210f4f8d9f5023ac7fa6f3b9376  /opt/oracle/product/19c/dbhome_1/lib/libnnzsrv19.so
+d886e6e312d46d62ff17c5e21f236cde764177e3984f0717bd96cbe5126690e7  /opt/oracle/product/19c/dbhome_1/lib/libnnzosl19.so
+aee73c380d0aebe19453ea84f23c87e5d31ee210f4f8d9f5023ac7fa6f3b9376  /opt/oracle/product/19c/dbhome_1/lib/libnnzoslsrv19.so
+3a6f329fc56b6bb90386f3c307139a6d4fff48ebf758d5df513cde678bb1e2aa  /opt/oracle/product/19c/dbhome_1/lib/libnnz_mes19.so
+aedf92d661cbbc4f11cc5de922693425b79bc0536225fc6eda52586937a60cea  /opt/oracle/product/19c/dbhome_1/lib/libnnzsrv_mes19.so
+### running processes after switch
+ora_pmon_CDB19 pid 3142:
+468194 /opt/oracle/product/19c/dbhome_1/lib/libnnzsrv19.so (deleted)
+tnslsnr pid 4568:
+468189 /opt/oracle/product/19c/dbhome_1/lib/libnnz19.so (deleted)
+### new connection, DB and listener NOT restarted
+== 19-ng-norestart (2026-12-09T15:33:15Z, Version 19.33.0.0.0)
+server sqlnet.ora: <no TLS parameters>
+client sqlnet.ora: <no TLS parameters>
+alias: PQCPDB1, port 2484
+listener: not restarted
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=
+TLS_CIPHERSUITE=
+BANNER=
+BANNER=Authentication service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Encryption service for Linux: Version 19.0.1.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 19.0.1.0.0 - Production
+pcap: /tmp/pqc/19-ng-norestart.pcap
+== pcap/19-ng-norestart.pcap
+ 172.27.0.2:32788 -> 172.27.0.2:2484
+ @0 ClientHello
+  supported_versions: 1.3, 1.2
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ @1942 ClientHello
+  supported_versions: 1.3, 1.2
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ 172.27.0.2:2484 -> 172.27.0.2:32788
+ @0
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp256r1 (0x0017)
+ @1216
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+### 2026-12-09T15:33:56Z restart instance and listener
+Database closed.
+Database dismounted.
+ORACLE instance shut down.
+ORACLE instance started.
+
+Total System Global Area 1610609544 bytes
+Fixed Size		    9180040 bytes
+Variable Size		  536870912 bytes
+Database Buffers	 1056964608 bytes
+Redo Buffers		    7593984 bytes
+Database mounted.
+Database opened.
+
+Pluggable database altered.
+
+pid 4668: 
+pid 4682: 415820 /opt/oracle/product/19c/dbhome_1/lib/libnnzsrv19.so 
+grep: /proc/5053/maps: No such file or directory
+pid 5053: 
+pid 4668: 
+pid 5021: 415819 /opt/oracle/product/19c/dbhome_1/lib/libnnz19.so 
+grep: /proc/5056/maps: No such file or directory
+pid 5056: 
+### 2026-12-09T15:58:04Z python3 bin/crypto_provider.py legacy
+Current cryptographic provider is: Next Generation
+
+Using ENVIRONMENT VARIABLE search (No custom directory specified).
+Adding current directory: /opt/oracle/product/19c/dbhome_1
+Found ORACLE_HOME: /opt/oracle/product/19c/dbhome_1
+
+=== Processing /opt/oracle/product/19c/dbhome_1 ===
+No relevant crypto libraries found. Skipping.
+
+=== Processing /opt/oracle/product/19c/dbhome_1/lib ===
+Restoring libnnz19.so from backup.
+Restored successfully.
+Restoring libnnzsrv19.so from backup.
+Restored successfully.
+rc=0
+### status
+Current cryptographic provider is: Legacy
+3a6f329fc56b6bb90386f3c307139a6d4fff48ebf758d5df513cde678bb1e2aa  /opt/oracle/product/19c/dbhome_1/lib/libnnz19.so
+aedf92d661cbbc4f11cc5de922693425b79bc0536225fc6eda52586937a60cea  /opt/oracle/product/19c/dbhome_1/lib/libnnzsrv19.so
+### crypto_provider.sh status (shell variant)
+Current cryptographic provider is: Legacy
+rc=0
+### bogus argument
+Invalid mode. Must be next-generation, legacy, or status
+Usage: python crypto_provider.py status
+Usage: python crypto_provider.py [next-generation|legacy] [<directory>]
+rc=1

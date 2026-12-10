@@ -1,0 +1,143 @@
+### 2026-12-09T15:55:50Z Version 19.33.0.0.0
+### 1 parameter spelling, before any keystore
+
+KSPPINM 				      KSPPSTVL	   KSPPSTDF
+--------------------------------------------- ------------ ---------
+tablespace_encryption			      MANUAL_ENABL TRUE
+					      E
+
+_tablespace_encryption_default_algorithm      AES128	   TRUE
+
+2 rows selected.
+
+alter system set TABLESPACE_ENCRYPTION_DEFAULT_ALGORITHM = 'AES256' scope=memory
+                 *
+ERROR at line 1:
+ORA-02065: illegal option for ALTER SYSTEM
+
+
+
+System altered.
+
+
+KSPPINM 				      KSPPSTVL	   KSPPSTDF
+--------------------------------------------- ------------ ---------
+tablespace_encryption			      MANUAL_ENABL TRUE
+					      E
+
+_tablespace_encryption_default_algorithm      AES256	   TRUE
+
+2 rows selected.
+
+
+System altered.
+
+Database closed.
+Database dismounted.
+ORACLE instance shut down.
+ORACLE instance started.
+
+Total System Global Area 1610609544 bytes
+Fixed Size		    9180040 bytes
+Variable Size		  536870912 bytes
+Database Buffers	 1056964608 bytes
+Redo Buffers		    7593984 bytes
+Database mounted.
+Database opened.
+
+Pluggable database altered.
+
+### 2 keystore, master keys
+
+System altered.
+
+
+keystore altered.
+
+
+keystore altered.
+
+
+keystore altered.
+
+### 3 tablespaces in PQCPDB1: without and with the default parameter
+
+NAME				     TYPE	 VALUE
+------------------------------------ ----------- ------------------------------
+tablespace_encryption		     string	 MANUAL_ENABLE
+
+Session altered.
+
+
+Tablespace created.
+
+
+Session altered.
+
+
+System altered.
+
+
+Session altered.
+
+
+Tablespace created.
+
+
+Tablespace created.
+
+
+TABLESPACE_NAME      ENCRYPT STATUS
+-------------------- ------- ----------
+PQC_TS_DEFAULT	     AES128  NORMAL
+PQC_TS_PARAM	     AES256  NORMAL
+PQC_TS_EXPLICIT      AES128  NORMAL
+
+3 rows selected.
+
+### 4 RMAN
+
+ALGORITHM_ID ALGORITHM_NA ALGORITHM_DESCRIPTIO IS_ RES
+------------ ------------ -------------------- --- ---
+	   1 AES128	  AES 128-bit key      YES NO
+	   2 AES192	  AES 192-bit key      NO  NO
+	   3 AES256	  AES 256-bit key      NO  NO
+
+RMAN> show encryption algorithm;
+CONFIGURE ENCRYPTION ALGORITHM 'AES128'; # default
+### 5 Data Pump ENCRYPTION=ALL without ENCRYPTION_ALGORITHM (keystore open: transparent mode)
+
+Directory created.
+
+
+Table created.
+
+Starting "SYS"."SYS_EXPORT_SCHEMA_01":  "/******** AS SYSDBA" schemas=SYSTEM include=TABLE:"='PQC_DP_T'" directory=pqc_dp dumpfile=pqc_dp.dmp logfile=pqc_dp.log encryption=all 
+. . exported "SYSTEM"."PQC_DP_T"                         5.125 KB      10 rows
+Job "SYS"."SYS_EXPORT_SCHEMA_01" successfully completed at Wed Dec 9 15:56:30 2026 elapsed 0 00:00:06
+1 = 5.1
+15 = 19.00.00.00.00
+2 = 1
+7 = 1634
+25 = 0
+3 = 62368013CFA91A65E06302001BACAFC0
+5 = 873
+4 = 1
+8 = "SYS"."SYS_EXPORT_SCHEMA_01"
+9 = Linuxaarch64/Linux-2.4.x
+10 = pqc19:CDB19
+11 = AL32UTF8
+6 = Wed Dec 09 15:56:30 2026
+12 = 4096
+14 = 1
+18 = 0
+23 = 3
+19 = 1
+20 = 1
+21 = 0
+22 = 5
+16 = 1
+17 = 1
+
+PL/SQL procedure successfully completed.
+
