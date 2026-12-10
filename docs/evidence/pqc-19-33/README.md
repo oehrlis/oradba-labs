@@ -144,9 +144,77 @@ common encryption or data integrity algorithm` (23.26.4, alert log).
 
 <!-- markdownlint-restore -->
 
+## Follow-up run (2026-12-10)
+
+Same setup and scripts, new throwaway containers. `tls_probe.sh -L` writes the parameters into the `listener.ora`
+(the variants file has an optional seventh field). Raw: [26c-results.txt](raw/26c-results.txt),
+[q6-q7-results-26.txt](raw/q6-q7-results-26.txt), [q6-results-26-tablespaces.txt](raw/q6-results-26-tablespaces.txt),
+[q8-results.txt](raw/q8-results.txt).
+
+<!-- markdownlint-disable MD013 MD060 -->
+
+### Key-exchange group in `listener.ora`, single group names, connect string (26ai Free 23.26.4)
+
+| `listener.ora` | Server `sqlnet.ora` | Client | Result |
+| --- | --- | --- | --- |
+| `ml-kem` | - | - | first handshake (listener) HelloRetryRequest -> MLKEM512, second (server process) X25519MLKEM768 - confirms that the first handshake follows `listener.ora` and the second the server `sqlnet.ora` |
+| `ml-kem` | `ml-kem` | - | both handshakes HelloRetryRequest -> MLKEM512 |
+| `hybrid` | `hybrid` | `ec` | fails at the listener (`ORA-28860`), one ClientHello, no ServerHello |
+| - | - | `TLS_KEY_EXCHANGE_GROUPS=SecP384r1MLKEM1024` | `ORA-12560: Database communication protocol error.`, no ClientHello - single group names are not accepted |
+| - | - | `TLS_KEY_EXCHANGE_GROUPS=MLKEM1024` | same, `ORA-12560` |
+| - | - | `ml-kem,hybrid` | MLKEM512 |
+| - | - | `hybrid,ml-kem` | X25519MLKEM768 |
+| - | - | connect string `(SECURITY=(TLS_KEY_EXCHANGE_GROUPS=ml-kem))` | MLKEM512 - the connect-string form works |
+
+Consequence: with the documented values (`ec`, `weak`, `ml-kem`, `hybrid`) in any order or place, the Oracle client
+never selects ML-KEM-1024 or SecP384r1MLKEM1024. The listener accepts both when a client offers only them (openssl
+cross-check above), so only a client that prefers them gets them; JDBC thin was not tested.
+
+### TLS 1.2 client against a `hybrid` server (26ai Free 23.26.4)
+
+Client and server 23.26.4, client `TLS_VERSION=1.2`:
+
+| Server `sqlnet.ora` | Result (second handshake) |
+| --- | --- |
+| - | TLS 1.2, `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`, ECDHE secp521r1 |
+| `hybrid` (two runs) | TLS 1.2, `TLS_DHE_RSA_WITH_AES_256_GCM_SHA384` - finite-field DHE, not ECDHE |
+| `hybrid` + `TLS_ENABLE_WEAK_CIPHERS=FALSE` | same, DHE |
+
+On 26ai `hybrid` also removes ECDHE from TLS 1.2, but the fallback is DHE (forward secrecy kept), not RSA key
+transport as on 19.33. `SYS_CONTEXT` shows it: `TLS 1.2`, `TLS_DHE_RSA_WITH_AES_256_GCM_SHA384`.
+
+### TDE, RMAN and Data Pump defaults (26ai Free 23.26.4)
+
+| Test | Result |
+| --- | --- |
+| Parameter names in `X$KSPPI` | `tablespace_encryption_default_algorithm` = AES256 and `tablespace_encryption_default_cipher_mode` = XTS (both documented, without underscore) |
+| Spelling | without underscore `System altered.`; `"_TABLESPACE_ENCRYPTION_DEFAULT_ALGORITHM"` -> `ORA-02065` - the opposite of 19.33 |
+| New tablespace `ENCRYPTION ENCRYPT` in FREEPDB1 | AES256, `CIPHERMODE` XTS |
+| `ENCRYPTION USING 'AES128'` | AES128, XTS |
+| Parameter at AES192 | AES192, **CFB** - XTS only for AES128 / AES256 |
+| RMAN | `V$RMAN_ENCRYPTION_ALGORITHMS`: AES128/192/256 CFB and AES128/256 XTS; default (`IS_DEFAULT=YES`) **AES256 CFB**; `CONFIGURE ENCRYPTION ALGORITHM 'AES256'; # default` |
+| Data Pump `ENCRYPTION=ALL` | not testable on Free: `ORA-00439: feature not enabled: Dump File Encryption` |
+
+### 19.33 next-generation client against a 19.33 legacy server
+
+Client container `pqc19cli` switched with `crypto_provider.py next-generation`, server `pqc19` with the legacy
+provider (image default), no server TLS parameters ([q8-results.txt](raw/q8-results.txt)):
+
+| Client `sqlnet.ora` | Result |
+| --- | --- |
+| - | connects; client offers TLS 1.3 and 1.2 with an X25519MLKEM768 key share, server answers TLS 1.2 `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`, ECDHE secp256r1 |
+| `TLS_KEY_EXCHANGE_GROUPS=hybrid` | fails, `ORA-28860: Fatal SSL error` - the client allows no EC group, a TLS 1.2 server has nothing to agree on |
+| `TLS_VERSION=1.3` | fails, `ORA-28860` |
+
+Unlike the server side (a `hybrid` server still lets TLS 1.2 clients in), a `hybrid` client does not fall back.
+
+Free has no OMF in the PDB: `CREATE TABLESPACE ... DATAFILE SIZE` without a path fails with `ORA-02236`; the
+tablespaces were created with an explicit file name. Key material in the raw output (`ENCRYPTEDKEY`,
+`MASTERKEYID`) is masked.
+
+<!-- markdownlint-restore -->
+
 ## Not tested
 
 - EE 23.26.4 (only Free available), JDBC thin and other drivers, ML-DSA certificates, FIPS mode
-- `TLS_KEY_EXCHANGE_GROUPS` in `listener.ora` (the listener handshake ignored the `sqlnet.ora` setting)
-- RMAN and Data Pump defaults in 26ai
-- 19.33 next-generation client against a 19.33 legacy server
+- Data Pump encryption default in 26ai (Free: feature not enabled)

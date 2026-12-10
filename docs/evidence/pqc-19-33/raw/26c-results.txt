@@ -1,0 +1,372 @@
+== 26-lsnr-mlkem (2026-12-10T06:45:30Z, Version 23.26.4.0.0)
+server sqlnet.ora: <no TLS parameters>
+client sqlnet.ora: <no TLS parameters>
+listener.ora: TLS_KEY_EXCHANGE_GROUPS=ml-kem
+alias: FREEPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=TLS 1.3
+TLS_CIPHERSUITE=TLS_AES_256_GCM_SHA384
+BANNER=
+BANNER=Authentication service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Encryption service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 23.26.4.0.0 - Production
+pcap: /tmp/pqc/26-lsnr-mlkem.pcap
+== pcap/26-lsnr-mlkem.pcap
+ 172.27.0.4:51678 -> 172.27.0.4:2484
+ @0 ClientHello
+  suites offered: 10, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ @1489 ClientHello
+  suites offered: 10, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: MLKEM512 (0x0200) [800 bytes]
+ @2991 ClientHello
+  suites offered: 10, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ 172.27.0.4:2484 -> 172.27.0.4:51678
+ @0
+  HelloRetryRequest: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: MLKEM512 (0x0200)
+ @99
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: MLKEM512 (0x0200)
+ @2178
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+
+== 26-lsnr-srv-mlkem (2026-12-10T06:45:34Z, Version 23.26.4.0.0)
+server sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=ml-kem
+client sqlnet.ora: <no TLS parameters>
+listener.ora: TLS_KEY_EXCHANGE_GROUPS=ml-kem
+alias: FREEPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=TLS 1.3
+TLS_CIPHERSUITE=TLS_AES_256_GCM_SHA384
+BANNER=
+BANNER=Authentication service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Encryption service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 23.26.4.0.0 - Production
+pcap: /tmp/pqc/26-lsnr-srv-mlkem.pcap
+== pcap/26-lsnr-srv-mlkem.pcap
+ 172.27.0.4:51686 -> 172.27.0.4:2484
+ @0 ClientHello
+  suites offered: 10, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ @1489 ClientHello
+  suites offered: 10, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: MLKEM512 (0x0200) [800 bytes]
+ @2991 ClientHello
+  suites offered: 10, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ @4480 ClientHello
+  suites offered: 10, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: MLKEM512 (0x0200) [800 bytes]
+ 172.27.0.4:2484 -> 172.27.0.4:51686
+ @0
+  HelloRetryRequest: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: MLKEM512 (0x0200)
+ @99
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: MLKEM512 (0x0200)
+ @2178
+  HelloRetryRequest: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: MLKEM512 (0x0200)
+ @2277
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: MLKEM512 (0x0200)
+
+== 26-lsnr-hybrid-cli-ec (2026-12-10T06:45:38Z, Version 23.26.4.0.0)
+server sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=hybrid
+client sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=ec
+listener.ora: TLS_KEY_EXCHANGE_GROUPS=hybrid
+alias: FREEPDB1, port 2484
+ERROR:
+ORA-28860: Fatal SSL error
+Help: https://docs.oracle.com/error-help/db/ora-28860/
+
+
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+pcap: /tmp/pqc/26-lsnr-hybrid-cli-ec.pcap
+== pcap/26-lsnr-hybrid-cli-ec.pcap
+ 172.27.0.4:51698 -> 172.27.0.4:2484
+ @0 ClientHello
+  suites offered: 10, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), ffdhe8192 (0x0104), ffdhe6144 (0x0103), ffdhe4096 (0x0102), ffdhe3072 (0x0101), ffdhe2048 (0x0100)
+  client share: secp521r1 (0x0019) [133 bytes]
+
+== 26-cli-name-secp384mlkem1024 (2026-12-10T06:45:43Z, Version 23.26.4.0.0)
+server sqlnet.ora: <no TLS parameters>
+client sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=SecP384r1MLKEM1024
+listener.ora: <no TLS parameters>
+alias: FREEPDB1, port 2484
+ERROR:
+ORA-12560: Database communication protocol error.
+Help: https://docs.oracle.com/error-help/db/ora-12560/
+
+
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+pcap: /tmp/pqc/26-cli-name-secp384mlkem1024.pcap
+== pcap/26-cli-name-secp384mlkem1024.pcap
+
+== 26-cli-name-mlkem1024 (2026-12-10T06:45:47Z, Version 23.26.4.0.0)
+server sqlnet.ora: <no TLS parameters>
+client sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=MLKEM1024
+listener.ora: <no TLS parameters>
+alias: FREEPDB1, port 2484
+ERROR:
+ORA-12560: Database communication protocol error.
+Help: https://docs.oracle.com/error-help/db/ora-12560/
+
+
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+pcap: /tmp/pqc/26-cli-name-mlkem1024.pcap
+== pcap/26-cli-name-mlkem1024.pcap
+
+== 26-cli-mlkem-hybrid (2026-12-10T06:45:51Z, Version 23.26.4.0.0)
+server sqlnet.ora: <no TLS parameters>
+client sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=ml-kem,hybrid
+listener.ora: <no TLS parameters>
+alias: FREEPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=TLS 1.3
+TLS_CIPHERSUITE=TLS_AES_256_GCM_SHA384
+BANNER=
+BANNER=Authentication service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Encryption service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 23.26.4.0.0 - Production
+pcap: /tmp/pqc/26-cli-mlkem-hybrid.pcap
+== pcap/26-cli-mlkem-hybrid.pcap
+ 172.27.0.4:39790 -> 172.27.0.4:2484
+ @0 ClientHello
+  suites offered: 10, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202), X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed)
+  client share: MLKEM512 (0x0200) [800 bytes]
+ @1458 ClientHello
+  suites offered: 10, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202), X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed)
+  client share: MLKEM512 (0x0200) [800 bytes]
+ 172.27.0.4:2484 -> 172.27.0.4:39790
+ @0
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: MLKEM512 (0x0200)
+ @2121
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: MLKEM512 (0x0200)
+
+== 26-cli-hybrid-mlkem (2026-12-10T06:45:55Z, Version 23.26.4.0.0)
+server sqlnet.ora: <no TLS parameters>
+client sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=hybrid,ml-kem
+listener.ora: <no TLS parameters>
+alias: FREEPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=TLS 1.3
+TLS_CIPHERSUITE=TLS_AES_256_GCM_SHA384
+BANNER=
+BANNER=Authentication service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Encryption service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 23.26.4.0.0 - Production
+pcap: /tmp/pqc/26-cli-hybrid-mlkem.pcap
+== pcap/26-cli-hybrid-mlkem.pcap
+ 172.27.0.4:39796 -> 172.27.0.4:2484
+ @0 ClientHello
+  suites offered: 10, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ @1874 ClientHello
+  suites offered: 10, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: X25519MLKEM768 (0x11ec), SecP256r1MLKEM768 (0x11eb), SecP384r1MLKEM1024 (0x11ed), MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: X25519MLKEM768 (0x11ec) [1216 bytes]
+ 172.27.0.4:2484 -> 172.27.0.4:39796
+ @0
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+ @2437
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: X25519MLKEM768 (0x11ec)
+
+== 26-connstr-mlkem (2026-12-10T06:46:00Z, Version 23.26.4.0.0)
+server sqlnet.ora: <no TLS parameters>
+client sqlnet.ora: <no TLS parameters>
+listener.ora: <no TLS parameters>
+alias: FREEPDB1_MLKEM, port 2484
+WARN: service FREEPDB1_MLKEM not registered after 30 checks
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=TLS 1.3
+TLS_CIPHERSUITE=TLS_AES_256_GCM_SHA384
+BANNER=
+BANNER=Authentication service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Encryption service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 23.26.4.0.0 - Production
+pcap: /tmp/pqc/26-connstr-mlkem.pcap
+== pcap/26-connstr-mlkem.pcap
+ 172.27.0.4:49400 -> 172.27.0.4:2484
+ @0 ClientHello
+  suites offered: 10, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: MLKEM512 (0x0200) [800 bytes]
+ @1527 ClientHello
+  suites offered: 10, first TLS_AES_256_GCM_SHA384 (0x1302)
+  supported_versions: 1.3, 1.2
+  supported_groups: MLKEM512 (0x0200), MLKEM768 (0x0201), MLKEM1024 (0x0202)
+  client share: MLKEM512 (0x0200) [800 bytes]
+ 172.27.0.4:2484 -> 172.27.0.4:49400
+ @0
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: MLKEM512 (0x0200)
+ @2121
+  ServerHello: TLS 1.3, TLS_AES_256_GCM_SHA384 (0x1302)
+  selected group: MLKEM512 (0x0200)
+
+== 26-cli-tls12-srv-default (2026-12-10T06:47:34Z, Version 23.26.4.0.0)
+server sqlnet.ora: <no TLS parameters>
+client sqlnet.ora: TLS_VERSION=1.2
+listener.ora: <no TLS parameters>
+alias: FREEPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=TLS 1.2
+TLS_CIPHERSUITE=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+BANNER=
+BANNER=Authentication service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Encryption service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 23.26.4.0.0 - Production
+pcap: /tmp/pqc/26-cli-tls12-srv-default.pcap
+== pcap/26-cli-tls12-srv-default.pcap
+ 172.27.0.4:49406 -> 172.27.0.4:2484
+ @0 ClientHello
+  suites offered: 6, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ @743 ClientHello
+  suites offered: 6, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ 172.27.0.4:2484 -> 172.27.0.4:49406
+ @0
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp521r1 (0x0019)
+ @1268
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp521r1 (0x0019)
+
+== 26-cli-tls12-srv-hybrid (2026-12-10T06:47:38Z, Version 23.26.4.0.0)
+server sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=hybrid
+client sqlnet.ora: TLS_VERSION=1.2
+listener.ora: <no TLS parameters>
+alias: FREEPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=TLS 1.2
+TLS_CIPHERSUITE=TLS_DHE_RSA_WITH_AES_256_GCM_SHA384
+BANNER=
+BANNER=Authentication service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Encryption service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 23.26.4.0.0 - Production
+pcap: /tmp/pqc/26-cli-tls12-srv-hybrid.pcap
+== pcap/26-cli-tls12-srv-hybrid.pcap
+ 172.27.0.4:49418 -> 172.27.0.4:2484
+ @0 ClientHello
+  suites offered: 6, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ @743 ClientHello
+  suites offered: 6, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ 172.27.0.4:2484 -> 172.27.0.4:49418
+ @0
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp521r1 (0x0019)
+ @1268
+  ServerHello: TLS 1.2, TLS_DHE_RSA_WITH_AES_256_GCM_SHA384 (0x009f)
+
+== 26-cli-tls12-srv-hybrid-noweak (2026-12-10T06:47:43Z, Version 23.26.4.0.0)
+server sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=hybrid;TLS_ENABLE_WEAK_CIPHERS=FALSE
+client sqlnet.ora: TLS_VERSION=1.2
+listener.ora: <no TLS parameters>
+alias: FREEPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=TLS 1.2
+TLS_CIPHERSUITE=TLS_DHE_RSA_WITH_AES_256_GCM_SHA384
+BANNER=
+BANNER=Authentication service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Encryption service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 23.26.4.0.0 - Production
+pcap: /tmp/pqc/26-cli-tls12-srv-hybrid-noweak.pcap
+== pcap/26-cli-tls12-srv-hybrid-noweak.pcap
+ 172.27.0.4:42594 -> 172.27.0.4:2484
+ @0 ClientHello
+  suites offered: 6, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ @743 ClientHello
+  suites offered: 6, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ 172.27.0.4:2484 -> 172.27.0.4:42594
+ @0
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp521r1 (0x0019)
+ @1268
+  ServerHello: TLS 1.2, TLS_DHE_RSA_WITH_AES_256_GCM_SHA384 (0x009f)
+
+== 26-cli-tls12-srv-hybrid-repeat (2026-12-10T06:47:47Z, Version 23.26.4.0.0)
+server sqlnet.ora: TLS_KEY_EXCHANGE_GROUPS=hybrid
+client sqlnet.ora: TLS_VERSION=1.2
+listener.ora: <no TLS parameters>
+alias: FREEPDB1, port 2484
+NETWORK_PROTOCOL=tcps
+TLS_VERSION=TLS 1.2
+TLS_CIPHERSUITE=TLS_DHE_RSA_WITH_AES_256_GCM_SHA384
+BANNER=
+BANNER=Authentication service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Encryption service for Linux: Version 23.26.4.0.0 - Production
+BANNER=Crypto-checksumming service for Linux: Version 23.26.4.0.0 - Production
+pcap: /tmp/pqc/26-cli-tls12-srv-hybrid-repeat.pcap
+== pcap/26-cli-tls12-srv-hybrid-repeat.pcap
+ 172.27.0.4:42610 -> 172.27.0.4:2484
+ @0 ClientHello
+  suites offered: 6, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ @743 ClientHello
+  suites offered: 6, first TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  supported_groups: secp521r1 (0x0019), secp384r1 (0x0018), secp256r1 (0x0017), x25519 (0x001d), unknown (0x000e), unknown (0x000d), unknown (0x000c), unknown (0x000b), unknown (0x000a), unknown (0x0009), unknown (0x0006), unknown (0x0007), unknown (0x0015), unknown (0x0013), unknown (0x0001), unknown (0x0003)
+ 172.27.0.4:2484 -> 172.27.0.4:42610
+ @0
+  ServerHello: TLS 1.2, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)
+  ServerKeyExchange (TLS 1.2 ECDHE): secp521r1 (0x0019)
+ @1268
+  ServerHello: TLS 1.2, TLS_DHE_RSA_WITH_AES_256_GCM_SHA384 (0x009f)
+

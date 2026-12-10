@@ -1,0 +1,14 @@
+# Nachtrag 2026-12-10, 26ai Free 23.26.4.0
+# label|alias|port|client_dir|server params|client params|listener.ora params
+26-lsnr-mlkem|FREEPDB1|2484|/tmp/client26|||TLS_KEY_EXCHANGE_GROUPS=ml-kem
+26-lsnr-srv-mlkem|FREEPDB1|2484|/tmp/client26|TLS_KEY_EXCHANGE_GROUPS=ml-kem||TLS_KEY_EXCHANGE_GROUPS=ml-kem
+26-lsnr-hybrid-cli-ec|FREEPDB1|2484|/tmp/client26|TLS_KEY_EXCHANGE_GROUPS=hybrid|TLS_KEY_EXCHANGE_GROUPS=ec|TLS_KEY_EXCHANGE_GROUPS=hybrid
+26-cli-name-secp384mlkem1024|FREEPDB1|2484|/tmp/client26||TLS_KEY_EXCHANGE_GROUPS=SecP384r1MLKEM1024|
+26-cli-name-mlkem1024|FREEPDB1|2484|/tmp/client26||TLS_KEY_EXCHANGE_GROUPS=MLKEM1024|
+26-cli-mlkem-hybrid|FREEPDB1|2484|/tmp/client26||TLS_KEY_EXCHANGE_GROUPS=ml-kem,hybrid|
+26-cli-hybrid-mlkem|FREEPDB1|2484|/tmp/client26||TLS_KEY_EXCHANGE_GROUPS=hybrid,ml-kem|
+26-connstr-mlkem|FREEPDB1_MLKEM|2484|/tmp/client26|||
+26-cli-tls12-srv-default|FREEPDB1|2484|/tmp/client26||TLS_VERSION=1.2|
+26-cli-tls12-srv-hybrid|FREEPDB1|2484|/tmp/client26|TLS_KEY_EXCHANGE_GROUPS=hybrid|TLS_VERSION=1.2|
+26-cli-tls12-srv-hybrid-noweak|FREEPDB1|2484|/tmp/client26|TLS_KEY_EXCHANGE_GROUPS=hybrid;TLS_ENABLE_WEAK_CIPHERS=FALSE|TLS_VERSION=1.2|
+26-cli-tls12-srv-hybrid-repeat|FREEPDB1|2484|/tmp/client26|TLS_KEY_EXCHANGE_GROUPS=hybrid|TLS_VERSION=1.2|

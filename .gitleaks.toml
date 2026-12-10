@@ -1,0 +1,10 @@
+# gitleaks configuration - default rules plus one narrow allowlist entry.
+# TLS key-exchange group names (TLS_KEY_EXCHANGE_GROUPS=MLKEM1024 and the like)
+# in the PQC evidence look like API keys to the generic-api-key rule.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "TLS key-exchange group names, not secrets"
+regexTarget = "match"
+regexes = ['''TLS_KEY_EXCHANGE_GROUPS\s*=\s*[`'"]?(SecP\d+r1MLKEM\d+|X25519MLKEM\d+|MLKEM\d+)''']

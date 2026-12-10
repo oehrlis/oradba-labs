@@ -1,0 +1,166 @@
+### 2026-12-10T06:48:34Z Version 23.26.4.0.0
+### 1 parameter spelling, before any keystore
+
+KSPPINM 				      KSPPSTVL	   KSPPSTDF
+--------------------------------------------- ------------ ---------
+tablespace_encryption			      MANUAL_ENABL TRUE
+					      E
+
+tablespace_encryption_default_algorithm       AES256	   TRUE
+tablespace_encryption_default_cipher_mode     XTS	   TRUE
+
+3 rows selected.
+
+
+System altered.
+
+alter system set "_TABLESPACE_ENCRYPTION_DEFAULT_ALGORITHM" = 'AES256' scope=memory
+                                                                       *
+ERROR at line 1:
+ORA-02065: illegal option for ALTER SYSTEM
+Help: https://docs.oracle.com/error-help/db/ora-02065/
+
+
+
+KSPPINM 				      KSPPSTVL	   KSPPSTDF
+--------------------------------------------- ------------ ---------
+tablespace_encryption			      MANUAL_ENABL TRUE
+					      E
+
+tablespace_encryption_default_algorithm       AES256	   TRUE
+tablespace_encryption_default_cipher_mode     XTS	   TRUE
+
+3 rows selected.
+
+
+System altered.
+
+Database closed.
+Database dismounted.
+ORACLE instance shut down.
+ORACLE instance started.
+
+Total System Global Area 1603445488 bytes
+Fixed Size		    5079792 bytes
+Variable Size		  436207616 bytes
+Database Buffers	 1157627904 bytes
+Redo Buffers		    4530176 bytes
+Database mounted.
+Database opened.
+
+Pluggable database altered.
+
+### 2 keystore, master keys
+
+System altered.
+
+
+keystore altered.
+
+
+keystore altered.
+
+
+keystore altered.
+
+### 3 tablespaces in FREEPDB1: without and with the default parameter
+
+NAME				     TYPE	 VALUE
+------------------------------------ ----------- ------------------------------
+tablespace_encryption		     string	 MANUAL_ENABLE
+tablespace_encryption_default_algori string	 AES256
+thm
+tablespace_encryption_default_cipher string	 XTS
+_mode
+
+Session altered.
+
+create tablespace pqc_ts_default datafile size 10m encryption encrypt
+                                          *
+ERROR at line 1:
+ORA-02236: invalid file name
+Help: https://docs.oracle.com/error-help/db/ora-02236/
+
+
+
+Session altered.
+
+alter system set "_TABLESPACE_ENCRYPTION_DEFAULT_ALGORITHM" = 'AES256' scope=both
+                                                                       *
+ERROR at line 1:
+ORA-02065: illegal option for ALTER SYSTEM
+Help: https://docs.oracle.com/error-help/db/ora-02065/
+
+
+
+Session altered.
+
+create tablespace pqc_ts_param datafile size 10m encryption encrypt
+                                        *
+ERROR at line 1:
+ORA-02236: invalid file name
+Help: https://docs.oracle.com/error-help/db/ora-02236/
+
+
+create tablespace pqc_ts_explicit datafile size 10m encryption using 'AES128' encrypt
+                                           *
+ERROR at line 1:
+ORA-02236: invalid file name
+Help: https://docs.oracle.com/error-help/db/ora-02236/
+
+
+
+no rows selected
+
+
+no rows selected
+
+### 4 RMAN
+
+ALGORITHM_ID ALGORITHM_NA ALGORITHM_DESCRIPTIO IS_ RES
+------------ ------------ -------------------- --- ---
+	   1 AES128	  AES 128-bit key CFB  NO  NO
+			  mode
+
+	   2 AES192	  AES 192-bit key CFB  NO  NO
+			  mode
+
+	   3 AES256	  AES 256-bit key CFB  YES NO
+			  mode
+
+	   4 AES128	  AES 128-bit key XTS  NO  NO
+			  mode
+
+	   6 AES256	  AES 256-bit key XTS  NO  NO
+			  mode
+
+
+RMAN> show encryption algorithm;
+CONFIGURE ENCRYPTION ALGORITHM 'AES256'; # default
+### 5 Data Pump ENCRYPTION=ALL without ENCRYPTION_ALGORITHM (keystore open: transparent mode)
+
+Directory created.
+
+
+Table created.
+
+ORA-39002: invalid operation
+ORA-00439: feature not enabled: Dump File Encryption
+declare
+*
+ERROR at line 1:
+ORA-39211: unable to retrieve dumpfile information as specified
+ORA-06512: at "SYS.DBMS_SYS_ERROR", line 79
+ORA-06512: at "SYS.DBMS_DATAPUMP", line 6024
+ORA-31640: unable to open dump file "/tmp/pqc_dp.dmp" for read
+ORA-06512: at "SYS.KUPF$FILE", line 6832
+ORA-27037: unable to obtain file status
+Linux Error: 2: No such file or directory
+Additional information: 7
+ORA-06512: at "SYS.KUPF$FILE_INT", line 400
+ORA-06512: at "SYS.KUPF$FILE", line 6502
+ORA-06512: at "SYS.DBMS_DATAPUMP", line 6016
+ORA-06512: at line 5
+Help: https://docs.oracle.com/error-help/db/ora-39211/
+
+

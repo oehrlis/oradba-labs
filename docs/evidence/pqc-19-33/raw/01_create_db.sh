@@ -15,6 +15,9 @@
 #              - Password from /tmp/.pwd (docker cp from the host, mode 600),
 #                never on the command line of the host or in a log.
 # Usage......: docker exec pqc19 bash /tmp/01_create_db.sh [--help]
+#              The container must run with --init (docker run --rm --init ...):
+#              with sleep as PID 1 a dead PMON stays defunct and dbca fails
+#              with ORA-01081.
 # License....: Apache License Version 2.0, January 2004 as shown
 #              at http://www.apache.org/licenses/
 # ------------------------------------------------------------------------------

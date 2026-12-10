@@ -16,6 +16,7 @@
 #              - Keystore password = lab password from PQC_PWD_FILE, put into
 #                the SQL by placeholder replacement, never echoed.
 # Usage......: docker exec pqc19 bash /tmp/03_tde_defaults.sh [--help]
+#              26ai Free: docker exec -e ORACLE_PDB=FREEPDB1 pqc26 bash /tmp/03_tde_defaults.sh
 # License....: Apache License Version 2.0, January 2004 as shown
 #              at http://www.apache.org/licenses/
 # ------------------------------------------------------------------------------
@@ -40,6 +41,7 @@ run_sql() {
     pwd="$(cat "${PQC_PWD_FILE}")"
     sql="$(cat)"
     sql="${sql//@@PWD@@/${pwd}}"
+    sql="${sql//@@WROOT@@/${WROOT}}"
     sqlplus -s / as sysdba <<< "${sql}"
 }
 
@@ -61,7 +63,7 @@ select i.ksppinm, v.ksppstvl, v.ksppstdf
 from   x$ksppi i join x$ksppcv v on v.indx = i.indx
 where  lower(i.ksppinm) like '%tablespace_encryption%';
 -- scope=memory only: the restart below returns to the default
-alter system set wallet_root = '/opt/oracle/admin/CDB19/wallet' scope=spfile;
+alter system set wallet_root = '@@WROOT@@' scope=spfile;
 shutdown immediate
 startup
 alter pluggable database all open;
@@ -92,6 +94,8 @@ column tablespace_name format a20
 SELECT t.name AS tablespace_name, e.encryptionalg, e.status
 FROM   v\$encrypted_tablespaces e
 JOIN   v\$tablespace t ON t.ts# = e.ts# AND t.con_id = e.con_id;
+set linesize 250
+select * from v\$encrypted_tablespaces;
 SQL
 
     echo "### 4 RMAN"

@@ -1,0 +1,23 @@
+Session altered.
+STATUS			       WALLET_TYPE
+------------------------------ --------------------
+OPEN			       PASSWORD
+1 row selected.
+Tablespace created.
+Tablespace created.
+Session altered.
+System altered.
+Session altered.
+Tablespace created.
+TABLESPACE_NAME      ENCRYPT STATUS
+-------------------- ------- ----------
+PQC_TS_DEFAULT	     AES256  NORMAL
+PQC_TS_EXPLICIT      AES128  NORMAL
+PQC_TS_PARAM192      AES192  NORMAL
+3 rows selected.
+       TS# ENCRYPT ENC ENCRYPTEDKEY							MASTERKEYID			 BLOCKS_ENCRYPTED BLOCKS_DECRYPTED KEY_VERSION STATUS	  CIPHERMODE	    CON_ID
+---------- ------- --- ---------------------------------------------------------------- -------------------------------- ---------------- ---------------- ----------- ---------- ------------- ----------
+	 7 AES256  YES <encrypted key omitted> <MEK id omitted>	       46		 0	     0 NORMAL	  XTS			 3
+	 8 AES128  YES <encrypted key omitted> <MEK id omitted>	       46		 0	     0 NORMAL	  XTS			 3
+	 9 AES192  YES <encrypted key omitted> <MEK id omitted>	       46		 0	     0 NORMAL	  CFB			 3
+3 rows selected.

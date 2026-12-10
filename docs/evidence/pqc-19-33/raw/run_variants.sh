@@ -11,7 +11,7 @@
 #              file through tls_probe.sh in a container, copy the pcaps back
 #              and decode them with tls_groups.py.
 # Notes......: Variants file: one line per test, fields separated by '|':
-#              label|alias|port|client_dir|server params|client params
+#              label|alias|port|client_dir|server params|client params[|listener.ora params]
 #              (parameters separated by ';'). Lines starting with # are skipped.
 # Usage......: run_variants.sh CONTAINER VARIANTS_FILE [--dry-run] [--help]
 # License....: Apache License Version 2.0, January 2004 as shown
@@ -29,7 +29,7 @@ usage() {
 }
 
 main() {
-    local args=() container file label alias port cdir srv cli
+    local args=() container file label alias port cdir srv cli lsnr
     for a in "$@"; do
         case "${a}" in
             --dry-run) DRY_RUN=true ;;
@@ -44,14 +44,14 @@ main() {
     mkdir -p "${HERE}/pcap"
     docker cp -q "${HERE}/tls_probe.sh" "${container}:/tmp/tls_probe.sh"
 
-    while IFS='|' read -r label alias port cdir srv cli <&3; do
+    while IFS='|' read -r label alias port cdir srv cli lsnr <&3; do
         [[ -z "${label}" || "${label}" == \#* ]] && continue
         if [[ "${DRY_RUN}" == true ]]; then
             echo "INFO: dry run - ${label}: ${alias}:${port} server '${srv}' client '${cli}'"
             continue
         fi
         docker exec "${container}" bash /tmp/tls_probe.sh -l "${label}" -a "${alias}" -p "${port}" \
-            -c "${cdir}" -s "${srv}" -k "${cli}" < /dev/null
+            -c "${cdir}" -s "${srv}" -k "${cli}" -L "${lsnr:-}" < /dev/null
         docker cp -q "${container}:/tmp/pqc/${label}.pcap" "${HERE}/pcap/${label}.pcap" < /dev/null
         python3 -I "${HERE}/tls_groups.py" "${HERE}/pcap/${label}.pcap"
         echo

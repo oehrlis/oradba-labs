@@ -24,6 +24,15 @@ All notable changes to this project are documented here. Format based on
   defaults. Scripts: `tls_probe.sh`, `run_variants.sh`, `tls_groups.py` (pcap decoder, standard library only).
   Session decisions (reversible): openssl cross-check from the 26ai container instead of the Mac (no host ports),
   pcap of the NNE comparison not kept (O5LOGON exchange)
+- `docs/evidence/pqc-19-33/` follow-up run (2026-12-10): `TLS_KEY_EXCHANGE_GROUPS` in `listener.ora` governs the
+  first (listener) handshake; single group names (`MLKEM1024`, `SecP384r1MLKEM1024`) are rejected with ORA-12560, no
+  documented value reaches ML-KEM-1024; connect-string `SECURITY` form works; 26ai TLS 1.2 client against `hybrid`
+  gets DHE (19.33: RSA key transport); 26ai TDE default AES256 XTS (parameter without underscore, AES192 only CFB),
+  RMAN default AES256 CFB, Data Pump encryption not available on Free; 19.33 next-gen client against legacy server:
+  TLS 1.2 ECDHE, `hybrid` or `TLS_VERSION=1.3` on the client fail. `tls_probe.sh -L` (listener.ora parameters),
+  `03_tde_defaults.sh` runs on 26ai too, `01_create_db.sh` documents the `--init` requirement
+- `.gitleaks.toml`: default rules plus a narrow allowlist for TLS group names (`TLS_KEY_EXCHANGE_GROUPS=MLKEM1024`
+  matched generic-api-key); a real-looking key in the same file is still reported (Session-Entscheid, umkehrbar)
 - `tasks/plan-oradba-docker.md` (2026-12-02): plan for the image repo oradba-docker (labs-M1) - analysis,
   decisions (EE/SE2 only, home via AutoUpgrade, Oracle container interface, lifecycle building blocks in oradba,
   19c on OL8), phase 1 result (19c ARM home green on OL8, red on OL9) and 13 odb_autoupgrade findings; first image

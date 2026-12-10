@@ -19,7 +19,7 @@
 #                replaces the block, so the variants do not add up.
 #              - Password from PQC_PWD_FILE, sent to SQL*Plus on stdin only.
 # Usage......: tls_probe.sh -l LABEL -a ALIAS -c CLIENT_DIR [-p PORT]
-#                [-s "server params"] [-k "client params"] [-R]
+#                [-s "server params"] [-k "client params"] [-L "listener.ora params"] [-R]
 #                [--dry-run] [--help]
 #              Parameters are separated by ';', e.g. -s "TLS_VERSION=1.3;TLS_KEY_EXCHANGE_GROUPS=hybrid"
 # License....: Apache License Version 2.0, January 2004 as shown
@@ -38,6 +38,7 @@ CLIENT_DIR=""
 PORT="2484"
 SRV_PARAMS=""
 CLI_PARAMS=""
+LSNR_PARAMS=""
 DRY_RUN=false
 RESTART=true
 
@@ -63,6 +64,7 @@ parse_args() {
             -p) PORT="${2:?ERROR: -p needs a value}"; shift ;;
             -s) SRV_PARAMS="${2-}"; shift ;;
             -k) CLI_PARAMS="${2-}"; shift ;;
+            -L) LSNR_PARAMS="${2-}"; shift ;;
             -R | --no-restart) RESTART=false ;;
             --dry-run) DRY_RUN=true ;;
             -h | --help) usage 0 ;;
@@ -150,6 +152,7 @@ main() {
     echo "== ${LABEL} ($(date -u +%FT%TZ), $(sqlplus -v | grep -o 'Version [0-9.]*'))"
     echo "server sqlnet.ora: ${SRV_PARAMS:-<no TLS parameters>}"
     echo "client sqlnet.ora: ${CLI_PARAMS:-<no TLS parameters>}"
+    echo "listener.ora: ${LSNR_PARAMS:-<no TLS parameters>}"
     echo "alias: ${ALIAS}, port ${PORT}"
     if [[ "${DRY_RUN}" == true ]]; then
         echo "INFO: dry run - would change ${srv_sqlnet} and ${CLIENT_DIR}/sqlnet.ora"
@@ -159,6 +162,7 @@ main() {
     mkdir -p "${OUT_DIR}"
     set_block "${srv_sqlnet}" "${SRV_PARAMS}"
     set_block "${CLIENT_DIR}/sqlnet.ora" "${CLI_PARAMS}"
+    set_block "$(readlink -f "${ORACLE_HOME}/network/admin/listener.ora")" "${LSNR_PARAMS}"
     if [[ "${RESTART}" == true ]]; then
         restart_listener
     else
