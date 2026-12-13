@@ -1,7 +1,8 @@
 # ------------------------------------------------------------------------------
 # oradba-labs - base19: Oracle Database 19c EE, CDB + LABPDB1 (labdb core config)
-# Contract: Oracle container pattern (E8). Storage: LAB_STORAGE=bind|volume (E9),
-# the DB*_DATA / DB*_ORADATA variables are set by common/scripts/labctl.sh.
+# Contract: Oracle container pattern (E8), image oradba/database (oradba-docker,
+# labs-M2). Storage: LAB_STORAGE=bind|volume (E9), the DB*_ORADATA variables are
+# set by common/scripts/labctl.sh.
 # Image, version, ports and passwords: lab.env (copy of lab.env.example)
 # ------------------------------------------------------------------------------
 name: oradba-labs-base19
@@ -13,24 +14,25 @@ services:
     hostname: base19-db19
     restart: "no"
     environment:
-      # trivadis/ora_db until M2 - mapped to the Oracle container contract:
-      # hooks via INSTANCE_INIT, data under /u01 (oradba-docker images: E8)
-      CONTAINER: "TRUE"
       ORACLE_SID: ${DB19_SID}
+      # oradba-docker honours ORACLE_PDB on create - 10_create_pdb_labpdb1.sql then skips the PDB
       ORACLE_PDB: LABPDB1
       ORACLE_PWD: ${ORACLE_PWD}
-      INSTANCE_INIT: /u01/config
+      ENABLE_ARCHIVELOG: "true"
       TZ: ${TZ}
     volumes:
-      - ${DB19_DATA}:/u01${LAB_VOLOPT:-}
+      - ${DB19_ORADATA}:/opt/oracle/oradata${LAB_VOLOPT:-}
       - ${DB19_LOGS}:/opt/oracle/scripts/logs
       - ${LAB_SHARED}:/opt/oracle/data
       - ../../common/scripts:/opt/oracle/common/scripts:ro
-      - ./setup/db19:/u01/config/setup:ro
-      - ./startup/db19:/u01/config/startup:ro
+      - ./setup/db19:/opt/oracle/scripts/setup:ro
+      - ./startup/db19:/opt/oracle/scripts/startup:ro
     ports:
       - "127.0.0.1:${DB19_PORT}:1521"
     mem_limit: ${DB19_MEM}
+    # SHUTDOWN IMMEDIATE on docker stop / make down needs more than the 10 s default
+    stop_grace_period: 2m
+    # healthcheck: the image's own (lock-aware, no connect while dbca runs) - no override
 
 # used only with LAB_STORAGE=volume
 volumes:

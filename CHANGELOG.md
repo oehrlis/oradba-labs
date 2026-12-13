@@ -118,6 +118,17 @@ All notable changes to this project are documented here. Format based on
 
 ### Changed
 
+- base19 runs on the own image `oradba/database:19.33-ee` (oradba-docker, labs-M2) instead of
+  `trivadis/ora_db:19.27.0.0`: Oracle container contract (data `/opt/oracle/oradata`, hooks
+  `/opt/oracle/scripts/{setup,startup}`), `ORACLE_PDB=LABPDB1` on create, `ENABLE_ARCHIVELOG=true`, image
+  healthcheck without override, `stop_grace_period: 2m`, memory 4g. Lab run 2026-12-11/13 (arm64): `make up`
+  (create about 18 min), `verify`, `reset`, restart on existing data (34 s) - all green
+- `labctl.sh` 0.3.2: db19 with the Oracle layout (`DB19_ORADATA`, marker `.<SID>.created`) next to the
+  trivadis layout (`DB19_DATA`, still used by dict19, forensics19, seclab)
+- base19 verify no longer expects `HR`: it came from the seed of the trivadis image, the lab hooks never created
+  it (same as base26). Session decision (reversible)
+- `docs/setup-contract.md`: oradba-docker measured against the contract (row in the image table, section with
+  create, hooks, healthcheck, image change; TCPS still open)
 - Sprint KW49, goal 1 "one setup for all base images" closed (2026-12-01): labs stay on the documented image path
   (`setup/` + `startup/`, contract `docs/setup-contract.md`) on Free 23.26.3.0 and the official EE images. Green:
   base26, dv26, dict26, forensics on Free 23.26.3.0; base26 on `enterprise:19.19.0.0` except Unified Auditing

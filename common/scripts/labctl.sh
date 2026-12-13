@@ -6,7 +6,7 @@
 # Author.....: Stefan Oehrli (oes) stefan.oehrli@oradba.ch
 # Editor.....: Stefan Oehrli
 # Date.......: 2026-12-03
-# Version....: 0.3.1
+# Version....: 0.3.2
 # Purpose....: Lab lifecycle behind the Makefile: list, up, down, reset,
 #              rebuild, status, connect, verify, snapshot for labs/<name>.
 # Notes......: - Thin wrapper around docker compose (podman later, COMPOSE=).
@@ -39,6 +39,7 @@
 # 2026-11-23  oes  wait_ready: start vs create, abort with alert log 0.2.2
 # 2026-11-25  oes  snapshot (dict26/dict19): up, hook, purge, checks   0.3.0
 # 2026-12-03  oes  only db19/db26 containers (app simulator ignored)  0.3.1
+# 2026-12-11  oes  db19 Oracle layout (DB19_ORADATA, oradba-docker)  0.3.2
 # ------------------------------------------------------------------------------
 
 # ------------------------------------------------------------------------------
@@ -203,7 +204,9 @@ storage_env() {
     export LAB_SHARED="${base}/shared" DB19_LOGS="${base}/db19/logs" DB26_LOGS="${base}/db26/logs"
     case "${storage}" in
         bind)
-            export DB19_DATA="${base}/db19/u01" DB26_ORADATA="${base}/db26/oradata"
+            # DB19_DATA: trivadis/ora_db layout (/u01), DB19_ORADATA: Oracle layout (oradba-docker)
+            export DB19_DATA="${base}/db19/u01" DB19_ORADATA="${base}/db19/oradata"
+            export DB26_ORADATA="${base}/db26/oradata"
             export DB26_DBCONFIG="${base}/db26/dbconfig" LAB_VOLOPT=""
             ;;
         volume)
@@ -218,7 +221,7 @@ storage_env() {
     if [[ "${DRY_RUN}" != "TRUE" ]]; then
         mkdir -p "${LAB_SHARED}/dpdump" "${DB19_LOGS}" "${DB26_LOGS}"
         if [[ "${storage}" == "bind" ]]; then
-            mkdir -p "${DB19_DATA}" "${DB26_ORADATA}" "${DB26_DBCONFIG}"
+            mkdir -p "${DB19_DATA}" "${DB19_ORADATA}" "${DB26_ORADATA}" "${DB26_DBCONFIG}"
         fi
     fi
 }
@@ -288,7 +291,7 @@ no_baseline() {
 # ------------------------------------------------------------------------------
 data_exists() {
     case "$1" in
-        db19) compgen -G "${DB19_DATA}/oradata/*/" >/dev/null ;;
+        db19) compgen -G "${DB19_DATA}/oradata/*/" >/dev/null || compgen -G "${DB19_ORADATA}/.*.created" >/dev/null ;;
         db26) compgen -G "${DB26_ORADATA}/.*.created" >/dev/null ;;
         *)
             log_warn "no data check for service $1 - treated as first start (waits up to ${READY_TIMEOUT}s)"

@@ -68,26 +68,35 @@ mixed mode, see above).
 | `container-registry.oracle.com/database/free:23.26.4.0` | **no** - extracts a prebuilt database, `setup/` never runs; forcing the create path fails (DBT-10508) | yes, first error stops the container | SID only `FREE`; ARCHIVELOG of the prebuilt database | PDB only | **does not fulfil** - not used until oradba-docker (labs-M2) |
 | `container-registry.oracle.com/database/enterprise_ru:<RU>`, `enterprise:<version>` | yes, DBCA (15+ min) | yes | SID default `ORCLCDB`, PDB default `ORCLPDB1`; ARCHIVELOG off unless set; healthcheck lock-aware | CDB | fulfils per documentation. Architectures (2026-11-30): `enterprise_ru:23.26.4.0` and `19.33.0.0` amd64 only, `enterprise:19.19.0.0` arm64 - lab runs are tracked in the repo working notes |
 | `oracle-free-labs` (legacy, Free 23.26.3 + OraDBA) | as Free 23.26.3 | yes | as Free 23.26.3 | CDB | fulfils, being replaced by the plain Free image |
-| `trivadis/ora_db` 19c (legacy) | yes, via `INSTANCE_INIT=/u01/config/setup` | via `/u01/config/startup` | data under `/u01` | CDB | mapped in the 19c lab compose files until M2 |
+| `oradba/database:19.33-ee` (oradba-docker, built locally, arm64) | yes, own DBCA template without seed (`oradba_dbca.sh --template-type dbt`, about 20 min arm64) | yes, first error stops the container with script name and exit code | SID and PDB honoured; ARCHIVELOG with `ENABLE_ARCHIVELOG=true` | CDB | **fulfils** - base19 since 2026-12-11; datapatch on start after an RU change |
+| `trivadis/ora_db` 19c (legacy) | yes, via `INSTANCE_INIT=/u01/config/setup` | via `/u01/config/startup` | data under `/u01` | CDB | mapped in the other 19c lab compose files (dict19, forensics19, seclab) |
 <!-- markdownlint-restore -->
 
 Free 23.26.4 is documented in `evidence/free-23-26-4/`; the question to Oracle whether the prebuilt-only behaviour
 is intended is open (`mail-draft.md`).
 
-## oradba-docker against the contract (on paper)
+## oradba-docker against the contract
 
-`oradba-docker` does not exist yet (M1). What it has to deliver so that the labs run on it unchanged:
+`oradba-docker` builds `oradba/database:<RU>-ee` (19c EE, arm64 so far) with the Oracle interface; the work is
+done by the OraDBA lifecycle scripts. Measured 2026-12-11 (`make test` / `make test-upgrade` in oradba-docker,
+base19 here):
 
-- items 1-8 as above, exactly the Oracle pattern: data in `/opt/oracle/oradata`, `setup/` once after create,
-  `startup/` on every start
-- a working create path for Free as well: an own DBCA template or a seed restore (E10), never only a prebuilt copy
-  - otherwise it inherits the 23.26.4 gap
-- `ORACLE_SID`, `ORACLE_PDB`, `ORACLE_CHARACTERSET` and `ENABLE_ARCHIVELOG` honoured on create, also for Free
-- one documented behaviour for hook errors - recommended: stop the container and name the failing script in the
-  log (Free 23.26.4 exits without a reason)
-- a healthcheck that does not connect while the database is being created (see the override above)
+- items 1-8 as above: data in `/opt/oracle/oradata`, configuration files in `oradata/dbconfig/<SID>`, `setup/`
+  once after create, `startup/` on every start, `ORACLE_SID` / `ORACLE_PDB` / `ORACLE_CHARACTERSET` /
+  `ENABLE_ARCHIVELOG` honoured on create
+- create path without a prebuilt copy: DBCA template without seed, components `security` (catalog, catproc,
+  XDB, OWM, Label Security, Database Vault installed but not enabled) - all VALID
+- hook errors: the first failing hook stops the container; the log names the script and its exit code and
+  prints `DATABASE SETUP WAS NOT SUCCESSFUL!` (`HOOK_ERROR=continue` logs and goes on)
+- healthcheck without connect while the database is being created or started (lock chain of the EE images) -
+  the compose override is not needed
 - 19c: Unified Auditing pure mode linked in (`uniaud_on`)
-- TCPS (`ENABLE_TCPS`): keep the wallet and certificate across starts - the Oracle `configTcps.sh` rebuilds both on
-  every call, and 23.26.4 calls it on every start, so clients lose the trust each time (finding 2026-11-30 from
-  the seclab TCPS work; seclab uses its own switch `LAB_TCPS` and calls it once)
+- image change: a higher RU on the same data runs `datapatch` on start (19.32 -> 19.33: healthy after 2 min);
+  a lower RU is not possible (ORA-01804)
+- `docker stop` needs a grace period (`stop_grace_period: 2m`) for `SHUTDOWN IMMEDIATE`
+- open: TCPS (`ENABLE_TCPS` is not implemented yet). Requirement when it comes: keep the wallet and certificate
+  across starts - the Oracle `configTcps.sh` rebuilds both on every call, and 23.26.4 calls it on every start, so
+  clients lose the trust each time (finding 2026-11-30 from the seclab TCPS work; seclab uses its own switch
+  `LAB_TCPS` and calls it once)
+- open: 26ai and amd64 images, Free built by oradba-docker (the 23.26.4 create gap)
 - an image label with the database version (`org.opencontainers.image.version`)

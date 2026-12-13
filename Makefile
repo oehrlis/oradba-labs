@@ -107,7 +107,7 @@ lint-markdown: ## markdownlint all Markdown files
 
 lint-compose: ## Validate every labs/*/compose.yml against its lab.env.example
 	@for d in labs/*/; do \
-		DB19_DATA=/tmp/x DB26_ORADATA=/tmp/x DB26_DBCONFIG=/tmp/x DB19_LOGS=/tmp/x DB26_LOGS=/tmp/x \
+		DB19_DATA=/tmp/x DB19_ORADATA=/tmp/x DB26_ORADATA=/tmp/x DB26_DBCONFIG=/tmp/x DB19_LOGS=/tmp/x DB26_LOGS=/tmp/x \
 		LAB_SHARED=/tmp/x docker compose --env-file $$d/lab.env.example -f $$d/compose.yml config -q || exit 1; \
 		echo "compose: $$d ok"; \
 	done
