@@ -69,12 +69,13 @@ CREATE ROLE hr_sec_tenant_admin;
 -- Demo accounts: local, password from the caller; replaced by directory users
 -- in the CMU / Entra / OUD use cases (TBD) ------------------------------------------
 CREATE USER hr_sec_hr_mgr IDENTIFIED BY "&&hr_sec_pwd" DEFAULT TABLESPACE users;
-CREATE USER hr_sec_auditor IDENTIFIED BY "&&hr_sec_pwd" DEFAULT TABLESPACE users;
+-- user names differ from the role names: users and roles share one namespace (ORA-01920)
+CREATE USER hr_sec_aud_usr IDENTIFIED BY "&&hr_sec_pwd" DEFAULT TABLESPACE users;
 CREATE USER hr_sec_tenant_a IDENTIFIED BY "&&hr_sec_pwd" DEFAULT TABLESPACE users;
 CREATE USER hr_sec_tenant_b IDENTIFIED BY "&&hr_sec_pwd" DEFAULT TABLESPACE users;
-GRANT CREATE SESSION TO hr_sec_hr_mgr, hr_sec_auditor, hr_sec_tenant_a, hr_sec_tenant_b;
+GRANT CREATE SESSION TO hr_sec_hr_mgr, hr_sec_aud_usr, hr_sec_tenant_a, hr_sec_tenant_b;
 GRANT hr_sec_hr_manager TO hr_sec_hr_mgr;
-GRANT hr_sec_auditor TO hr_sec_auditor;
+GRANT hr_sec_auditor TO hr_sec_aud_usr;
 GRANT hr_sec_employee TO hr_sec_tenant_a, hr_sec_tenant_b;
 
 -- Objects of the overlay ---------------------------------------------------------------
