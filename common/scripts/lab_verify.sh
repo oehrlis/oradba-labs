@@ -5,10 +5,11 @@
 # Name.......: lab_verify.sh
 # Author.....: Stefan Oehrli (oes) stefan.oehrli@oradba.ch
 # Editor.....: Stefan Oehrli
-# Date.......: 2026-12-03
-# Version....: 0.2.3
+# Date.......: 2026-12-14
+# Version....: 0.3.0
 # Purpose....: Verify a running lab: container health, database state, Unified
 #              Auditing, restore point, recovery area usage (WARN from 80 %),
+#              instance not SUSPENDED and archiver not stuck (lab_health.sh),
 #              listener connection per PDB, expected lab accounts - and print
 #              the connect strings.
 # Notes......: - Called by labs/<name>/verify.sh. Reads everything from the
@@ -28,6 +29,7 @@
 # 2026-11-13  oes  Initial release                                    0.1.0
 # 2026-11-25  oes  VERIFY_PROFILE=snapshot (dict26/dict19)             0.2.2
 # 2026-12-03  oes  only db19/db26 containers (app simulator ignored)  0.2.3
+# 2026-12-14  oes  unpublished port = FAIL with name; archiver check  0.3.0
 # ------------------------------------------------------------------------------
 
 # ------------------------------------------------------------------------------
@@ -97,6 +99,28 @@ listener_login() {
 }
 
 # ------------------------------------------------------------------------------
+# Function: archiver_check
+# Purpose.: An open database can still be stuck: instance SUSPENDED, archiver
+#           STOPPED/FAILED, archive destination in ERROR (same checks as the
+#           healthcheck common/scripts/lab_health.sh)
+# Args....: $1  container
+# ------------------------------------------------------------------------------
+archiver_check() {
+    local c="$1" row status archiver log_mode dest_err
+    row=$(q "${c}" "SELECT i.database_status || '|' || i.archiver || '|' || d.log_mode || '|' || (SELECT COUNT(*) FROM v\$archive_dest a WHERE a.status = 'ERROR' AND a.target = 'PRIMARY' AND a.destination IS NOT NULL) FROM v\$instance i, v\$database d")
+    IFS='|' read -r status archiver log_mode dest_err <<<"${row}"
+    if [[ "${status}" == "ACTIVE" ]]; then ok "instance ACTIVE"; else fail "${c}: instance ${status:-unknown} (v\$instance.database_status)"; fi
+    if [[ "${log_mode}" != "ARCHIVELOG" ]]; then
+        return 0
+    fi
+    if [[ "${archiver}" == "STOPPED" || "${archiver}" == "FAILED" || "${dest_err:-0}" != "0" ]]; then
+        fail "${c}: archiver ${archiver:-unknown}, ${dest_err:-?} archive destination(s) in ERROR - archiver stuck (recovery area full?)"
+    else
+        ok "archiver ${archiver}, no archive destination in ERROR"
+    fi
+}
+
+# ------------------------------------------------------------------------------
 # Function: verify_container
 # Purpose.: All checks for one lab database container
 # Args....: $1  container
@@ -106,11 +130,17 @@ listener_login() {
 verify_container() {
     local c="$1" health port sid pdbs pdb svc domain val spec u
     shift
-    port=$(${COMPOSE} port "${c}" 1521/tcp 2>/dev/null | head -1)
+    # docker port exits non-zero without a mapping - under pipefail that ended the
+    # whole run without a message; keep going and report it below
+    port=$(${COMPOSE} port "${c}" 1521/tcp 2>/dev/null || true)
+    port="${port%%$'\n'*}"
     port="${port##*:}"
     sid=$(q "${c}" "SELECT instance_name FROM v\$instance")
     pdbs=$(q "${c}" "SELECT LISTAGG(name, ' ') WITHIN GROUP (ORDER BY con_id) FROM v\$pdbs WHERE name <> 'PDB\$SEED'")
     echo "== ${c}"
+    if [[ -z "${port}" ]]; then
+        fail "${c}: port 1521/tcp not published (docker port ${c} 1521/tcp is empty) - check ports: in compose.yml"
+    fi
 
     health=$(${COMPOSE} inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{end}}' "${c}")
     if [[ "${health}" == "healthy" ]]; then ok "container healthy"; else fail "container health: ${health:-none}"; fi
@@ -118,6 +148,7 @@ verify_container() {
     val=$(q "${c}" "SELECT version_full FROM v\$instance")
     ok "version ${val}"
     val=$(q "${c}" "SELECT open_mode || ' / ' || log_mode FROM v\$database")
+    archiver_check "${c}"
     if [[ "${VERIFY_PROFILE:-}" == "snapshot" ]]; then
         # dictionary snapshot labs: no baseline, no recovery area, archivelog off is fine
         if [[ "${val}" == "READ WRITE / NOARCHIVELOG" ]]; then ok "CDB ${sid}: ${val}"; else fail "CDB ${sid}: ${val} (snapshot labs run NOARCHIVELOG)"; fi
@@ -140,10 +171,12 @@ verify_container() {
             warn "recovery area ${val} % used - archived logs of earlier incarnations fill it (ORA-19809 at 100 %)"
         fi
     fi
-    if [[ -n "${port}" ]] && nc -z 127.0.0.1 "${port}" 2>/dev/null; then
-        ok "listener reachable on 127.0.0.1:${port}"
-    else
-        fail "listener port not reachable (${port:-not published})"
+    if [[ -n "${port}" ]]; then
+        if nc -z 127.0.0.1 "${port}" 2>/dev/null; then
+            ok "listener reachable on 127.0.0.1:${port}"
+        else
+            fail "${c}: listener port 127.0.0.1:${port} not reachable"
+        fi
     fi
 
     domain=$(q "${c}" "SELECT value FROM v\$parameter WHERE name = 'db_domain'")
@@ -164,9 +197,9 @@ verify_container() {
 
     echo "  Connect (password in lab.env, never on the command line):"
     echo "    make connect LAB=${LAB} DB=${c#"${LAB}"-}    # sqlplus / as sysdba in the container"
-    echo "    sql system@//localhost:${port}/$(lower "${sid}")${domain:+.${domain}}"
+    echo "    sql system@//localhost:${port:-<not published>}/$(lower "${sid}")${domain:+.${domain}}"
     for pdb in ${pdbs}; do
-        echo "    sql system@//localhost:${port}/$(lower "${pdb}")${domain:+.${domain}}"
+        echo "    sql system@//localhost:${port:-<not published>}/$(lower "${pdb}")${domain:+.${domain}}"
     done
 }
 

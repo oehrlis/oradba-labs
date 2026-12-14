@@ -158,6 +158,22 @@ All notable changes to this project are documented here. Format based on
 
 ### Fixed
 
+- `lab_verify.sh`: a database container without a published port 1521 ended verify with exit 1 and no output -
+  `docker port` exits non-zero without a mapping and `pipefail` ended the assignment. Now a FAIL line with the
+  container name, the other checks still run, the connect strings show `<not published>`. Reproduced 2026-12-14
+  with a Free container without `ports:` (old: rc 1, 0 lines; new: rc 1, FAIL with name, RESULT line)
+- Healthcheck reported an archiver stuck instance as healthy: the image probes read only `v$database.open_mode`.
+  New `common/scripts/lab_health.sh` (healthcheck of base19, base26, dv26, audit26, forensics, seclab db26): no
+  session while `dbca` runs, the image probe, then instance SUSPENDED, archiver STOPPED/FAILED, local archive
+  destination in ERROR, recovery area full - unhealthy with the reason in the health log; a probe that hangs for
+  20 s is unhealthy too. `lab_verify.sh` reports the same (instance, archiver). Measured on base26: recovery area
+  below its usage -> unhealthy, restored -> healthy. The trivadis-based labs (seclab db19, dict19, forensics19)
+  keep the image healthcheck until the M2 switch; dict26 has no `common/scripts` mount and keeps its inline check
+- Version strings: `labctl.sh` printed 0.3.1, the headers of the Makefile and `create_lab_baseline.sh` said 0.2.0,
+  the release is v0.3.0. `VERSION` is now the only source: `labctl.sh` reads it at runtime, the headers of the lab
+  tooling (`Makefile`, `labctl.sh`, `lab_verify.sh`, `lab_health.sh`, `create_lab_baseline.sh`) carry the same
+  value - `make version-sync` writes it, `make version-check` (part of `make lint`) fails on drift. Session decision
+  (reversible): header = release version for these five files, other scripts keep their own revision
 - `labctl.sh` 0.3.1 and `lab_verify.sh` 0.2.3: only the database services (`db19`, `db26`) count as lab
   containers. With the audit26 app simulator (`COMPOSE_PROFILES=app`) `make up` waited for the five app
   containers, which have no healthcheck, and failed after `START_TIMEOUT` with the recovery-area hint; verify

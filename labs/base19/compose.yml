@@ -32,7 +32,11 @@ services:
     mem_limit: ${DB19_MEM}
     # SHUTDOWN IMMEDIATE on docker stop / make down needs more than the 10 s default
     stop_grace_period: 2m
-    # healthcheck: the image's own (lock-aware, no connect while dbca runs) - no override
+    # common/scripts/lab_health.sh: no session while dbca runs (ORA-12721, docs/setup-contract.md), the image's
+    # own probe, then instance/archiver/recovery area (the Oracle probes only read open_mode - an archiver stuck
+    # instance stayed healthy). Interval and start period come from the image.
+    healthcheck:
+      test: ["CMD", "bash", "/opt/oracle/common/scripts/lab_health.sh"]
 
 # used only with LAB_STORAGE=volume
 volumes:

@@ -38,7 +38,8 @@ decision E8+ in `lab-architecture.md`.
 
 ```bash
 make list | up | down | reset | rebuild | status | connect | verify LAB=<name> [DB=db19|db26] [PURGE=1]
-make lint      # shellcheck + markdownlint + compose config
+make lint      # shellcheck + markdownlint + compose config + version-check
+make version-sync  # write VERSION into the headers of the lab tooling (VERSION is the only source)
 make check     # lint + gitleaks (tree + history)
 make tag       # check, tag v$(cat VERSION), push branch + tag
 ```

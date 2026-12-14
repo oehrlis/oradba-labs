@@ -22,7 +22,7 @@ measurements in `evidence/free-23-26-4/`.
 | 4 | Startup hooks | Every `*.sql` / `*.sh` in `/opt/oracle/scripts/startup` runs on every start, also the first one (after `setup/`), after the database is open |
 | 5 | Environment | `ORACLE_PWD` (SYS, SYSTEM, PDBADMIN); `ENABLE_ARCHIVELOG=true` applied on create; `ORACLE_SID` / `ORACLE_PDB` honoured on create where the lab sets them |
 | 6 | Character set | `ORACLE_CHARACTERSET` applies to the new database (CDB); default AL32UTF8 |
-| 7 | Healthcheck | The image's own healthcheck; `healthy` = database open |
+| 7 | Healthcheck | The image's own probe; `healthy` = database open. The labs add `common/scripts/lab_health.sh` on top (instance not suspended, archiver not stuck) |
 | 8 | Configuration persistence | Files the image keeps outside `oradata` (wallet, network files) under `/opt/oracle/dbconfig/<SID>`; optional |
 <!-- markdownlint-restore -->
 
@@ -51,6 +51,15 @@ startup hook creates the restore point `LAB_BASELINE` once.
   twice without it, base26 and dv26 green three times with it. It calls the image's own probe: the EE images
   already ship a lock-aware `checkDBLockStatus.sh` (no connect while `.<SID>.create_lck` is held) and get that one,
   Free gets `checkDBStatus.sh` - so the image switch stays one line. The image should do this itself (oradba-docker)
+- **`common/scripts/lab_health.sh` is that override** (2026-12-14, all labs on Oracle-contract images: base19,
+  base26, dv26, audit26, forensics, seclab db26): no session while `dbca` runs, then the image probe, then what the
+  Oracle probes do not read - `v$instance.database_status` (SUSPENDED), `v$instance.archiver` (STOPPED/FAILED), a
+  local `v$archive_dest` in ERROR, a full recovery area. The probe runs with a 20 s timeout; a hang is unhealthy.
+  The reason is in `docker inspect --format '{{json .State.Health}}'`. Measured on base26 (Free 23.26.3) with the
+  recovery area set below its usage: archiver FAILED, dest ERROR ORA-19809, unhealthy after three probes, healthy
+  again after the size was restored. The Free probe logs in without SYSDBA and fails there too (ORA-00257 lets
+  only SYSDBA in); a probe that reads only `open_mode` as SYSDBA does not. The trivadis images (seclab db19,
+  dict19, forensics19) keep their own healthcheck until the M2 switch
 - Never `SHUTDOWN` in an interactive session on the Oracle images (the container stops); `make reset` does the
   flashback the supported way
 
@@ -94,9 +103,10 @@ base19 here):
 - image change: a higher RU on the same data runs `datapatch` on start (19.32 -> 19.33: healthy after 2 min);
   a lower RU is not possible (ORA-01804)
 - `docker stop` needs a grace period (`stop_grace_period: 2m`) for `SHUTDOWN IMMEDIATE`
-- open: TCPS (`ENABLE_TCPS` is not implemented yet). Requirement when it comes: keep the wallet and certificate
-  across starts - the Oracle `configTcps.sh` rebuilds both on every call, and 23.26.4 calls it on every start, so
-  clients lose the trust each time (finding 2026-11-30 from the seclab TCPS work; seclab uses its own switch
-  `LAB_TCPS` and calls it once)
+- TCPS (`ENABLE_TCPS=true`, oradba-docker after 0.1.0): `configTcps.sh` with the Oracle interface, but the wallet
+  and certificate stay in `oradata/dbconfig/<SID>/.tls-wallet` across starts and the client wallet in
+  `oradata/clientWallet/<SID>` keeps working - the Oracle script rebuilds both on every call, and 23.26.4 calls it
+  on every start, so clients lose the trust each time (finding 2026-11-30 from the seclab TCPS work; seclab db26 on
+  Free keeps its own switch `LAB_TCPS` and calls it once)
 - open: 26ai and amd64 images, Free built by oradba-docker (the 23.26.4 create gap)
 - an image label with the database version (`org.opencontainers.image.version`)
