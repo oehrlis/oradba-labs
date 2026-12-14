@@ -6,7 +6,7 @@
 # Author.....: Stefan Oehrli (oes) stefan.oehrli@oradba.ch
 # Editor.....: Stefan Oehrli
 # Date.......: 2026-11-13
-# Version....: 0.2.0
+# Version....: 0.3.0
 # Purpose....: Create the guaranteed restore point LAB_BASELINE once, as the
 #              last startup hook - after the setup hooks of the first start.
 #              'make reset' flashes the database back to it.
@@ -22,6 +22,7 @@
 # ------------------------------------------------------------------------------
 # CHANGE LOG:
 # 2026-11-13  oes  Initial release                                    0.2.0
+# 2026-12-14  oes  header = release version (make version-sync)       0.3.0
 # ------------------------------------------------------------------------------
 set -euo pipefail
 

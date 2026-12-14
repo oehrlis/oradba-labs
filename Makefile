@@ -4,8 +4,8 @@
 # Name.......: Makefile
 # Author.....: Stefan Oehrli (oes) stefan.oehrli@oradba.ch
 # Editor.....: Stefan Oehrli
-# Date.......: 2026-11-13
-# Revision...: 0.2.0
+# Date.......: 2026-12-14
+# Revision...: 0.3.0
 # Purpose....: oradba-labs - one lab on push of a button:
 #              make list | up | down | reset | rebuild | status | connect | verify | snapshot LAB=<name>
 # Notes......: The lab logic lives in common/scripts/labctl.sh; this file only
@@ -19,6 +19,12 @@ SHELL := /usr/bin/env bash
 .DEFAULT_GOAL := help
 
 VERSION := $(shell cat VERSION 2>/dev/null || echo "0.0.0")
+# Release version: VERSION is the only source. labctl.sh reads it at runtime;
+# the headers of the lab tooling carry the same value - make version-sync writes
+# it, make lint (version-check) fails on drift. Other scripts keep their own
+# revision. Release: bump VERSION, make version-sync, CHANGELOG, make tag.
+VERSION_FILES := Makefile common/scripts/labctl.sh common/scripts/lab_verify.sh \
+	common/scripts/lab_health.sh common/scripts/create_lab_baseline.sh
 LABCTL := common/scripts/labctl.sh
 LAB ?=
 DB ?=
@@ -94,8 +100,8 @@ probe: ## Feature traces: make probe [P='mfa_|_mfa'] [LAB=seclab] [IMAGES="img1 
 # Quality
 # ==============================================================================
 
-.PHONY: lint lint-shell lint-markdown lint-compose secrets check
-lint: lint-shell lint-markdown lint-compose ## Run all linters
+.PHONY: lint lint-shell lint-markdown lint-compose version-check version-sync secrets check
+lint: lint-shell lint-markdown lint-compose version-check ## Run all linters
 
 lint-shell: ## shellcheck all shell scripts
 	@shellcheck --shell=bash $(SHELL_FILES)
@@ -111,6 +117,21 @@ lint-compose: ## Validate every labs/*/compose.yml against its lab.env.example
 		LAB_SHARED=/tmp/x docker compose --env-file $$d/lab.env.example -f $$d/compose.yml config -q || exit 1; \
 		echo "compose: $$d ok"; \
 	done
+
+version-check: ## Header Version/Revision of VERSION_FILES = VERSION (one source)
+	@[ -s VERSION ] || { echo "ERROR: VERSION file missing or empty" >&2; exit 1; }
+	@bad=0; for f in $(VERSION_FILES); do \
+		v=$$(sed -nE 's/^# (Version|Revision)\.+: v?([0-9][0-9.]*).*/\2/p' "$$f" | head -n 1); \
+		if [ "$$v" != "$(VERSION)" ]; then echo "ERROR: $$f header $${v:-missing}, VERSION $(VERSION) - run: make version-sync" >&2; bad=1; fi; \
+	done; [ "$$bad" -eq 0 ] || exit 1
+	@echo "version-check: $(words $(VERSION_FILES)) headers = $(VERSION)"
+
+version-sync: ## Write VERSION into the header Version/Revision of VERSION_FILES
+	@[ -s VERSION ] || { echo "ERROR: VERSION file missing or empty" >&2; exit 1; }
+	@for f in $(VERSION_FILES); do \
+		perl -pi -e 'if (!$$d && s/^(# (?:Version|Revision)\.+: )v?[0-9][0-9.]*/$${1}$(VERSION)/) { $$d = 1 }' "$$f"; \
+	done
+	@echo "version-sync: $(words $(VERSION_FILES)) headers set to $(VERSION) - check with git diff"
 
 secrets: ## gitleaks over the working tree and the git history
 	@gitleaks detect --source . --no-banner --redact

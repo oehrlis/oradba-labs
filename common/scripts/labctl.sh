@@ -6,7 +6,7 @@
 # Author.....: Stefan Oehrli (oes) stefan.oehrli@oradba.ch
 # Editor.....: Stefan Oehrli
 # Date.......: 2026-12-03
-# Version....: 0.3.2
+# Version....: 0.3.0
 # Purpose....: Lab lifecycle behind the Makefile: list, up, down, reset,
 #              rebuild, status, connect, verify, snapshot for labs/<name>.
 # Notes......: - Thin wrapper around docker compose (podman later, COMPOSE=).
@@ -40,6 +40,7 @@
 # 2026-11-25  oes  snapshot (dict26/dict19): up, hook, purge, checks   0.3.0
 # 2026-12-03  oes  only db19/db26 containers (app simulator ignored)  0.3.1
 # 2026-12-11  oes  db19 Oracle layout (DB19_ORADATA, oradba-docker)  0.3.2
+# 2026-12-14  oes  VERSION from the VERSION file, header = release    0.3.0
 # ------------------------------------------------------------------------------
 
 # ------------------------------------------------------------------------------
@@ -50,7 +51,8 @@ SCRIPT_NAME=$(basename "$0")
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 LABS_DIR="${REPO_ROOT}/labs"
-VERSION="0.3.1"
+# release version from the one source (VERSION in the repo root, Makefile version-check)
+VERSION="$(cat "${REPO_ROOT}/VERSION" 2>/dev/null || echo "unknown - VERSION file missing")"
 DRY_RUN=${DRY_RUN:-"FALSE"}
 case "${DRY_RUN}" in
     [Tt][Rr][Uu][Ee] | 1 | [Yy][Ee][Ss]) DRY_RUN="TRUE" ;;

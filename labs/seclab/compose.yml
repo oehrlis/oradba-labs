@@ -65,6 +65,11 @@ services:
       - "127.0.0.1:${DB26_PORT}:1521"
       - "127.0.0.1:${DB26_TCPS_PORT:-1578}:2484"
     mem_limit: ${DB26_MEM}
+    # common/scripts/lab_health.sh: no session while dbca runs (ORA-12721, docs/setup-contract.md), the image's
+    # own probe, then instance/archiver/recovery area (the Oracle probes only read open_mode - an archiver stuck
+    # instance stayed healthy). Interval and start period come from the image.
+    healthcheck:
+      test: ["CMD", "bash", "/opt/oracle/common/scripts/lab_health.sh"]
 
 # used only with LAB_STORAGE=volume
 volumes:
