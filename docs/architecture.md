@@ -145,6 +145,7 @@ Earlier decisions in one line each:
 | E12 | **Lab on OCI**: (a) container host - `oci-labs` builds a VM with a container runtime and the same lab runs unchanged (`make up LAB= TARGET=oci`); (b) DB VM - `oci-labs` and `oradba-ansible` install natively via AutoUpgrade and the lab hooks run as SQL. (a) first, (b) second. Docker first, Podman second. |
 | E13 | **Customizing Free as a documented use case**: adapting Free for an own use case (PDB, training, development environment) lives on as a documented example in `docs/` plus one lab; the image side belongs to `oradba-docker/database/free`. |
 | E14 | **PDB naming**: one standard PDB with the core configuration (`LABPDB1`); same name = same content (cloneable), other content = other name (for example `DEMOPDB` in `seclab`). |
+| E15 | **Sample data = Oracle Sample Schemas** (`HR`, `CO`, `SH` from `oracle-samples/db-sample-schemas`, pinned tag, local checkout). `SCOTT` only for quick tests; own data only as the overlay `HR_SEC` on `HR`; `TVD_HR` is phased out. Details, migration and licence: `adr/0001-sample-schemas.md`. |
 <!-- markdownlint-restore -->
 
 ## Roadmap

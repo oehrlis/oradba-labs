@@ -92,3 +92,6 @@ oradba-labs/
 
 Apache License 2.0 - see [LICENSE](LICENSE). `common/scripts/create_scott.sql` and
 `create_tvd_hr.sql` are under the Universal Permissive License as noted in their headers.
+
+Sample data: the labs move to the Oracle Sample Schemas (`HR`, with the overlay `HR_SEC`); `SCOTT` stays for quick
+tests, `TVD_HR` is being phased out - see [docs/adr/0001-sample-schemas.md](docs/adr/0001-sample-schemas.md).

@@ -16,6 +16,12 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- Sample-schema strategy, framework part (2026-12-14): `docs/adr/0001-sample-schemas.md` and decision E15 in
+  `docs/architecture.md` (Oracle Sample Schemas HR / CO / SH as the standard, SCOTT only for quick tests, own data
+  only as overlay `HR_SEC`, `TVD_HR` phased out, pinned tag). `common/scripts/create_hr.sql` installs HR from a
+  local checkout (pin `SAMPLE_SCHEMAS_TAG` still to be confirmed, installer arguments TBD); `create_hr_sec.sql`
+  is the overlay skeleton (synthetic sensitive columns, tenant column, roles and demo accounts). Not yet tested
+  against a database, not yet wired into the labs
 - `docs/evidence/pqc-19-33/` (2026-12-09): PQC lab run on 19.33 EE (RU 19.33.0.0.261020, dbca in a throwaway
   container) and 26ai Free 23.26.4 - `crypto_provider.py` switch (library swap, restart needed), negotiated TLS 1.3
   groups per `TLS_KEY_EXCHANGE_GROUPS` from handshake captures (default and `hybrid` X25519MLKEM768, `ml-kem`
