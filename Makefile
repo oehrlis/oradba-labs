@@ -83,6 +83,19 @@ snapshot: ## Single-use dictionary lab: up, snapshot hook, down PURGE=1, cleanup
 	@OUT=$(OUT) $(LABCTL) $(DRY) snapshot $(LAB)
 
 # ==============================================================================
+# DBSAT
+# ==============================================================================
+
+PDB ?=
+MODE ?=
+DBSAT_ARGS ?=
+
+.PHONY: dbsat
+dbsat: ## DBSAT against one PDB: make dbsat LAB=seclab DB=db26 PDB=DEMOPDB [MODE=collect,report|discover|all] [DBSAT_ARGS="-g -S SCOTT"] [DRY_RUN=1]
+	@test -n "$(LAB)" -a -n "$(DB)" -a -n "$(PDB)" || { echo "ERROR: LAB=, DB= and PDB= required, e.g. make dbsat LAB=seclab DB=db26 PDB=DEMOPDB" >&2; exit 1; }
+	@common/scripts/lab_dbsat.sh --lab $(LAB) --db $(DB) --pdb $(PDB) $(if $(MODE),--mode $(MODE),) $(DRY) $(if $(strip $(DBSAT_ARGS)),-- $(DBSAT_ARGS),)
+
+# ==============================================================================
 # Feature probe
 # ==============================================================================
 
