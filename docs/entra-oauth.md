@@ -244,6 +244,24 @@ AZURE_DB_APP_ID_URI = https://<tenant>.onmicrosoft.com/<db-app-client-id>
 
 Login: `connect /@alias`.
 
+**DN match: set both names.** The thin driver (JDBC, SQLcl without `ORACLE_HOME`) reads `TLS_SERVER_DN_MATCH`; the
+OCI client (SQL*Plus, SQLcl in a shell with `ORACLE_HOME` on an Instant Client, which then connects with
+`jdbc:oracle:oci8`) reads `SSL_SERVER_DN_MATCH`. With only the TLS name the thick client stops with ORA-25704
+("Token-based authentication requires client parameter SSL_SERVER_DN_MATCH=TRUE"; lab 2026-12-16, Instant Client
+23.26 on macOS). Set both, in `sqlnet.ora` and in the `SECURITY` section of the alias:
+
+```text
+(SECURITY =
+  (TLS_SERVER_DN_MATCH = ON)
+  (SSL_SERVER_DN_MATCH = TRUE)
+  (TOKEN_AUTH = AZURE_INTERACTIVE) ...)
+```
+
+```text
+# sqlnet.ora
+SSL_SERVER_DN_MATCH = TRUE
+```
+
 ### Token file (19c clients, batch)
 
 ```bash
