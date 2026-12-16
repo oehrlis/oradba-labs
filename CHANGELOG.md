@@ -16,6 +16,8 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- `docs/entra-oauth.md`: client DN match needs both `TLS_SERVER_DN_MATCH` (thin) and `SSL_SERVER_DN_MATCH` (OCI/thick,
+  ORA-25704 otherwise), found 2026-12-16
 - Sample-schema strategy, framework part (2026-12-14): `docs/adr/0001-sample-schemas.md` and decision E15 in
   `docs/architecture.md` (Oracle Sample Schemas HR / CO / SH as the standard, SCOTT only for quick tests, own data
   only as overlay `HR_SEC`, `TVD_HR` phased out, pinned tag). `common/scripts/create_hr.sql` installs HR from a
