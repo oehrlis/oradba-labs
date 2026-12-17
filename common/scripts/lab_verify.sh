@@ -121,6 +121,27 @@ archiver_check() {
 }
 
 # ------------------------------------------------------------------------------
+# Function: component_check
+# Purpose.: Registered components (DBA_REGISTRY.VERSION_FULL) must match the
+#           binary version (issue #3: JAVAVM 23.26.3 in a 23.26.4 home, ORA-29548).
+#           26ai only: on 19c the registry reports the base release, so the
+#           comparison does not apply there.
+# Args....: $1  container, $2  version_full of the instance
+# ------------------------------------------------------------------------------
+component_check() {
+    local c="$1" ver="$2" bad
+    if [[ "${ver}" != 23.* ]]; then
+        return 0
+    fi
+    bad=$(q "${c}" "SELECT LISTAGG(comp_id || ' ' || version_full, ', ') WITHIN GROUP (ORDER BY comp_id) FROM dba_registry WHERE status NOT IN ('REMOVED', 'OPTION OFF') AND version_full IS NOT NULL AND version_full <> '${ver}'")
+    if [[ -z "${bad}" ]]; then
+        ok "registry components at binary version ${ver}"
+    else
+        fail "${c}: registry components differ from binary ${ver}: ${bad} - run datapatch (LAB_DATAPATCH=true in lab.env, restart)"
+    fi
+}
+
+# ------------------------------------------------------------------------------
 # Function: verify_container
 # Purpose.: All checks for one lab database container
 # Args....: $1  container
@@ -147,6 +168,7 @@ verify_container() {
 
     val=$(q "${c}" "SELECT version_full FROM v\$instance")
     ok "version ${val}"
+    component_check "${c}" "${val}"
     val=$(q "${c}" "SELECT open_mode || ' / ' || log_mode FROM v\$database")
     archiver_check "${c}"
     if [[ "${VERIFY_PROFILE:-}" == "snapshot" ]]; then
