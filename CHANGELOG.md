@@ -160,6 +160,13 @@ All notable changes to this project are documented here. Format based on
 
 ### Fixed
 
+- seclab db19: SGA floor 1536M (startup hook `06_sga_target.sql`) against ORA-04031 in parallel test runs
+  (closes #2). Session decision (reversible): fixed value in the hook, not a `lab.env` variable; applies at the
+  next restart, no rebuild
+- seclab db26: startup hook `06_component_versions.sh` reports registry components that differ from the binary
+  (optional `LAB_DATAPATCH=true` runs datapatch); `make verify` fails on such a mismatch on 26ai (closes #3).
+  Session decision (reversible): default is warn only, because datapatch changes the dictionary of a shared lab.
+  Root cause (new binary under an old dictionary) belongs to the image: follow-up for `oradba-docker`
 - `lab_verify.sh`: a database container without a published port 1521 ended verify with exit 1 and no output -
   `docker port` exits non-zero without a mapping and `pipefail` ended the assignment. Now a FAIL line with the
   container name, the other checks still run, the connect strings show `<not published>`. Reproduced 2026-12-14

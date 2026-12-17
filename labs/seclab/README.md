@@ -25,6 +25,13 @@ Both databases:
   ASMM default gives the Java pool 16M; the privesc demo (m4b, `DBMS_JAVA` grants) filled it until
   `stage.sh unweak` failed with ORA-04031. Online growth is refused (ORA-04033), so the floor applies from the
   next restart - `make reset` restarts the instance
+- db19 only: SGA floor `sga_target = sga_max_size = 1536M` in the spfile (startup hook `06_sga_target.sql`, only
+  raises). The image default of 768M ran into ORA-04031 with parallel test suites (issue #2); 1536M fits the 3g
+  container limit. Static parameter: applies from the next restart (`make reset`). Limit: one lab, not a load test
+  platform - beyond about 4 parallel suites raise `DB19_MEM` and the floor together
+- db26 only: startup hook `06_component_versions.sh` compares `DBA_REGISTRY` with the binary version (issue #3:
+  JAVAVM 23.26.3 in a 23.26.4 home, ORA-29548 after an image change under existing data). `LAB_DATAPATCH=warn`
+  (default) reports it, `LAB_DATAPATCH=true` runs `datapatch -verbose`. `make verify` fails on a mismatch (26ai)
 
 ```bash
 make up LAB=seclab            # first start: dbca for 19c, about 15 min
