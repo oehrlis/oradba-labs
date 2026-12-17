@@ -12,10 +12,10 @@
 # Notes......: Issue #3: JAVAVM registered as 23.26.3 while the home is 23.26.4
 #              (ORA-29548). Happens when the image changes under existing data
 #              (new binary, old dictionary).
-#              - LAB_DATAPATCH=warn (default): print the mismatch and the fix.
-#              - LAB_DATAPATCH=true: run 'datapatch -verbose' on a mismatch
-#                (minutes, changes the dictionary). A flashback to LAB_BASELINE
-#                (make reset) reverts it, the next start repeats it.
+#              - LAB_DATAPATCH=true (default): run 'datapatch -verbose' on a
+#                mismatch (minutes, changes the dictionary). A flashback to
+#                LAB_BASELINE (make reset) reverts it, the next start repeats it.
+#              - LAB_DATAPATCH=warn: only print the mismatch and the fix.
 #              Never stops the startup: a failing check is a WARN, not an exit.
 # Reference..: https://github.com/oehrlis/oradba-labs/issues/3
 # License....: Apache License Version 2.0, January 2004 as shown
@@ -23,13 +23,13 @@
 # ------------------------------------------------------------------------------
 set -uo pipefail
 
-MODE="${LAB_DATAPATCH:-warn}"
+MODE="${LAB_DATAPATCH:-true}"
 case "$(printf '%s' "${MODE}" | tr '[:upper:]' '[:lower:]')" in
-    true | yes | 1) MODE=true ;;
-    warn | false | no | 0 | "") MODE=warn ;;
+    true | yes | 1 | "") MODE=true ;;
+    warn | false | no | 0) MODE=warn ;;
     *)
-        echo "ERROR: LAB_DATAPATCH='${MODE}' unknown (true|warn) - using warn" >&2
-        MODE=warn
+        echo "ERROR: LAB_DATAPATCH='${MODE}' unknown (true|warn) - using true" >&2
+        MODE=true
         ;;
 esac
 

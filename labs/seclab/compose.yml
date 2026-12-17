@@ -48,8 +48,8 @@ services:
       LAB_USER_PWD: ${LAB_USER_PWD}
       # TCPS (startup hook 05) and Entra ID token logon (setup hook 30) - optional, see README
       LAB_TCPS: ${LAB_TCPS:-false}
-      # startup hook 06: component versions vs binary - warn (default) or run datapatch (true)
-      LAB_DATAPATCH: ${LAB_DATAPATCH:-warn}
+      # startup hook 06: component versions vs binary - run datapatch (true, default) or only warn
+      LAB_DATAPATCH: ${LAB_DATAPATCH:-true}
       ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
       ENTRA_DB_APP_ID: ${ENTRA_DB_APP_ID:-}
       ENTRA_DB_APP_ID_URI: ${ENTRA_DB_APP_ID_URI:-}
