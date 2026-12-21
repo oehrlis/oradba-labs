@@ -171,9 +171,10 @@ All notable changes to this project are documented here. Format based on
   (closes #2). Session decision (reversible): fixed value in the hook, not a `lab.env` variable; applies at the
   next restart, no rebuild
 - seclab db26: startup hook `06_component_versions.sh` reports registry components that differ from the binary
-  (optional `LAB_DATAPATCH=true` runs datapatch); `make verify` fails on such a mismatch on 26ai (closes #3).
-  Session decision (reversible): default is warn only, because datapatch changes the dictionary of a shared lab.
-  Root cause (new binary under an old dictionary) belongs to the image: follow-up for `oradba-docker`
+  and runs `datapatch -verbose` by default (`LAB_DATAPATCH=true`; `warn` only reports); `make verify` fails on
+  such a mismatch on 26ai (closes #3). Decision Stefan 2026-12-17: patch default on, every start repairs itself.
+  Root cause (new binary under an old dictionary) belongs to the image (task in `oradba-docker`); the hook stays
+  as a safeguard
 - `lab_verify.sh`: a database container without a published port 1521 ended verify with exit 1 and no output -
   `docker port` exits non-zero without a mapping and `pipefail` ended the assignment. Now a FAIL line with the
   container name, the other checks still run, the connect strings show `<not published>`. Reproduced 2026-12-14
