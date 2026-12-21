@@ -16,6 +16,13 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- DBSAT on a lab (2026-12-16, decision Stefan): `make dbsat LAB=<lab> DB=<db19|db26> PDB=<pdb>` runs DBSAT collect and
+  report against one PDB (`common/scripts/lab_dbsat.sh` on the host, `run_dbsat.sh` v1.4.1 with `lib_assess.sh`,
+  `lib_java.sh`, `create_dbsat_user.sql`, `drop_dbsat_user.sql`, `gather_missing_stats.sql` and `provide_jre.sh`
+  ported from oracle-free-labs v1.8.0). The DBSAT zip stays outside the repo in `<lab>/shared/dbsat/`, a JRE 21
+  comes from the `eclipse-temurin:21-jre` image into `<lab>/shared/tools/jre21`, the collector account has a random
+  password per run and is dropped afterwards. Without `/usr/bin/perl` (seclab db26) the run warns at the start and at
+  the end that only the database rules ran. Verified on seclab db19 and db26, see `docs/dbsat.md`
 - `docs/entra-oauth.md`: client DN match needs both `TLS_SERVER_DN_MATCH` (thin) and `SSL_SERVER_DN_MATCH` (OCI/thick,
   ORA-25704 otherwise), found 2026-12-16
 - Sample-schema strategy, framework part (2026-12-14): `docs/adr/0001-sample-schemas.md` and decision E15 in
