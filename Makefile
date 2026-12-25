@@ -96,6 +96,24 @@ dbsat: ## DBSAT against one PDB: make dbsat LAB=seclab DB=db26 PDB=DEMOPDB [MODE
 	@common/scripts/lab_dbsat.sh --lab $(LAB) --db $(DB) --pdb $(PDB) $(if $(MODE),--mode $(MODE),) $(DRY) $(if $(strip $(DBSAT_ARGS)),-- $(DBSAT_ARGS),)
 
 # ==============================================================================
+# Sample schemas (ADR 0001): local checkout of oracle-samples/db-sample-schemas
+# ==============================================================================
+
+SAMPLE_SCHEMAS_TAG ?= v23.3
+SAMPLE_SCHEMAS_HOST_DIR ?= $(HOME)/oradba-labs-data/samples/db-sample-schemas
+SAMPLE_SCHEMAS_URL ?= https://github.com/oracle-samples/db-sample-schemas.git
+
+.PHONY: samples
+samples: ## Fetch the Oracle Sample Schemas at SAMPLE_SCHEMAS_TAG (default v23.3, pin to be confirmed) into SAMPLE_SCHEMAS_HOST_DIR [DRY_RUN=1]
+	@if test -d "$(SAMPLE_SCHEMAS_HOST_DIR)/.git"; then \
+		echo "INFO: $(SAMPLE_SCHEMAS_HOST_DIR) exists, checking out $(SAMPLE_SCHEMAS_TAG)"; \
+		$(if $(DRY),echo "dry run:",) git -C "$(SAMPLE_SCHEMAS_HOST_DIR)" fetch --tags $(if $(DRY),&& echo "dry run:",&&) git -C "$(SAMPLE_SCHEMAS_HOST_DIR)" checkout "$(SAMPLE_SCHEMAS_TAG)"; \
+	else \
+		echo "INFO: cloning $(SAMPLE_SCHEMAS_URL) $(SAMPLE_SCHEMAS_TAG) into $(SAMPLE_SCHEMAS_HOST_DIR)"; \
+		$(if $(DRY),echo "dry run:",) git clone --branch "$(SAMPLE_SCHEMAS_TAG)" "$(SAMPLE_SCHEMAS_URL)" "$(SAMPLE_SCHEMAS_HOST_DIR)"; \
+	fi
+
+# ==============================================================================
 # Feature probe
 # ==============================================================================
 

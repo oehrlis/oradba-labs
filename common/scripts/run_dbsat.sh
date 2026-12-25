@@ -822,6 +822,10 @@ main() {
             echo "ERROR: dbsat collect failed (rc=${rc}) or wrote no ${OUT_DIR}/${name}.json" >&2
             return 1
         fi
+        if ! check_no_secrets "${OUT_DIR}/${name}.json" "${PWD_VAR}"; then
+            echo "ERROR: secret check failed for ${OUT_DIR}/${name}.json - file kept for inspection, report not run" >&2
+            return 1
+        fi
         if [[ "${JAVA_OK}" != true && -n "$(java_steps)" ]]; then
             die_no_java "${OUT_DIR}/${name}.json"
         fi

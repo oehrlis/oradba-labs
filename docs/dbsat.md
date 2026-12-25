@@ -23,9 +23,9 @@ The make target calls `common/scripts/lab_dbsat.sh` (host), which calls `common/
   `<lab>/shared/tools/jre21` - once per lab, shared by db19 and db26. Without Java the collection still runs and
   `run_dbsat.sh` stops with exit 5.
 - **perl for the OS rules:** the collector runs every OS and NET rule through `/usr/bin/perl` and still reports
-  success without it. seclab db19 has perl, **seclab db26 (official Oracle Free image) has none**: the run prints a
-  `WARN` at the start and a `WARN: PARTIAL ASSESSMENT` at the end, and the report holds the database rules only. The
-  collector adds one "No such file" line per skipped OS command - that noise is expected there.
+  success without it. seclab db19 has perl, **seclab db26 (`oracle-free-labs:latest`, Oracle Free based) has none**:
+  the run prints a `WARN` at the start and a `WARN: PARTIAL ASSESSMENT` at the end, and the report holds the database
+  rules only. The collector adds one "No such file" line per skipped OS command - that noise is expected there.
 
 ## What it does
 
@@ -33,7 +33,9 @@ The make target calls `common/scripts/lab_dbsat.sh` (host), which calls `common/
   process, never on a command line), runs `collect` and `report` (`MODE=all` adds `discover`) and **drops the account
   again** (`lab_dbsat.sh --keep-user` keeps it, `--delete` removes account and output).
 - The collection JSON contains the process environment: secret-like variables (`*PWD*`, `*SECRET*`, ...) are removed
-  before DBSAT starts.
+  before DBSAT starts. After `collect`, `run_dbsat.sh` checks the collection JSON for the values of those variables
+  and of the account password: a hit stops the run (exit 1, file name only, never the value); a missing or empty
+  file is an error too.
 - Output: `<LAB_DATA_BASE>/<lab>/shared/dbsat/out/<db>/dbsat_<pdb>.json` (collection) and
   `dbsat_<pdb>_report.{html,txt,xlsx,json}`. The reports describe the lab, never copy them into the repository.
 - `discover` needs table statistics: `-g` (via `DBSAT_ARGS`) gathers missing ones first and changes the database.
@@ -45,7 +47,7 @@ DBSAT 26.1, `collect` and `report`, PDB `DEMOPDB`, branch run (scripts copied in
 <!-- markdownlint-disable MD013 MD060 -->
 | Container | perl | Result |
 | --- | --- | --- |
-| seclab-db26 (Oracle Free 23.26.4) | no | collector and reporter ran, `WARN` partial assessment (database rules only) |
+| seclab-db26 (`oracle-free-labs:latest`) | no | collector and reporter ran, `WARN` partial assessment (database rules only) |
 | seclab-db19 (trivadis/ora_db 19.27) | yes | collector and reporter ran, no warning |
 <!-- markdownlint-restore -->
 

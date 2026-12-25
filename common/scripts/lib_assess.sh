@@ -95,4 +95,47 @@ scrub_env() {
         esac
     done
 }
+# ------------------------------------------------------------------------------
+# Function...: check_no_secrets
+# Purpose....: Fail if a collection file is missing, empty or contains the value
+#              of a secret-like variable of this process (the ones scrub_env
+#              removed, plus the DBSAT password variable given as $2).
+#              Prints the file name only, never a value. Values shorter than
+#              6 characters are skipped (would match everything) - named.
+# Usage......: check_no_secrets <file> [<password variable name>]
+# Returns....: 0 clean, 1 file missing/empty, 2 secret found
+# ------------------------------------------------------------------------------
+check_no_secrets() {
+    local file="$1" pwvar="${2:-}" v val patterns="" n=0
+    if [[ ! -s "${file}" ]]; then
+        echo "ERROR: collection ${file} is missing or empty - secret check not possible" >&2
+        return 1
+    fi
+    for v in $(compgen -e) ${pwvar}; do
+        case "${v}" in
+            PWD | OLDPWD) continue ;;
+            "${pwvar}" | *PWD* | *PASSW* | *SECRET* | *TOKEN*) ;;
+            *) continue ;;
+        esac
+        val="${!v:-}"
+        if [[ -z "${val}" || "${val}" == *$'\n'* ]]; then
+            continue
+        fi
+        if [[ ${#val} -lt 6 ]]; then
+            echo "WARN: secret check skips ${v} (value shorter than 6 characters)" >&2
+            continue
+        fi
+        patterns+="${val}"$'\n'
+        n=$((n + 1))
+    done
+    if [[ ${n} -eq 0 ]]; then
+        echo "WARN: secret check of ${file}: no secret-like variable with a value to look for" >&2
+        return 0
+    fi
+    if grep -qF -f <(printf '%s' "${patterns}") -- "${file}"; then
+        echo "ERROR: ${file} contains the value of a secret-like variable - do not share or keep it" >&2
+        return 2
+    fi
+    echo "INFO: secret check of ${file}: clean (${n} value(s) searched)"
+}
 # - EOF ------------------------------------------------------------------------

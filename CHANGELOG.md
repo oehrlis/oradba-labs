@@ -16,6 +16,13 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- `run_dbsat.sh` / `lib_assess.sh` `check_no_secrets` (PR-4 follow-up): after `collect` the collection JSON is checked
+  for the values of the secret-like variables and the account password; a hit or a missing / empty file stops the run
+  with exit 1 (file name only, never a value). `docs/dbsat.md`: image of seclab db26 corrected to
+  `oracle-free-labs:latest`
+- `make samples`: fetches the Oracle Sample Schemas at `SAMPLE_SCHEMAS_TAG ?= v23.3` (pin still to be confirmed) into
+  `SAMPLE_SCHEMAS_HOST_DIR` (default `~/oradba-labs-data/samples/db-sample-schemas`), `DRY_RUN=1` prints the git calls.
+  Not run (needs network)
 - DBSAT on a lab (2026-12-16, decision Stefan): `make dbsat LAB=<lab> DB=<db19|db26> PDB=<pdb>` runs DBSAT collect and
   report against one PDB (`common/scripts/lab_dbsat.sh` on the host, `run_dbsat.sh` v1.4.1 with `lib_assess.sh`,
   `lib_java.sh`, `create_dbsat_user.sql`, `drop_dbsat_user.sql`, `gather_missing_stats.sql` and `provide_jre.sh`
