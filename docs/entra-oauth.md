@@ -145,6 +145,10 @@ Source: [mapping 26ai][s26-mapping].
 Never test in a corporate or production tenant: a misscoped Conditional Access policy locks out mail and every
 other app of that tenant. A dedicated lab tenant costs nothing beyond an optional licence.
 
+The Entra objects of the lab (apps, App Roles, users, group, service principal) are created, previewed and removed by
+`scripts/entra_lab_setup.sh` (`--dry-run`, `--delete --yes`; needs `az`, `op`, `jq`, `ENTRA_TENANT_ID`,
+`ENTRA_DOMAIN`, `OP_VAULT`). It stops if `az` is logged in to another tenant than `ENTRA_TENANT_ID`.
+
 #### What each licence tests
 
 <!-- markdownlint-disable MD013 MD060 -->

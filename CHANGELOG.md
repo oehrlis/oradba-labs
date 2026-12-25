@@ -16,6 +16,13 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- `scripts/entra_lab_setup.sh`: idempotent Entra lab setup (DB app with App Roles, client app, service principal,
+  two users, group, role assignments) with `--dry-run`, `--delete` (needs `--yes`) and `--help`; unknown switch is an
+  error, tenant guard against `ENTRA_TENANT_ID`, secrets only via 600 temp files, jq environment and stdin of `op`.
+  `tests/entra_lab_setup_test.sh` (`make test`, 16 checks) runs against stand-ins for `az`/`op`; `make lint-shell` now
+  covers `scripts/` and `tests/`. Not run against a real tenant. Session decision (reversible): location `scripts/`
+  (host-side), not `common/scripts/` (container-side); group App Role assignment (P1) and Conditional Access stay out
+  of the script
 - `run_dbsat.sh` / `lib_assess.sh` `check_no_secrets` (PR-4 follow-up): after `collect` the collection JSON is checked
   for the values of the secret-like variables and the account password; a hit or a missing / empty file stops the run
   with exit 1 (file name only, never a value). `docs/dbsat.md`: image of seclab db26 corrected to

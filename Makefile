@@ -35,7 +35,7 @@ export COMPOSE
 DRY_RUN ?=
 DRY := $(if $(filter 1 true TRUE yes,$(DRY_RUN)),--dry-run,)
 
-SHELL_FILES = $(shell find common labs docs -name '*.sh' -type f | sort)
+SHELL_FILES = $(shell find common labs docs scripts tests -name '*.sh' -type f | sort)
 
 # ==============================================================================
 # Help
@@ -130,6 +130,10 @@ probe: ## Feature traces: make probe [P='mfa_|_mfa'] [LAB=seclab] [IMAGES="img1 
 # ==============================================================================
 # Quality
 # ==============================================================================
+
+.PHONY: test
+test: ## Tests with stand-ins (no lab, no tenant): scripts/entra_lab_setup.sh
+	@tests/entra_lab_setup_test.sh
 
 .PHONY: lint lint-shell lint-markdown lint-compose version-check version-sync secrets check
 lint: lint-shell lint-markdown lint-compose version-check ## Run all linters
