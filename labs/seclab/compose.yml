@@ -50,6 +50,9 @@ services:
       LAB_TCPS: ${LAB_TCPS:-false}
       # startup hook 06: component versions vs binary - run datapatch (true, default) or only warn
       LAB_DATAPATCH: ${LAB_DATAPATCH:-true}
+      # startup hook 80: fixed recovery area size and purge of the archived logs (lab_fra.sh)
+      LAB_FRA_SIZE: ${LAB_FRA_SIZE:-20G}
+      LAB_FRA_PURGE: ${LAB_FRA_PURGE:-true}
       ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
       ENTRA_DB_APP_ID: ${ENTRA_DB_APP_ID:-}
       ENTRA_DB_APP_ID_URI: ${ENTRA_DB_APP_ID_URI:-}

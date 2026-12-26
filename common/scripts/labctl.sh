@@ -96,6 +96,8 @@ Commands:
   reset <lab>          Flash all lab databases back to ${RESTORE_POINT}
   rebuild <lab>        Remove containers and data, start again (new databases)
   status <lab>         Containers, health, restore points, storage
+  fra <lab>            Recovery area: fixed size, purge archived logs (also when the
+                       database does not start because the area is full)
   connect <lab> [db]   sqlplus / as sysdba into a lab database (db19|db26)
   verify <lab>         Checks and connect strings
   snapshot <lab>       Single-use dictionary lab: up, hooks/snapshot.sh, down --purge,
@@ -510,10 +512,81 @@ cmd_list() {
     done
 }
 
+# ------------------------------------------------------------------------------
+# Function: fra_service
+# Purpose.: common/scripts/lab_fra.sh for one database service: in the running
+#           container (database open), else in a one-off container of the same
+#           image with the same mounts (--offline: STARTUP MOUNT, repair,
+#           SHUTDOWN) - the way out of a full recovery area, where the
+#           instance cannot open and no startup hook ever runs.
+#           Only the Oracle-contract service db26 (docs/setup-contract.md).
+# ------------------------------------------------------------------------------
+fra_service() {
+    local lab="$1" svc="$2" c running
+    if [[ "${svc}" != "db26" ]]; then
+        log_info "${lab}-${svc}: recovery area not handled here (trivadis image, until the M2 switch)"
+        return 0
+    fi
+    if ! data_exists "${svc}"; then
+        log_info "${lab}-${svc}: no database yet - nothing to repair"
+        return 0
+    fi
+    c="${lab}-${svc}"
+    running=$(${COMPOSE} inspect -f '{{.State.Running}}' "${c}" 2>/dev/null || true)
+    if [[ "${running}" == "true" ]]; then
+        log_info "${c}: recovery area (database open)"
+        run ${COMPOSE} exec -T "${c}" bash /opt/oracle/common/scripts/lab_fra.sh /opt/oracle/oradata/fra ||
+            log_warn "${c}: lab_fra.sh failed - see the output above"
+    else
+        log_info "${c}: recovery area (database down - one-off container, STARTUP MOUNT)"
+        run compose "${lab}" run --rm --no-deps -T --entrypoint bash "${svc}" \
+            /opt/oracle/common/scripts/lab_fra.sh --offline /opt/oracle/oradata/fra ||
+            log_warn "${c}: offline repair failed - see the output above and the alert log"
+    fi
+}
+
+# ------------------------------------------------------------------------------
+# Function: cmd_fra
+# Purpose.: Recovery area of every database service of a lab (make fra LAB=...)
+# ------------------------------------------------------------------------------
+cmd_fra() {
+    local lab="$1" svc
+    ensure_env "${lab}"
+    storage_env "${lab}"
+    for svc in $(compose "${lab}" config --services); do
+        if is_db_service "${svc}"; then fra_service "${lab}" "${svc}"; fi
+    done
+}
+
+# ------------------------------------------------------------------------------
+# Function: fra_precheck
+# Purpose.: Before 'compose up': a database container that exited with an error
+#           on existing data may have stopped on a full recovery area
+#           (ORA-19809 / ORA-16038) - repair it offline before the next start.
+#           After 'make down' the container is gone and so is the hint:
+#           'make fra LAB=...' does it by hand.
+# ------------------------------------------------------------------------------
+fra_precheck() {
+    local lab="$1" svc st
+    for svc in $(compose "${lab}" config --services); do
+        is_db_service "${svc}" || continue
+        st=$(${COMPOSE} inspect -f '{{.State.Status}} {{.State.ExitCode}}' "${lab}-${svc}" 2>/dev/null || true)
+        case "${st}" in
+            "exited 0" | "") ;;
+            exited*)
+                log_warn "${lab}-${svc}: last run ended with '${st}' - repairing the recovery area before the start"
+                fra_service "${lab}" "${svc}"
+                ;;
+            *) ;;
+        esac
+    done
+}
+
 cmd_up() {
     local lab="$1"
     ensure_env "${lab}"
     storage_env "${lab}"
+    fra_precheck "${lab}"
     classify_services "${lab}"
     log_info "starting lab ${lab}"
     run compose "${lab}" up -d
@@ -727,7 +800,7 @@ main() {
     done
     case "${cmd}" in
         list) cmd_list ;;
-        up | down | reset | rebuild | status | verify | snapshot) "cmd_${cmd}" "${args[@]:-}" ;;
+        up | down | reset | rebuild | status | verify | snapshot | fra) "cmd_${cmd}" "${args[@]:-}" ;;
         connect) cmd_connect "${args[@]:-}" ;;
         "")
             usage

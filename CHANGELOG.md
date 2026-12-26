@@ -16,6 +16,15 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- seclab db26: recovery area no longer fills up (ORA-19809 / ORA-16038, instance stopped at the start; decision
+  Stefan 2026-12-27). Startup hook `80_recovery_area.sh` runs `common/scripts/lab_fra.sh`: fixed
+  `db_recovery_file_dest_size` (`LAB_FRA_SIZE`, default 20G, raised to usage + 25 % with a WARN) and deletion of
+  the archived logs generated after `LAB_BASELINE` at every start (`LAB_FRA_PURGE`, default true). An already full
+  area: `make fra LAB=<lab>` / `labctl.sh fra` repairs a stopped database in a one-off container (STARTUP MOUNT,
+  `lab_fra.sh --offline`); `make up` does it first when the database container ended with an error.
+  `tests/lab_fra_test.sh` (`make test`, 12 checks) runs against stand-ins for sqlplus and rman. Not run against a
+  real lab. Session decisions (reversible): purge of the archived logs after the baseline instead of an RMAN
+  deletion policy (not verifiable without a lab); no background watcher during a session; only seclab db26 wired
 - `scripts/entra_lab_setup.sh`: idempotent Entra lab setup (DB app with App Roles, client app, service principal,
   two users, group, role assignments) with `--dry-run`, `--delete` (needs `--yes`) and `--help`; unknown switch is an
   error, tenant guard against `ENTRA_TENANT_ID`, secrets only via 600 temp files, jq environment and stdin of `op`.

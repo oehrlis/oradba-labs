@@ -60,6 +60,15 @@ startup hook creates the restore point `LAB_BASELINE` once.
   again after the size was restored. The Free probe logs in without SYSDBA and fails there too (ORA-00257 lets
   only SYSDBA in); a probe that reads only `open_mode` as SYSDBA does not. The trivadis images (seclab db19,
   dict19, forensics19) keep their own healthcheck until the M2 switch
+- **Recovery area under control** (seclab db26, 2026-12-27): a lab database has no backups, so archived logs are
+  never reclaimable, and the guaranteed restore point `LAB_BASELINE` keeps flashback logs - the area fills until
+  ORA-19809 / ORA-16038 and the instance no longer opens. Startup hook `80_recovery_area.sh` runs
+  `common/scripts/lab_fra.sh` before the baseline hook: fixed `db_recovery_file_dest_size` (`LAB_FRA_SIZE`, default
+  20G) and deletion of the archived logs generated after the restore point (`LAB_FRA_PURGE`). An already full area
+  stops the instance before any startup hook runs; only the host side can repair that: `labctl.sh fra` /
+  `make fra` (also run by `make up` after a container that ended with an error) starts a one-off container of the
+  same image and mounts, `lab_fra.sh --offline` repairs and shuts down. No entrypoint of its own in the lab
+  container - the one-off container is a host-side repair tool. Not yet run against a real full area.
 - Never `SHUTDOWN` in an interactive session on the Oracle images (the container stops); `make reset` does the
   flashback the supported way
 

@@ -24,7 +24,8 @@ VERSION := $(shell cat VERSION 2>/dev/null || echo "0.0.0")
 # it, make lint (version-check) fails on drift. Other scripts keep their own
 # revision. Release: bump VERSION, make version-sync, CHANGELOG, make tag.
 VERSION_FILES := Makefile common/scripts/labctl.sh common/scripts/lab_verify.sh \
-	common/scripts/lab_health.sh common/scripts/create_lab_baseline.sh
+	common/scripts/lab_health.sh common/scripts/create_lab_baseline.sh \
+	common/scripts/lab_fra.sh
 LABCTL := common/scripts/labctl.sh
 LAB ?=
 DB ?=
@@ -54,7 +55,7 @@ help: ## Show this help
 # Lab lifecycle
 # ==============================================================================
 
-.PHONY: list up down reset rebuild status connect verify snapshot
+.PHONY: list up down reset rebuild status connect verify snapshot fra
 list: ## List all labs
 	@$(LABCTL) list
 
@@ -69,6 +70,9 @@ reset: ## Flash LAB back to its baseline (restore point LAB_BASELINE)
 
 rebuild: ## Remove LAB containers and data, create the databases again
 	@$(LABCTL) $(DRY) rebuild $(LAB)
+
+fra: ## Recovery area of LAB: fixed size, purge archived logs; also repairs a full area while the database is down
+	@$(LABCTL) $(DRY) fra $(LAB)
 
 status: ## Show LAB containers, health and restore points
 	@$(LABCTL) status $(LAB)
@@ -132,8 +136,9 @@ probe: ## Feature traces: make probe [P='mfa_|_mfa'] [LAB=seclab] [IMAGES="img1 
 # ==============================================================================
 
 .PHONY: test
-test: ## Tests with stand-ins (no lab, no tenant): scripts/entra_lab_setup.sh
+test: ## Tests with stand-ins (no lab, no tenant): scripts/entra_lab_setup.sh, common/scripts/lab_fra.sh
 	@tests/entra_lab_setup_test.sh
+	@tests/lab_fra_test.sh
 
 .PHONY: lint lint-shell lint-markdown lint-compose version-check version-sync secrets check
 lint: lint-shell lint-markdown lint-compose version-check ## Run all linters

@@ -35,6 +35,16 @@ Both databases:
   the dictionary; no mismatch = no datapatch). `make reset` flashes back to the baseline dictionary, the next start
   patches again. Switch off with `LAB_DATAPATCH=warn` in `lab.env` (report only, then run datapatch by hand).
   `make verify` fails on a mismatch (26ai)
+- db26 only: recovery area (ORA-19809 / ORA-16038). The guaranteed restore point keeps flashback logs and the lab has
+  no backups, so archived logs never become reclaimable and the area filled up until the instance stopped at the
+  start. Startup hook `80_recovery_area.sh` (`common/scripts/lab_fra.sh`) sets `db_recovery_file_dest_size` to
+  `LAB_FRA_SIZE` (default 20G, raised to usage + 25 % if usage is already above it) and, with `LAB_FRA_PURGE=true`
+  (default), deletes at every start the archived logs generated after `LAB_BASELINE` - flashback to the baseline
+  needs none of them. The size must stay above the database size (flashback logs). `make fra LAB=seclab` does the
+  same by hand; with the database down it starts the image in a one-off container, mounts the instance, repairs and
+  shuts down - the way out of a full area, where no startup hook can run. `make up` does that itself when the
+  database container ended with an error. A start that fails for another reason is repaired the same way and
+  fails again, with the alert log tail
 
 ```bash
 make up LAB=seclab            # first start: dbca for 19c, about 15 min
