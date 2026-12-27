@@ -139,6 +139,7 @@ probe: ## Feature traces: make probe [P='mfa_|_mfa'] [LAB=seclab] [IMAGES="img1 
 test: ## Tests with stand-ins (no lab, no tenant): scripts/entra_lab_setup.sh, common/scripts/lab_fra.sh
 	@tests/entra_lab_setup_test.sh
 	@tests/lab_fra_test.sh
+	@tests/labctl_fra_test.sh
 
 .PHONY: lint lint-shell lint-markdown lint-compose version-check version-sync secrets check
 lint: lint-shell lint-markdown lint-compose version-check ## Run all linters

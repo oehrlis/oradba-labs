@@ -22,8 +22,10 @@ All notable changes to this project are documented here. Format based on
   the archived logs generated after `LAB_BASELINE` at every start (`LAB_FRA_PURGE`, default true). An already full
   area: `make fra LAB=<lab>` / `labctl.sh fra` repairs a stopped database in a one-off container (STARTUP MOUNT,
   `lab_fra.sh --offline`); `make up` does it first when the database container ended with an error.
-  `tests/lab_fra_test.sh` (`make test`, 12 checks) runs against stand-ins for sqlplus and rman. Not run against a
-  real lab. Session decisions (reversible): purge of the archived logs after the baseline instead of an RMAN
+  `tests/lab_fra_test.sh` (12 checks) runs against stand-ins for sqlplus and rman, `tests/labctl_fra_test.sh`
+  (2 checks) against a stand-in for docker: online `docker exec -i` (docker exec has no `-T`, the first version
+  used it and `make fra` failed with a running container), offline `compose run -T`. Both in `make test`. Not run
+  against a real lab. Session decisions (reversible): purge of the archived logs after the baseline instead of an RMAN
   deletion policy (not verifiable without a lab); no background watcher during a session; only seclab db26 wired
 - `scripts/entra_lab_setup.sh`: idempotent Entra lab setup (DB app with App Roles, client app, service principal,
   two users, group, role assignments) with `--dry-run`, `--delete` (needs `--yes`) and `--help`; unknown switch is an

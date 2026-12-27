@@ -68,7 +68,11 @@ startup hook creates the restore point `LAB_BASELINE` once.
   stops the instance before any startup hook runs; only the host side can repair that: `labctl.sh fra` /
   `make fra` (also run by `make up` after a container that ended with an error) starts a one-off container of the
   same image and mounts, `lab_fra.sh --offline` repairs and shuts down. No entrypoint of its own in the lab
-  container - the one-off container is a host-side repair tool. Not yet run against a real full area.
+  container - the one-off container is a host-side repair tool. Which state the container is in after ORA-19809 /
+  ORA-16038 is not measured: on Free 23.26.3 a failed startup script leaves it running (unhealthy,
+  `03-startup.md` t6), 23.26.4 ends it. Only an exited container triggers the repair in `make up`; a running,
+  unhealthy one needs `make down LAB=<lab>` and then `make fra LAB=<lab>` (a running container takes the online
+  path, which cannot open the database). Not yet run against a real full area.
 - Never `SHUTDOWN` in an interactive session on the Oracle images (the container stops); `make reset` does the
   flashback the supported way
 

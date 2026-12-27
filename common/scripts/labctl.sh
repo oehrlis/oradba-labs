@@ -535,7 +535,7 @@ fra_service() {
     running=$(${COMPOSE} inspect -f '{{.State.Running}}' "${c}" 2>/dev/null || true)
     if [[ "${running}" == "true" ]]; then
         log_info "${c}: recovery area (database open)"
-        run ${COMPOSE} exec -T "${c}" bash /opt/oracle/common/scripts/lab_fra.sh /opt/oracle/oradata/fra ||
+        run ${COMPOSE} exec -i "${c}" bash /opt/oracle/common/scripts/lab_fra.sh /opt/oracle/oradata/fra ||
             log_warn "${c}: lab_fra.sh failed - see the output above"
     else
         log_info "${c}: recovery area (database down - one-off container, STARTUP MOUNT)"
