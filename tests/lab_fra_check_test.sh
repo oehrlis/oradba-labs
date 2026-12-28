@@ -171,5 +171,36 @@ LAB_FRA_CHECK_MAX_SWITCH=4 run --lab seclab --simulate-full --yes
 [[ "${rc}" == 1 ]] && has '^FAIL simulate-full' && has 'rollback done' && rc=0 || rc=1
 check "area never full: FAIL, rollback runs" "${rc}"
 
+# --hold-full: refused without terminal and --yes; with --yes: size to usage, full, NO rollback, names lab and make fra
+reset_logs
+run --lab seclab --hold-full </dev/null
+[[ "${rc}" != 0 ]] && ! grep -qE 'ALTER SYSTEM' "${FAKE_SQLIN}" && has 'use --yes' && has 'NO rollback: lab seclab' && rc=0 || rc=1
+check "--hold-full without --yes and terminal: asks (names lab), refused, no ALTER" "${rc}"
+reset_logs
+FAKE_SWITCH_FULL_AT=3 run --lab seclab --hold-full --yes
+[[ "${rc}" == 0 ]] && grep -q 'db_recovery_file_dest_size = 3100M' "${FAKE_SQLIN}" &&
+    ! grep -q 'db_recovery_file_dest_size = 20480M' "${FAKE_SQLIN}" && ! grep -q 'lab_fra.sh' "${FAKE_LOG}" &&
+    has '^PASS hold-full: area is full and stays full - lab seclab' && has 'Clean up: make fra LAB=seclab' &&
+    ! has 'rollback done' && ! grep -qE '^(stop|rm|start|restart|compose)' "${FAKE_LOG}" && rc=0 || rc=1
+check "--hold-full --yes: area full, no rollback (no size reset, no lab_fra.sh), cleanup named" "${rc}"
+reset_logs
+LAB_FRA_CHECK_MAX_SWITCH=4 run --lab seclab --hold-full --yes
+[[ "${rc}" == 1 ]] && has '^FAIL simulate-full.*nothing to hold, rolled back' && has 'rollback done' && rc=0 || rc=1
+check "--hold-full but area never full: FAIL, rolled back" "${rc}"
+reset_logs
+run --lab seclab --hold-full --dry-run
+[[ "${rc}" == 0 && ! -s "${FAKE_LOG}" ]] && has 'NOT roll back .clean-up: make fra LAB=seclab' && rc=0 || rc=1
+check "--hold-full --dry-run: plan names the cleanup, docker not called" "${rc}"
+run --lab seclab --hold-full=1
+[[ "${rc}" == 2 ]] && rc=0 || rc=1
+check "--hold-full with a value: unknown option, exit 2" "${rc}"
+# make: HOLD_FULL accepts known values only
+out=$(make -s -C "${REPO_DIR}" fra-check LAB=seclab HOLD_FULL=maybe 2>&1) && rc=1 || rc=0
+[[ "${rc}" == 0 && "${out}" == *"HOLD_FULL='maybe' unknown"* ]] && rc=0 || rc=1
+check "make HOLD_FULL=maybe: refused" "${rc}"
+out=$(make -s -C "${REPO_DIR}" fra-check LAB=seclab HOLD_FULL=1 DRY_RUN=1 2>&1) && rc=0 || rc=1
+[[ "${rc}" == 0 && "${out}" == *"--hold-full would"* ]] && rc=0 || rc=1
+check "make HOLD_FULL=1 DRY_RUN=1: reaches --hold-full" "${rc}"
+
 echo "${PASS} passed, ${FAIL} failed"
 [[ "${FAIL}" == 0 ]]

@@ -75,8 +75,8 @@ rebuild: ## Remove LAB containers and data, create the databases again
 fra: ## Recovery area of LAB: fixed size, purge archived logs; also repairs a full area while the database is down
 	@$(LABCTL) $(DRY) fra $(LAB)
 
-fra-check: ## Read-only check of the recovery area of LAB (PASS/FAIL); SIMULATE_FULL=1 fills it on purpose, asks first, rolls back
-	@common/scripts/lab_fra_check.sh --lab $(LAB) $(if $(DB),--db $(DB),) $(DRY) $(if $(filter 1 true TRUE yes,$(SIMULATE_FULL)),--simulate-full,)
+fra-check: ## Read-only check of the recovery area of LAB (PASS/FAIL); SIMULATE_FULL=1 fills it on purpose, asks first, rolls back; HOLD_FULL=1 leaves it full until make fra
+	@$(if $(filter-out 0 1 false true FALSE TRUE no yes,$(HOLD_FULL)),$(error HOLD_FULL='$(HOLD_FULL)' unknown - use 1 or 0))common/scripts/lab_fra_check.sh --lab $(LAB) $(if $(DB),--db $(DB),) $(DRY) $(if $(filter 1 true TRUE yes,$(HOLD_FULL)),--hold-full,$(if $(filter 1 true TRUE yes,$(SIMULATE_FULL)),--simulate-full,))
 
 status: ## Show LAB containers, health and restore points
 	@$(LABCTL) status $(LAB)

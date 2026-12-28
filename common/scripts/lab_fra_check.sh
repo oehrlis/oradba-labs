@@ -18,18 +18,23 @@
 #                size back to the value before, then lab_fra.sh online (purge of
 #                the archived logs). Not rolled back by the script: a stopped or
 #                unhealthy container - it names the commands.
+#              - --hold-full is --simulate-full without the rollback: the area stays
+#                full until make fra LAB=<lab> clears it (test of the repair at the
+#                start). Always asks first (--yes skips); names the lab and the
+#                clean-up command. Not full after the switches = rolled back.
 #              - Never runs reset, rebuild, down or up; it prints the command.
 #              - Check not run (container down) = SKIP with the reason, not PASS.
 #              - Secrets: no password is read or printed; container environment
 #                is parsed for LAB_FRA_SIZE only.
 #              - Exit: 0 all PASS, 1 any FAIL or SKIP, 2 usage error.
-# Usage......: lab_fra_check.sh --lab <lab> [--db db26] [--simulate-full [--yes]] [--dry-run]
+# Usage......: lab_fra_check.sh --lab <lab> [--db db26] [--simulate-full | --hold-full] [--yes] [--dry-run]
 # Reference..: https://github.com/oehrlis/oradba-labs
 # License....: Apache License Version 2.0, January 2004 as shown
 #              at http://www.apache.org/licenses/
 # ------------------------------------------------------------------------------
 # CHANGE LOG:
 # 2026-12-28  oes  Initial release (checks, --simulate-full with rollback)  0.3.0
+# 2026-12-28  oes  --hold-full (no rollback, make fra clears it)
 # ------------------------------------------------------------------------------
 set -euo pipefail
 
@@ -38,6 +43,7 @@ COMPOSE="${COMPOSE:-docker}"
 LAB=""
 DB="db26"
 SIMULATE="FALSE"
+HOLD="FALSE"
 ASSUME_YES="FALSE"
 DRY_RUN="FALSE"
 MAX_SWITCH="${LAB_FRA_CHECK_MAX_SWITCH:-60}"
@@ -58,7 +64,7 @@ die() {
 
 usage() {
     cat <<EOF
-Usage: ${SCRIPT_NAME} --lab <lab> [--db db26] [--simulate-full [--yes]] [--dry-run] [--help]
+Usage: ${SCRIPT_NAME} --lab <lab> [--db db26] [--simulate-full | --hold-full] [--yes] [--dry-run] [--help]
 
   Read-only check of the recovery area of <lab>-<db>, PASS / FAIL per check.
 
@@ -66,6 +72,7 @@ Options:
   -l, --lab NAME     Lab (seclab)
   -b, --db NAME      Database service (default db26; only the Oracle-contract service has lab_fra.sh)
       --simulate-full  Fill the area on purpose (size = usage, log switches up to ${MAX_SWITCH}), then roll back
+      --hold-full    Like --simulate-full, but NO rollback: the area stays full until: make fra LAB=<lab>
   -y, --yes          No question before --simulate-full
   -d, --dry-run      Show the plan, connect to nothing
   -h, --help         Show this help and exit
@@ -303,7 +310,12 @@ simulate_full() {
     used_mb=$(((used + 1048575) / 1048576))
     ((used_mb >= 1)) || used_mb=1
     echo "This changes the running database ${CONTAINER}: db_recovery_file_dest_size ${ORIG_MB}M -> ${used_mb}M,"
-    echo "then up to ${MAX_SWITCH} log switches until ORA-19809 / area full. Rollback follows automatically."
+    if [[ "${HOLD}" == "TRUE" ]]; then
+        echo "then up to ${MAX_SWITCH} log switches until ORA-19809 / area full. NO rollback: lab ${LAB} stays with a full"
+        echo "recovery area (the database may stop) until you run: make fra LAB=${LAB}"
+    else
+        echo "then up to ${MAX_SWITCH} log switches until ORA-19809 / area full. Rollback follows automatically."
+    fi
     if [[ "${ASSUME_YES}" != "TRUE" ]]; then
         [[ -t 0 ]] || die "no terminal for the question - use --yes" 2
         read -r -p "Continue? [y/N] " reply
@@ -329,11 +341,18 @@ SQL
             break
         fi
     done
+    if [[ "${full}" == "TRUE" && "${HOLD}" == "TRUE" ]]; then
+        ROLLBACK_PENDING="FALSE"
+        log_info "area full after ${i} log switches (limit ${used_mb} MB), left full on purpose"
+        verdict PASS "hold-full: area is full and stays full" "lab ${LAB}, size ${used_mb} MB (was ${ORIG_MB} MB)"
+        echo "Clean up: make fra LAB=${LAB}  (database down or container exited: make down LAB=${LAB}, make fra LAB=${LAB}, make up LAB=${LAB})"
+        return 0
+    fi
     if [[ "${full}" == "TRUE" ]]; then
         log_info "area full after ${i} log switches (limit ${used_mb} MB)"
         verdict PASS "simulate-full: area reaches the limit" "after ${i} switches"
     else
-        verdict FAIL "simulate-full: area reaches the limit" "not full after ${MAX_SWITCH} switches - archived logs may be deleted by something else"
+        verdict FAIL "simulate-full: area reaches the limit" "not full after ${MAX_SWITCH} switches - archived logs may be deleted by something else$([[ "${HOLD}" == "TRUE" ]] && echo " (nothing to hold, rolled back)")"
     fi
     echo "For the offline repair test stop the container yourself (${COMPOSE} stop ${CONTAINER}) - this script rolls back now."
 }
@@ -344,6 +363,7 @@ parse_args() {
             -l | --lab) LAB="${2:?missing value for $1}"; shift 2 ;;
             -b | --db) DB="${2:?missing value for $1}"; shift 2 ;;
             --simulate-full) SIMULATE="TRUE"; shift ;;
+            --hold-full) SIMULATE="TRUE"; HOLD="TRUE"; shift ;;
             -y | --yes) ASSUME_YES="TRUE"; shift ;;
             -d | --dry-run) DRY_RUN="TRUE"; shift ;;
             -h | --help) usage; exit 0 ;;
@@ -365,7 +385,11 @@ main() {
     CONTAINER="${LAB}-${DB}"
     if [[ "${DRY_RUN}" == "TRUE" ]]; then
         log_info "DRY-RUN: would check ${CONTAINER} (container state, recovery area size and usage, hook log, spfile, baseline)"
-        [[ "${SIMULATE}" == "TRUE" ]] && log_info "DRY-RUN: --simulate-full would set the size to the usage, switch logs up to ${MAX_SWITCH} times, roll back"
+        if [[ "${HOLD}" == "TRUE" ]]; then
+            log_info "DRY-RUN: --hold-full would set the size to the usage, switch logs up to ${MAX_SWITCH} times, NOT roll back (clean-up: make fra LAB=${LAB})"
+        elif [[ "${SIMULATE}" == "TRUE" ]]; then
+            log_info "DRY-RUN: --simulate-full would set the size to the usage, switch logs up to ${MAX_SWITCH} times, roll back"
+        fi
         exit 0
     fi
     if check_container; then

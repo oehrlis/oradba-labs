@@ -24,6 +24,12 @@ All notable changes to this project are documented here. Format based on
   `make test`. Not run against a real Podman, Colima or lab. Session decisions (reversible): results kept per
   runtime under `~/.cache/oradba-labs/runtime-check`; `time create` refuses a non-empty data directory instead of
   purging it; no new make target
+- `lab_fra_check.sh --hold-full` / `make fra-check LAB=<lab> HOLD_FULL=1` (answer 3a, Stefan 2026-12-28): like
+  `--simulate-full`, but the area stays full until `make fra LAB=<lab>` clears it - for testing the repair at the
+  start. Always asks first (`--yes` skips; no terminal and no `--yes` = refused), names the lab and the clean-up
+  command, `HOLD_FULL` other than 1/0/true/false/yes/no is an error, unknown options exit 2. Six new checks in
+  `tests/lab_fra_check_test.sh` against the docker stand-in. Not run against a real lab. Session decision
+  (reversible): when the area does not fill within the switch limit, nothing is held and the rollback runs
 - `common/scripts/lab_fra_check.sh` / `make fra-check LAB=<lab>`: read-only check of the recovery area for the lab
   run (container state, size against `LAB_FRA_SIZE`, usage, hook messages in the container log, spfile location,
   `LAB_BASELINE`), PASS / FAIL / SKIP per check, exit 1 on any FAIL or SKIP. `SIMULATE_FULL=1` / `--simulate-full`

@@ -78,7 +78,11 @@ startup hook creates the restore point `LAB_BASELINE` once.
   the hook messages in the container log, the spfile (where the offline repair looks) and `LAB_BASELINE`, PASS or
   FAIL per check. `SIMULATE_FULL=1` additionally sets the size to the usage and switches logs until the area is
   full - it asks first and always rolls back (size, `lab_fra.sh`). It never runs reset, rebuild, down or up; it
-  names the command. Tested against stand-ins only, not against a real lab.
+  names the command. `HOLD_FULL=1` (`--hold-full`) is the same without the rollback, for testing the repair at
+  the start: the area stays full - the database may stop - until `make fra LAB=<lab>` clears it (database down or
+  container exited: `make down`, `make fra`, `make up`). It always asks first (`--yes` skips), names the lab and the
+  clean-up command, and rolls back anyway when the area did not fill. Any other value than 1 or 0 is refused.
+  Tested against stand-ins only, not against a real lab.
 - Never `SHUTDOWN` in an interactive session on the Oracle images (the container stops); `make reset` does the
   flashback the supported way
 
