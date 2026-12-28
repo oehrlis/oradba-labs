@@ -25,7 +25,7 @@ VERSION := $(shell cat VERSION 2>/dev/null || echo "0.0.0")
 # revision. Release: bump VERSION, make version-sync, CHANGELOG, make tag.
 VERSION_FILES := Makefile common/scripts/labctl.sh common/scripts/lab_verify.sh \
 	common/scripts/lab_health.sh common/scripts/create_lab_baseline.sh \
-	common/scripts/lab_fra.sh
+	common/scripts/lab_fra.sh common/scripts/lab_fra_check.sh
 LABCTL := common/scripts/labctl.sh
 LAB ?=
 DB ?=
@@ -34,6 +34,7 @@ OUT ?=
 COMPOSE ?= docker
 export COMPOSE
 DRY_RUN ?=
+SIMULATE_FULL ?=
 DRY := $(if $(filter 1 true TRUE yes,$(DRY_RUN)),--dry-run,)
 
 SHELL_FILES = $(shell find common labs docs scripts tests -name '*.sh' -type f | sort)
@@ -55,7 +56,7 @@ help: ## Show this help
 # Lab lifecycle
 # ==============================================================================
 
-.PHONY: list up down reset rebuild status connect verify snapshot fra
+.PHONY: list up down reset rebuild status connect verify snapshot fra fra-check
 list: ## List all labs
 	@$(LABCTL) list
 
@@ -73,6 +74,9 @@ rebuild: ## Remove LAB containers and data, create the databases again
 
 fra: ## Recovery area of LAB: fixed size, purge archived logs; also repairs a full area while the database is down
 	@$(LABCTL) $(DRY) fra $(LAB)
+
+fra-check: ## Read-only check of the recovery area of LAB (PASS/FAIL); SIMULATE_FULL=1 fills it on purpose, asks first, rolls back
+	@common/scripts/lab_fra_check.sh --lab $(LAB) $(if $(DB),--db $(DB),) $(DRY) $(if $(filter 1 true TRUE yes,$(SIMULATE_FULL)),--simulate-full,)
 
 status: ## Show LAB containers, health and restore points
 	@$(LABCTL) status $(LAB)
@@ -136,10 +140,11 @@ probe: ## Feature traces: make probe [P='mfa_|_mfa'] [LAB=seclab] [IMAGES="img1 
 # ==============================================================================
 
 .PHONY: test
-test: ## Tests with stand-ins (no lab, no tenant): scripts/entra_lab_setup.sh, common/scripts/lab_fra.sh
+test: ## Tests with stand-ins (no lab, no tenant): scripts/entra_lab_setup.sh, common/scripts/lab_fra.sh, lab_fra_check.sh
 	@tests/entra_lab_setup_test.sh
 	@tests/lab_fra_test.sh
 	@tests/labctl_fra_test.sh
+	@tests/lab_fra_check_test.sh
 
 .PHONY: lint lint-shell lint-markdown lint-compose version-check version-sync secrets check
 lint: lint-shell lint-markdown lint-compose version-check ## Run all linters

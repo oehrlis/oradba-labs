@@ -16,6 +16,14 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- `common/scripts/lab_fra_check.sh` / `make fra-check LAB=<lab>`: read-only check of the recovery area for the lab
+  run (container state, size against `LAB_FRA_SIZE`, usage, hook messages in the container log, spfile location,
+  `LAB_BASELINE`), PASS / FAIL / SKIP per check, exit 1 on any FAIL or SKIP. `SIMULATE_FULL=1` / `--simulate-full`
+  fills the area on purpose (size = usage, log switches), asks first (`--yes` skips) and always rolls back; reset,
+  rebuild, down and up are never run, the script names them. `tests/lab_fra_check_test.sh` (17 checks) against a
+  stand-in for docker, in `make test`. Not run against a real lab. Session decisions (reversible): the script lives
+  in `common/scripts/` next to `lab_fra.sh`; the simulation rolls back at once - a full area left standing for the
+  offline-repair test (stop the container by hand) is not offered
 - seclab db26: recovery area no longer fills up (ORA-19809 / ORA-16038, instance stopped at the start; decision
   Stefan 2026-12-27). Startup hook `80_recovery_area.sh` runs `common/scripts/lab_fra.sh`: fixed
   `db_recovery_file_dest_size` (`LAB_FRA_SIZE`, default 20G, raised to usage + 25 % with a WARN) and deletion of

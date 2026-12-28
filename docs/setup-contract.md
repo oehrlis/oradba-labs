@@ -73,6 +73,12 @@ startup hook creates the restore point `LAB_BASELINE` once.
   `03-startup.md` t6), 23.26.4 ends it. Only an exited container triggers the repair in `make up`; a running,
   unhealthy one needs `make down LAB=<lab>` and then `make fra LAB=<lab>` (a running container takes the online
   path, which cannot open the database). Not yet run against a real full area.
+  `make fra-check LAB=<lab>` (`common/scripts/lab_fra_check.sh`) checks this from the host, read only: container
+  state (`docker inspect`), `v$recovery_file_dest` against `LAB_FRA_SIZE` of the container, `v$recovery_area_usage`,
+  the hook messages in the container log, the spfile (where the offline repair looks) and `LAB_BASELINE`, PASS or
+  FAIL per check. `SIMULATE_FULL=1` additionally sets the size to the usage and switches logs until the area is
+  full - it asks first and always rolls back (size, `lab_fra.sh`). It never runs reset, rebuild, down or up; it
+  names the command. Tested against stand-ins only, not against a real lab.
 - Never `SHUTDOWN` in an interactive session on the Oracle images (the container stops); `make reset` does the
   flashback the supported way
 
