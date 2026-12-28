@@ -19,6 +19,9 @@
 #                environment via stdin, it never reaches argv.
 #              - VERIFY_PROFILE=snapshot: no baseline / recovery area / Unified
 #                Auditing requirement (labs dict26, dict19).
+#              - VERIFY_PROFILE=copy: no restore point, no recovery area check
+#                (labs that reset by data directory copy, tde26); archivelog
+#                mode is shown, not required.
 #              - Exit 0 all checks passed, 1 at least one check failed. A WARN
 #                does not fail the run.
 # Reference..: https://github.com/oehrlis/oradba-labs
@@ -30,6 +33,7 @@
 # 2026-11-25  oes  VERIFY_PROFILE=snapshot (dict26/dict19)             0.2.2
 # 2026-12-03  oes  only db19/db26 containers (app simulator ignored)  0.2.3
 # 2026-12-14  oes  unpublished port = FAIL with name; archiver check  0.3.0
+# 2026-12-28  oes  VERIFY_PROFILE=copy, service db26b                  0.3.0
 # ------------------------------------------------------------------------------
 
 # ------------------------------------------------------------------------------
@@ -176,6 +180,11 @@ verify_container() {
         if [[ "${val}" == "READ WRITE / NOARCHIVELOG" ]]; then ok "CDB ${sid}: ${val}"; else fail "CDB ${sid}: ${val} (snapshot labs run NOARCHIVELOG)"; fi
         val=$(q "${c}" "SELECT value FROM v\$option WHERE parameter = 'Unified Auditing'")
         ok "Unified Auditing option: ${val:-n/a} (informational)"
+    elif [[ "${VERIFY_PROFILE:-}" == "copy" ]]; then
+        # reset by data directory copy: no restore point, no flashback logs, no recovery area to watch
+        if [[ "${val}" == "READ WRITE / ARCHIVELOG" || "${val}" == "READ WRITE / NOARCHIVELOG" ]]; then ok "CDB ${sid}: ${val}"; else fail "CDB ${sid}: ${val}"; fi
+        val=$(q "${c}" "SELECT value FROM v\$option WHERE parameter = 'Unified Auditing'")
+        if [[ "${val}" == "TRUE" ]]; then ok "Unified Auditing pure mode"; else fail "Unified Auditing: ${val}"; fi
     else
         if [[ "${val}" == "READ WRITE / ARCHIVELOG" ]]; then ok "CDB ${sid}: ${val}"; else fail "CDB ${sid}: ${val}"; fi
         val=$(q "${c}" "SELECT value FROM v\$option WHERE parameter = 'Unified Auditing'")
@@ -244,7 +253,7 @@ main() {
         --format '{{.Names}} {{.Label "com.docker.compose.service"}}' | sort |
         while read -r name svc; do
             case "${svc}" in
-                db19 | db26) echo "${name}" ;;
+                db19 | db26 | db26b) echo "${name}" ;;
                 *) ;;
             esac
         done)

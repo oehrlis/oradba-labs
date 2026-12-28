@@ -24,6 +24,10 @@
 #                START_TIMEOUT. A first start (image creates the database,
 #                unhealthy during 19c dbca) waits up to READY_TIMEOUT.
 #              - Passwords never go to argv: sqlplus reads them from stdin.
+#              - LAB_RESET=copy in lab.env (tde26): no restore point. 'golden' stops
+#                the containers cleanly and saves oradata + dbconfig with a
+#                one-off container (lab_copy.sh), 'reset' stops them, asks, puts
+#                the copy back and starts again. Only labs with LAB_RESET=copy.
 #              - snapshot = up -> verify -> labs/<lab>/hooks/snapshot.sh -> down
 #                with purge -> cleanup checks -> remove lab.env; the purge runs
 #                in an EXIT trap, also after a failure or Ctrl-C. Only for labs
@@ -41,6 +45,7 @@
 # 2026-12-03  oes  only db19/db26 containers (app simulator ignored)  0.3.1
 # 2026-12-11  oes  db19 Oracle layout (DB19_ORADATA, oradba-docker)  0.3.2
 # 2026-12-14  oes  VERSION from the VERSION file, header = release    0.3.0
+# 2026-12-28  oes  LAB_RESET=copy: golden + reset by cold copy (tde26)
 # ------------------------------------------------------------------------------
 
 # ------------------------------------------------------------------------------
@@ -63,6 +68,7 @@ case "${DRY_RUN}" in
         ;;
 esac
 PURGE=${PURGE:-"0"}
+ASSUME_YES="FALSE"
 SNAP_LAB="" SNAP_DIR="" SNAP_OUT="" SNAP_UP_S=0 SNAP_SNAP_S=0 SNAP_DOWN_S=0
 COMPOSE=${COMPOSE:-"docker"}
 RESTORE_POINT="LAB_BASELINE"
@@ -94,6 +100,8 @@ Commands:
   up <lab>             Start the lab, wait until healthy + baseline, verify
   down <lab>           Remove the containers (data stays; --purge removes it)
   reset <lab>          Flash all lab databases back to ${RESTORE_POINT}
+                       (LAB_RESET=copy labs: put the saved data directory back, asks first)
+  golden <lab>         LAB_RESET=copy labs: stop cleanly, save the finished data directory, start again
   rebuild <lab>        Remove containers and data, start again (new databases)
   status <lab>         Containers, health, restore points, storage
   fra <lab>            Recovery area: fixed size, purge archived logs (also when the
@@ -107,7 +115,7 @@ Options:
   -h, --help           Show this help and exit
   -d, --dry-run        Show what would be done, change nothing
       --purge|--delete down: remove the data as well (same as PURGE=1)
-  -y, --yes            Accepted for consistency - labctl never prompts
+  -y, --yes            No question before a copy reset (reset of a LAB_RESET=copy lab)
 
 Environment:
   COMPOSE=docker (podman: untested, see docs/runtime-check.md), PURGE=1, DRY_RUN=TRUE
@@ -206,12 +214,15 @@ storage_env() {
     base="${base:-${HOME}/oradba-labs-data}/${lab}"
     export LAB_DATA_DIR="${base}"
     export LAB_SHARED="${base}/shared" DB19_LOGS="${base}/db19/logs" DB26_LOGS="${base}/db26/logs"
+    export DB26B_LOGS="${base}/db26b/logs"
     case "${storage}" in
         bind)
             # DB19_DATA: trivadis/ora_db layout (/u01), DB19_ORADATA: Oracle layout (oradba-docker)
             export DB19_DATA="${base}/db19/u01" DB19_ORADATA="${base}/db19/oradata"
             export DB26_ORADATA="${base}/db26/oradata"
             export DB26_DBCONFIG="${base}/db26/dbconfig" LAB_VOLOPT=""
+            # second database container (profile dev, tde26): own directories
+            export DB26B_ORADATA="${base}/db26b/oradata" DB26B_DBCONFIG="${base}/db26b/dbconfig"
             ;;
         volume)
             # Decision 2026-11-13: bind only for now. A nocopy volume is owned by root (oracle
@@ -226,6 +237,9 @@ storage_env() {
         mkdir -p "${LAB_SHARED}/dpdump" "${DB19_LOGS}" "${DB26_LOGS}"
         if [[ "${storage}" == "bind" ]]; then
             mkdir -p "${DB19_DATA}" "${DB19_ORADATA}" "${DB26_ORADATA}" "${DB26_DBCONFIG}"
+            if grep -q 'DB26B_' "$(lab_dir "${lab}")/compose.yml"; then
+                mkdir -p "${DB26B_LOGS}" "${DB26B_ORADATA}" "${DB26B_DBCONFIG}"
+            fi
         fi
     fi
 }
@@ -261,7 +275,7 @@ containers() {
 # ------------------------------------------------------------------------------
 is_db_service() {
     case "$1" in
-        db19 | db26) return 0 ;;
+        db19 | db26 | db26b) return 0 ;;
         *) return 1 ;;
     esac
 }
@@ -297,6 +311,7 @@ data_exists() {
     case "$1" in
         db19) compgen -G "${DB19_DATA}/oradata/*/" >/dev/null || compgen -G "${DB19_ORADATA}/.*.created" >/dev/null ;;
         db26) compgen -G "${DB26_ORADATA}/.*.created" >/dev/null ;;
+        db26b) compgen -G "${DB26B_ORADATA}/.*.created" >/dev/null ;;
         *)
             log_warn "no data check for service $1 - treated as first start (waits up to ${READY_TIMEOUT}s)"
             return 1
@@ -553,6 +568,10 @@ cmd_fra() {
     local lab="$1" svc
     ensure_env "${lab}"
     storage_env "${lab}"
+    if copy_reset_lab "${lab}"; then
+        log_info "${lab}: no recovery area handling (LAB_RESET=copy, no restore point, NOARCHIVELOG) - nothing to do"
+        return 0
+    fi
     for svc in $(compose "${lab}" config --services); do
         if is_db_service "${svc}"; then fra_service "${lab}" "${svc}"; fi
     done
@@ -619,6 +638,10 @@ cmd_reset() {
     local lab="$1" c start list pids=() pid failed=0
     ensure_env "${lab}"
     storage_env "${lab}"
+    if copy_reset_lab "${lab}"; then
+        cmd_reset_copy "${lab}"
+        return 0
+    fi
     start=$(date +%s)
     list=$(containers "${lab}")
     [[ -n "${list}" ]] || die "lab ${lab} is not running - 'make up LAB=${lab}'"
@@ -774,6 +797,141 @@ cmd_snapshot() {
     log_info "snapshot ${lab}: up ${SNAP_UP_S}s, snapshot ${SNAP_SNAP_S}s, output ${SNAP_OUT}"
 }
 
+# ------------------------------------------------------------------------------
+# Function: copy_reset_lab
+# Purpose.: True for a lab that resets by data directory copy (LAB_RESET=copy in lab.env)
+# ------------------------------------------------------------------------------
+copy_reset_lab() {
+    [[ "$(env_value "$1" LAB_RESET)" == "copy" ]]
+}
+
+# ------------------------------------------------------------------------------
+# Function: copy_services
+# Purpose.: Database services of a copy-reset lab that have data (db26, db26b), one per line
+# ------------------------------------------------------------------------------
+copy_services() {
+    local svc
+    for svc in db26 db26b; do
+        if data_exists "${svc}"; then echo "${svc}"; fi
+    done
+}
+
+# ------------------------------------------------------------------------------
+# Function: stop_clean
+# Purpose.: Stop one database container with the grace period of compose.yml
+#           (SHUTDOWN IMMEDIATE) and insist on exit code 0 - a cold copy of a
+#           database that was killed is not a copy of a consistent database.
+#           A container that does not exist counts as stopped.
+# Returns.: 0 stopped (or none), 1 ended with another code
+# ------------------------------------------------------------------------------
+stop_clean() {
+    local lab="$1" svc="$2" c st
+    c="${lab}-${svc}"
+    st=$(${COMPOSE} inspect -f '{{.State.Status}} {{.State.ExitCode}}' "${c}" 2>/dev/null || true)
+    [[ -n "${st}" ]] || return 0
+    if [[ "${st}" == running* ]]; then
+        log_info "${c}: stopping (grace period of compose.yml, SHUTDOWN IMMEDIATE)"
+        run compose "${lab}" stop "${svc}"
+        st=$(${COMPOSE} inspect -f '{{.State.Status}} {{.State.ExitCode}}' "${c}" 2>/dev/null || true)
+    fi
+    if [[ "${st}" != "exited 0" ]]; then
+        log_error "${c}: state '${st}' after stop, expected 'exited 0' - not a clean shutdown, nothing copied. Look at 'docker logs ${c}' and the alert log"
+        return 1
+    fi
+    return 0
+}
+
+# ------------------------------------------------------------------------------
+# Function: copy_run
+# Purpose.: lab_copy.sh <save|restore> for one service in a one-off container of the
+#           same image and mounts (as the offline repair of make fra), as root so that
+#           cp -a keeps the owner; the copy directory is mounted at /opt/oracle/golden
+# ------------------------------------------------------------------------------
+copy_run() {
+    local lab="$1" svc="$2" what="$3" gdir
+    gdir="${LAB_DATA_DIR}/golden/${svc}"
+    run mkdir -p "${gdir}"
+    run compose "${lab}" run --rm --no-deps -T --user root -v "${gdir}:/opt/oracle/golden" --entrypoint bash "${svc}"         /opt/oracle/common/scripts/lab_copy.sh "${what}"
+}
+
+# ------------------------------------------------------------------------------
+# Function: keystore_configured
+# Purpose.: True if the running database of a container has WALLET_ROOT set
+# ------------------------------------------------------------------------------
+keystore_configured() {
+    local v
+    # shellcheck disable=SC2016 # v$parameter is SQL, not a shell variable
+    v=$(printf 'SET HEADING OFF FEEDBACK OFF\nSELECT value FROM v$parameter WHERE name = '\''wallet_root'\'';\n' |
+        sql_sysdba "$1" 2>/dev/null | tr -d '[:space:]' || true)
+    [[ -n "${v}" ]]
+}
+
+# ------------------------------------------------------------------------------
+# Function: cmd_golden
+# Purpose.: Save the finished data directory of a LAB_RESET=copy lab (make golden). The
+#           database must be in its start state (no WALLET_ROOT) - what is saved is
+#           what make reset brings back. The containers stop and start again.
+# ------------------------------------------------------------------------------
+cmd_golden() {
+    local lab="$1" svc c
+    ensure_env "${lab}"
+    storage_env "${lab}"
+    copy_reset_lab "${lab}" || die "${lab}: LAB_RESET=copy is not set in lab.env - golden is only for labs that reset by copy"
+    if [[ "${DRY_RUN}" == "TRUE" ]]; then
+        log_info "DRY-RUN: would check the start state (no WALLET_ROOT), stop ${lab} cleanly, save oradata + dbconfig of $(copy_services | tr '\n' ' ')to ${LAB_DATA_DIR}/golden, start again"
+        return 0
+    fi
+    [[ -n "$(copy_services)" ]] || die "${lab}: no database yet - 'make up LAB=${lab}' first"
+    for svc in $(copy_services); do
+        c="${lab}-${svc}"
+        [[ "$(${COMPOSE} inspect -f '{{.State.Status}}' "${c}" 2>/dev/null || true)" == "running" ]] ||
+            die "${c} is not running - 'make up LAB=${lab}' first (the start state is checked in the open database)"
+        if keystore_configured "${c}"; then
+            die "${c}: WALLET_ROOT is set - the demo has run. Save only the start state: 'make reset LAB=${lab}' first"
+        fi
+    done
+    for svc in $(copy_services); do stop_clean "${lab}" "${svc}" || die "golden aborted"; done
+    for svc in $(copy_services); do copy_run "${lab}" "${svc}" save || die "${lab}-${svc}: save failed - see the output above"; done
+    log_info "${lab}: copy saved under ${LAB_DATA_DIR}/golden - starting again"
+    cmd_up "${lab}"
+}
+
+# ------------------------------------------------------------------------------
+# Function: cmd_reset_copy
+# Purpose.: Reset of a LAB_RESET=copy lab: ask, stop the containers cleanly, put the saved
+#           oradata + dbconfig back (wallet included), start again if it was running.
+#           Only the services that have a copy; stops before touching anything.
+# ------------------------------------------------------------------------------
+cmd_reset_copy() {
+    local lab="$1" svc list="" was_running="FALSE" reply start
+    start=$(date +%s)
+    for svc in $(copy_services); do
+        [[ -f "${LAB_DATA_DIR}/golden/${svc}/MANIFEST" ]] && list+=" ${svc}"
+    done
+    [[ -n "${list}" ]] || die "${lab}: no saved copy (${LAB_DATA_DIR}/golden/<db>/MANIFEST) - 'make golden LAB=${lab}' on a fresh lab first"
+    for svc in ${list}; do
+        [[ "$(${COMPOSE} inspect -f '{{.State.Status}}' "${lab}-${svc}" 2>/dev/null || true)" == "running" ]] && was_running="TRUE"
+    done
+    log_warn "${lab}: reset puts the saved start state back for:${list} - data, keystore and wallet files of the current state are DELETED"
+    if [[ "${DRY_RUN}" == "TRUE" ]]; then
+        log_info "DRY-RUN: would ask, stop${list} cleanly, copy back from ${LAB_DATA_DIR}/golden, start again if it was running"
+        return 0
+    fi
+    if [[ "${ASSUME_YES}" != "TRUE" ]]; then
+        [[ -t 0 ]] || die "no terminal for the question - use --yes (make reset LAB=${lab} YES=1)"
+        read -r -p "Reset ${lab} from the saved copy? [y/N] " reply
+        [[ "${reply}" == [yY] || "${reply}" == [yY][eE][sS] ]] || die "reset of ${lab} cancelled"
+    fi
+    for svc in ${list}; do stop_clean "${lab}" "${svc}" || die "reset aborted, nothing changed"; done
+    for svc in ${list}; do copy_run "${lab}" "${svc}" restore || die "${lab}-${svc}: restore failed - the data directory may be incomplete, do not start; run make reset again"; done
+    if [[ "${was_running}" == "TRUE" ]]; then
+        cmd_up "${lab}"
+    else
+        log_info "${lab}: restored - 'make up LAB=${lab}' starts it"
+    fi
+    log_info "reset (copy) of ${lab} done in $(($(date +%s) - start))s"
+}
+
 main() {
     local cmd="" args=()
     while [[ $# -gt 0 ]]; do
@@ -790,7 +948,10 @@ main() {
                 PURGE="1"
                 shift
                 ;;
-            -y | --yes) shift ;;
+            -y | --yes)
+                ASSUME_YES="TRUE"
+                shift
+                ;;
             -*) die "unknown option $1" ;;
             *)
                 if [[ -z "${cmd}" ]]; then cmd="$1"; else args+=("$1"); fi
@@ -800,7 +961,7 @@ main() {
     done
     case "${cmd}" in
         list) cmd_list ;;
-        up | down | reset | rebuild | status | verify | snapshot | fra) "cmd_${cmd}" "${args[@]:-}" ;;
+        up | down | reset | rebuild | status | verify | snapshot | fra | golden) "cmd_${cmd}" "${args[@]:-}" ;;
         connect) cmd_connect "${args[@]:-}" ;;
         "")
             usage

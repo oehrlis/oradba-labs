@@ -83,8 +83,22 @@ startup hook creates the restore point `LAB_BASELINE` once.
   container exited: `make down`, `make fra`, `make up`). It always asks first (`--yes` skips), names the lab and the
   clean-up command, and rolls back anyway when the area did not fill. Any other value than 1 or 0 is refused.
   Tested against stand-ins only, not against a real lab.
+- **Reset by copy of the data directory** (`LAB_RESET=copy` in `lab.env`, only `tde26`, 2026-12-28): TDE state lives
+  in the controlfile, the spfile and wallet files below `dbconfig` - none of it is in the flashback set, so the lab
+  has no restore point (`LAB_BASELINE=none`, NOARCHIVELOG). `make golden LAB=<lab>` stops the containers with
+  `docker stop` (`stop_grace_period: 2m`), insists on `exited 0` and saves `oradata` and `dbconfig` with
+  `common/scripts/lab_copy.sh` in a one-off container of the same image and mounts (as root, `cp -a` keeps the owner,
+  copy directory `<LAB_DATA_BASE>/<lab>/golden/<db>` mounted at `/opt/oracle/golden`); `make reset` asks, stops the
+  same way, empties both directories and copies back. The image is not involved: the start after a restore is the
+  contract's item 3 (existing data directory, `setup/` does not run). Host-side tool like `make fra`, no entrypoint of
+  its own in the lab container. Tested against stand-ins only (`tests/lab_copy_test.sh`, `tests/labctl_copy_test.sh`);
+  the clean exit code of `docker stop` on the Free image and the copy time are not measured.
 - Never `SHUTDOWN` in an interactive session on the Oracle images (the container stops); `make reset` does the
   flashback the supported way
+  - **Named exception, not yet measured: `tde26`.** `WALLET_ROOT` is static, so the demo blocks 1, 2 and 4 run a
+    planned `SHUTDOWN IMMEDIATE` / `STARTUP` from `labs/tde26/demo/tde_restart.sql` inside the session. This was
+    measured only on seclab (23.26.3), not on the Free image. If the container stops on the first run, the fallback
+    is `docker start` instead of the session restart; the sentence above is then adjusted to the result.
 
 ## Images against the contract
 

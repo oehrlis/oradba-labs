@@ -25,7 +25,7 @@ VERSION := $(shell cat VERSION 2>/dev/null || echo "0.0.0")
 # revision. Release: bump VERSION, make version-sync, CHANGELOG, make tag.
 VERSION_FILES := Makefile common/scripts/labctl.sh common/scripts/lab_verify.sh \
 	common/scripts/lab_health.sh common/scripts/create_lab_baseline.sh \
-	common/scripts/lab_fra.sh common/scripts/lab_fra_check.sh
+	common/scripts/lab_fra.sh common/scripts/lab_fra_check.sh common/scripts/lab_copy.sh
 LABCTL := common/scripts/labctl.sh
 LAB ?=
 DB ?=
@@ -35,6 +35,8 @@ COMPOSE ?= docker
 export COMPOSE
 DRY_RUN ?=
 SIMULATE_FULL ?=
+YES ?=
+YESFLAG := $(if $(filter-out 0 1 false true FALSE TRUE no yes,$(YES)),$(error YES='$(YES)' unknown - use 1 or 0),$(if $(filter 1 true TRUE yes,$(YES)),--yes,))
 DRY := $(if $(filter 1 true TRUE yes,$(DRY_RUN)),--dry-run,)
 
 SHELL_FILES = $(shell find common labs docs scripts tests -name '*.sh' -type f | sort)
@@ -56,7 +58,7 @@ help: ## Show this help
 # Lab lifecycle
 # ==============================================================================
 
-.PHONY: list up down reset rebuild status connect verify snapshot fra fra-check
+.PHONY: list up down reset rebuild status connect verify snapshot fra fra-check golden
 list: ## List all labs
 	@$(LABCTL) list
 
@@ -66,8 +68,11 @@ up: ## Start LAB, wait until ready, create baseline, verify
 down: ## Remove LAB containers (data volumes only with PURGE=1)
 	@PURGE=$(PURGE) $(LABCTL) $(DRY) down $(LAB)
 
-reset: ## Flash LAB back to its baseline (restore point LAB_BASELINE)
-	@$(LABCTL) $(DRY) reset $(LAB)
+reset: ## Flash LAB back to its baseline (restore point LAB_BASELINE); LAB_RESET=copy labs (tde26): put the saved data directory back, asks first (YES=1 skips)
+	@$(LABCTL) $(DRY) $(YESFLAG) reset $(LAB)
+
+golden: ## LAB_RESET=copy labs (tde26): stop cleanly, save the finished data directory (what make reset restores), start again
+	@$(LABCTL) $(DRY) golden $(LAB)
 
 rebuild: ## Remove LAB containers and data, create the databases again
 	@$(LABCTL) $(DRY) rebuild $(LAB)
@@ -140,12 +145,15 @@ probe: ## Feature traces: make probe [P='mfa_|_mfa'] [LAB=seclab] [IMAGES="img1 
 # ==============================================================================
 
 .PHONY: test
-test: ## Tests with stand-ins (no lab, no tenant): scripts/entra_lab_setup.sh, common/scripts/lab_fra.sh, lab_fra_check.sh, scripts/lab_runtime_check.sh and the COMPOSE switch
+test: ## Tests with stand-ins (no lab, no tenant): scripts/entra_lab_setup.sh, common/scripts/lab_fra.sh, lab_fra_check.sh, scripts/lab_runtime_check.sh, common/scripts/lab_copy.sh, the copy reset of labctl.sh, labs/tde26/demo/run_block.sh and the COMPOSE switch
 	@tests/entra_lab_setup_test.sh
 	@tests/lab_fra_test.sh
 	@tests/labctl_fra_test.sh
 	@tests/lab_fra_check_test.sh
 	@tests/lab_runtime_check_test.sh
+	@tests/lab_copy_test.sh
+	@tests/labctl_copy_test.sh
+	@tests/tde26_demo_test.sh
 
 .PHONY: lint lint-shell lint-markdown lint-compose version-check version-sync secrets check
 lint: lint-shell lint-markdown lint-compose version-check ## Run all linters
@@ -161,6 +169,7 @@ lint-markdown: ## markdownlint all Markdown files
 lint-compose: ## Validate every labs/*/compose.yml against its lab.env.example
 	@for d in labs/*/; do \
 		DB19_DATA=/tmp/x DB19_ORADATA=/tmp/x DB26_ORADATA=/tmp/x DB26_DBCONFIG=/tmp/x DB19_LOGS=/tmp/x DB26_LOGS=/tmp/x \
+		DB26B_ORADATA=/tmp/x DB26B_DBCONFIG=/tmp/x DB26B_LOGS=/tmp/x \
 		LAB_SHARED=/tmp/x $(COMPOSE) compose --env-file $$d/lab.env.example -f $$d/compose.yml config -q || exit 1; \
 		echo "compose: $$d ok"; \
 	done
