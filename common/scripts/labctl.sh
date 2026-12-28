@@ -110,7 +110,7 @@ Options:
   -y, --yes            Accepted for consistency - labctl never prompts
 
 Environment:
-  COMPOSE=docker (podman: second priority, untested), PURGE=1, DRY_RUN=TRUE
+  COMPOSE=docker (podman: untested, see docs/runtime-check.md), PURGE=1, DRY_RUN=TRUE
   READY_TIMEOUT=${READY_TIMEOUT} (first start), START_TIMEOUT=${START_TIMEOUT} (existing data)
 
 EOF

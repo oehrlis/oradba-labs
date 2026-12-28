@@ -34,6 +34,8 @@
 # ------------------------------------------------------------------------------
 set -euo pipefail
 
+# container CLI: docker (default) or podman, same switch as labctl.sh (COMPOSE=podman)
+COMPOSE="${COMPOSE:-docker}"
 readonly SCRIPT_NAME="${0##*/}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
@@ -165,7 +167,7 @@ data_base() {
 # Purpose....: docker exec in the lab container (extra docker options first)
 # ------------------------------------------------------------------------------
 container_exec() {
-    docker exec "$@"
+    ${COMPOSE} exec "$@"
 }
 
 # ------------------------------------------------------------------------------
@@ -179,7 +181,7 @@ resolve_service() {
         'set heading off feedback off pagesize 0 verify off' \
         "alter session set container = ${PDB};" \
         "select lower(sys_context('USERENV','CON_NAME')) || nvl2(value, '.' || value, '') from v\$parameter where name = 'db_domain';" \
-        | docker exec -i "${CONTAINER}" sqlplus -s / as sysdba 2>&1)" || true
+        | ${COMPOSE} exec -i "${CONTAINER}" sqlplus -s / as sysdba 2>&1)" || true
     out="${out//$'\r'/}"
     # the last non-empty line is the service
     local line svc=""
@@ -236,7 +238,7 @@ main() {
     out_host="${shared}/${out_rel}"
     out_container="${CONTAINER_DATA}/${out_rel}"
 
-    if [[ "$(docker inspect -f '{{.State.Running}}' "${CONTAINER}" 2> /dev/null || true)" != true ]]; then
+    if [[ "$(${COMPOSE} inspect -f '{{.State.Running}}' "${CONTAINER}" 2> /dev/null || true)" != true ]]; then
         die "container ${CONTAINER} is not running - make up LAB=${LAB}"
     fi
     # SQL logs of the DBSAT account scripts (spooling into a missing folder fails the script with SP2-0606)

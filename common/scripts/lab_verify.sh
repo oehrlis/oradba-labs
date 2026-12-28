@@ -160,7 +160,7 @@ verify_container() {
     pdbs=$(q "${c}" "SELECT LISTAGG(name, ' ') WITHIN GROUP (ORDER BY con_id) FROM v\$pdbs WHERE name <> 'PDB\$SEED'")
     echo "== ${c}"
     if [[ -z "${port}" ]]; then
-        fail "${c}: port 1521/tcp not published (docker port ${c} 1521/tcp is empty) - check ports: in compose.yml"
+        fail "${c}: port 1521/tcp not published (${COMPOSE} port ${c} 1521/tcp is empty) - check ports: in compose.yml"
     fi
 
     health=$(${COMPOSE} inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{end}}' "${c}")

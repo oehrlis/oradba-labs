@@ -16,6 +16,14 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- `scripts/lab_runtime_check.sh` and `docs/runtime-check.md`: compare docker, podman and colima for a lab (default
+  base19): version, rootless, image architecture, compose tool, owner and type of the bind-mounted data in the
+  container, healthcheck, time of the first creation and of a later start; Markdown table via `report`. `collect`
+  is read only, `time` runs `make up` and needs `--yes`; unreadable values are `SKIP: <reason>`, colima refuses
+  Docker Desktop numbers (docker context). `tests/lab_runtime_check_test.sh` (18 checks) against stand-ins, in
+  `make test`. Not run against a real Podman, Colima or lab. Session decisions (reversible): results kept per
+  runtime under `~/.cache/oradba-labs/runtime-check`; `time create` refuses a non-empty data directory instead of
+  purging it; no new make target
 - `common/scripts/lab_fra_check.sh` / `make fra-check LAB=<lab>`: read-only check of the recovery area for the lab
   run (container state, size against `LAB_FRA_SIZE`, usage, hook messages in the container log, spfile location,
   `LAB_BASELINE`), PASS / FAIL / SKIP per check, exit 1 on any FAIL or SKIP. `SIMULATE_FULL=1` / `--simulate-full`
@@ -166,6 +174,10 @@ All notable changes to this project are documented here. Format based on
 
 ### Changed
 
+- `COMPOSE` now reaches every container call: `make probe` (`docker ps` at parse time), `make lint-compose`,
+  `lab_dbsat.sh` and `provide_jre.sh` were hard-wired to `docker`. Default stays docker, behaviour unchanged;
+  a test (`tests/lab_runtime_check_test.sh`) fails on a new hard-wired `docker` command in `common/scripts` or
+  the Makefile. Only checked with stand-ins
 - base19 runs on the own image `oradba/database:19.33-ee` (oradba-docker, labs-M2) instead of
   `trivadis/ora_db:19.27.0.0`: Oracle container contract (data `/opt/oracle/oradata`, hooks
   `/opt/oracle/scripts/{setup,startup}`), `ORACLE_PDB=LABPDB1` on create, `ENABLE_ARCHIVELOG=true`, image

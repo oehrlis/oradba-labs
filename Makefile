@@ -128,7 +128,7 @@ samples: ## Fetch the Oracle Sample Schemas at SAMPLE_SCHEMAS_TAG (default v23.3
 P ?=
 IMAGES ?=
 DIFF ?=
-PROBE_TARGETS = $(foreach i,$(IMAGES),-i $(i)) $(if $(LAB),$(foreach c,$(shell docker ps --filter label=com.docker.compose.project=oradba-labs-$(LAB) --format '{{.Names}}' | sort),-c $(c)),)
+PROBE_TARGETS = $(foreach i,$(IMAGES),-i $(i)) $(if $(LAB),$(foreach c,$(shell $(COMPOSE) ps --filter label=com.docker.compose.project=oradba-labs-$(LAB) --format '{{.Names}}' | sort),-c $(c)),)
 
 .PHONY: probe
 probe: ## Feature traces: make probe [P='mfa_|_mfa'] [LAB=seclab] [IMAGES="img1 img2"] [DIFF=1] - no P: everything
@@ -140,11 +140,12 @@ probe: ## Feature traces: make probe [P='mfa_|_mfa'] [LAB=seclab] [IMAGES="img1 
 # ==============================================================================
 
 .PHONY: test
-test: ## Tests with stand-ins (no lab, no tenant): scripts/entra_lab_setup.sh, common/scripts/lab_fra.sh, lab_fra_check.sh
+test: ## Tests with stand-ins (no lab, no tenant): scripts/entra_lab_setup.sh, common/scripts/lab_fra.sh, lab_fra_check.sh, scripts/lab_runtime_check.sh and the COMPOSE switch
 	@tests/entra_lab_setup_test.sh
 	@tests/lab_fra_test.sh
 	@tests/labctl_fra_test.sh
 	@tests/lab_fra_check_test.sh
+	@tests/lab_runtime_check_test.sh
 
 .PHONY: lint lint-shell lint-markdown lint-compose version-check version-sync secrets check
 lint: lint-shell lint-markdown lint-compose version-check ## Run all linters
@@ -160,7 +161,7 @@ lint-markdown: ## markdownlint all Markdown files
 lint-compose: ## Validate every labs/*/compose.yml against its lab.env.example
 	@for d in labs/*/; do \
 		DB19_DATA=/tmp/x DB19_ORADATA=/tmp/x DB26_ORADATA=/tmp/x DB26_DBCONFIG=/tmp/x DB19_LOGS=/tmp/x DB26_LOGS=/tmp/x \
-		LAB_SHARED=/tmp/x docker compose --env-file $$d/lab.env.example -f $$d/compose.yml config -q || exit 1; \
+		LAB_SHARED=/tmp/x $(COMPOSE) compose --env-file $$d/lab.env.example -f $$d/compose.yml config -q || exit 1; \
 		echo "compose: $$d ok"; \
 	done
 

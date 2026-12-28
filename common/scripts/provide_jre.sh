@@ -45,6 +45,8 @@
 # ------------------------------------------------------------------------------
 set -euo pipefail
 
+# container CLI: docker (default) or podman, same switch as labctl.sh (COMPOSE=podman)
+COMPOSE="${COMPOSE:-docker}"
 readonly SCRIPT_NAME="${0##*/}"
 # keep in sync with DBSAT26_MIN_JAVA in lib_java.sh
 readonly DBSAT26_MIN_JAVA=21
@@ -99,7 +101,7 @@ EOF
 # ------------------------------------------------------------------------------
 cleanup() {
     if [[ -n "${TMP_CONTAINER}" ]]; then
-        docker rm -f "${TMP_CONTAINER}" > /dev/null 2>&1 || true
+        ${COMPOSE} rm -f "${TMP_CONTAINER}" > /dev/null 2>&1 || true
         TMP_CONTAINER=""
     fi
 }
@@ -113,7 +115,7 @@ cleanup() {
 # ------------------------------------------------------------------------------
 java_major() {
     local container="$1" dir="$2" out line ver
-    out="$(docker exec -u "${OWNER}" "${container}" "${dir}/bin/java" -version 2>&1)" || true
+    out="$(${COMPOSE} exec -u "${OWNER}" "${container}" "${dir}/bin/java" -version 2>&1)" || true
     line="${out%%$'\n'*}"
     case "${line}" in
         *version*\"*\"*) ;;
@@ -142,7 +144,7 @@ default_target() {
         echo "/root/.cache/jre21"
         return 0
     fi
-    mounts="$(docker inspect -f '{{range .Mounts}}{{if eq .Type "bind"}}{{.Destination}} {{end}}{{end}}' "${container}")"
+    mounts="$(${COMPOSE} inspect -f '{{range .Mounts}}{{if eq .Type "bind"}}{{.Destination}} {{end}}{{end}}' "${container}")"
     case " ${mounts} " in
         *" /opt/oracle/data "*) echo "/opt/oracle/data/tools/jre21" ;;
         *) echo "/tmp/jre21" ;;
@@ -181,7 +183,7 @@ validate_target() {
 # ------------------------------------------------------------------------------
 check_root_target() {
     local container="$1" target="$2" mounts m
-    mounts="$(docker inspect -f '{{range .Mounts}}{{.Destination}} {{end}}' "${container}")"
+    mounts="$(${COMPOSE} inspect -f '{{range .Mounts}}{{.Destination}} {{end}}' "${container}")"
     for m in ${mounts}; do
         if [[ "${target}" == "${m}" || "${target}" == "${m%/}/"* ]]; then
             echo "ERROR: --owner root needs a target inside the container filesystem;" \
@@ -197,7 +199,7 @@ check_root_target() {
 #              if none
 # ------------------------------------------------------------------------------
 non_root_file() {
-    docker exec -u root "$1" find "$2/" ! -user root -print -quit 2> /dev/null || true
+    ${COMPOSE} exec -u root "$1" find "$2/" ! -user root -print -quit 2> /dev/null || true
 }
 
 # ------------------------------------------------------------------------------
@@ -206,29 +208,29 @@ non_root_file() {
 # ------------------------------------------------------------------------------
 ensure_image() {
     local container="$1" img_arch db_image db_arch
-    if ! img_arch="$(docker image inspect -f '{{.Architecture}}' "${JRE_IMAGE}" 2> /dev/null)"; then
+    if ! img_arch="$(${COMPOSE} image inspect -f '{{.Architecture}}' "${JRE_IMAGE}" 2> /dev/null)"; then
         if [[ "${DRY_RUN}" == true ]]; then
-            echo "DRY-RUN: docker pull ${JRE_IMAGE} (not present locally)"
+            echo "DRY-RUN: ${COMPOSE} pull ${JRE_IMAGE} (not present locally)"
             return 0
         fi
         echo "INFO: JRE image ${JRE_IMAGE} not present locally - pulling it"
-        if ! docker pull "${JRE_IMAGE}"; then
+        if ! ${COMPOSE} pull "${JRE_IMAGE}"; then
             echo "ERROR: cannot pull ${JRE_IMAGE}" >&2
-            echo "ERROR: pull it with registry access (docker pull ${JRE_IMAGE}), load it offline" >&2
-            echo "ERROR: (docker save / docker load), or set ASSESS_JRE_IMAGE to a local JRE ${MIN_JAVA}+ image" >&2
+            echo "ERROR: pull it with registry access (${COMPOSE} pull ${JRE_IMAGE}), load it offline" >&2
+            echo "ERROR: (${COMPOSE} save / ${COMPOSE} load), or set ASSESS_JRE_IMAGE to a local JRE ${MIN_JAVA}+ image" >&2
             echo "ERROR: that has the runtime in ${JRE_SOURCE}." >&2
             return 2
         fi
-        img_arch="$(docker image inspect -f '{{.Architecture}}' "${JRE_IMAGE}")"
+        img_arch="$(${COMPOSE} image inspect -f '{{.Architecture}}' "${JRE_IMAGE}")"
     fi
-    if ! db_image="$(docker inspect -f '{{.Image}}' "${container}")" \
-        || ! db_arch="$(docker image inspect -f '{{.Architecture}}' "${db_image}")"; then
+    if ! db_image="$(${COMPOSE} inspect -f '{{.Image}}' "${container}")" \
+        || ! db_arch="$(${COMPOSE} image inspect -f '{{.Architecture}}' "${db_image}")"; then
         echo "ERROR: cannot determine the image architecture of container ${container}" >&2
         return 1
     fi
     if [[ "${img_arch}" != "${db_arch}" ]]; then
         echo "ERROR: ${JRE_IMAGE} is ${img_arch}, container ${container} is ${db_arch}" >&2
-        echo "ERROR: run: docker pull --platform linux/${db_arch} ${JRE_IMAGE}" >&2
+        echo "ERROR: run: ${COMPOSE} pull --platform linux/${db_arch} ${JRE_IMAGE}" >&2
         return 2
     fi
     echo "INFO: JRE image ${JRE_IMAGE} present (${img_arch})"
@@ -245,46 +247,46 @@ copy_jre() {
     local container="$1" target="$2" parent staging owner rc=0 tar_args=() bad
     parent="${target%/*}"
     staging="${target}.staging"
-    docker exec -u root "${container}" rm -rf -- "${target}" "${staging}"
+    ${COMPOSE} exec -u root "${container}" rm -rf -- "${target}" "${staging}"
     if [[ "${OWNER}" == root ]]; then
-        docker exec -u root "${container}" bash -c 'umask 077 && mkdir -p -- "$1"' _ "${staging}"
+        ${COMPOSE} exec -u root "${container}" bash -c 'umask 077 && mkdir -p -- "$1"' _ "${staging}"
         tar_args=(--no-same-owner)
-    elif ! docker exec -u oracle "${container}" mkdir -p -- "${staging}" 2> /dev/null; then
-        if docker exec "${container}" test -d "${parent}"; then
-            docker exec -u root "${container}" bash -c \
+    elif ! ${COMPOSE} exec -u oracle "${container}" mkdir -p -- "${staging}" 2> /dev/null; then
+        if ${COMPOSE} exec "${container}" test -d "${parent}"; then
+            ${COMPOSE} exec -u root "${container}" bash -c \
                 'mkdir -p -- "$1" && chown oracle:oinstall "$1"' _ "${staging}"
             echo "INFO: oracle cannot create ${staging} - created it as root, owner set to oracle:oinstall"
         else
-            docker exec -u root "${container}" bash -c \
+            ${COMPOSE} exec -u root "${container}" bash -c \
                 'mkdir -p -- "$2" && chown oracle:oinstall "$1" "$2"' _ "${parent}" "${staging}"
             echo "INFO: oracle cannot create ${parent} - created it as root, owner set to oracle:oinstall"
         fi
     fi
-    TMP_CONTAINER="$(docker create "${JRE_IMAGE}")"
-    docker cp "${TMP_CONTAINER}:${JRE_SOURCE}" - \
-        | docker exec -i -u "${OWNER}" "${container}" tar "${tar_args[@]+"${tar_args[@]}"}" -xf - -C "${staging}" \
+    TMP_CONTAINER="$(${COMPOSE} create "${JRE_IMAGE}")"
+    ${COMPOSE} cp "${TMP_CONTAINER}:${JRE_SOURCE}" - \
+        | ${COMPOSE} exec -i -u "${OWNER}" "${container}" tar "${tar_args[@]+"${tar_args[@]}"}" -xf - -C "${staging}" \
         || rc=$?
     cleanup
     if [[ ${rc} -ne 0 ]]; then
         echo "ERROR: copying ${JRE_SOURCE} from ${JRE_IMAGE} into ${container}:${target} failed (rc=${rc})" >&2
-        docker exec -u root "${container}" rm -rf -- "${staging}"
+        ${COMPOSE} exec -u root "${container}" rm -rf -- "${staging}"
         return 1
     fi
-    if ! docker exec -u "${OWNER}" "${container}" bash -c 'mv -- "$1" "$2" && rmdir -- "$3"' \
+    if ! ${COMPOSE} exec -u "${OWNER}" "${container}" bash -c 'mv -- "$1" "$2" && rmdir -- "$3"' \
         _ "${staging}/${JRE_SOURCE##*/}" "${target}" "${staging}"; then
         echo "ERROR: ${OWNER} cannot move the JRE to ${container}:${target} - check the owner of ${parent}" >&2
-        docker exec -u root "${container}" rm -rf -- "${staging}"
+        ${COMPOSE} exec -u root "${container}" rm -rf -- "${staging}"
         return 1
     fi
     if [[ "${OWNER}" == root ]]; then
         bad="$(non_root_file "${container}" "${target}")"
         if [[ -n "${bad}" ]]; then
             echo "ERROR: ${container}:${bad} is not owned by root after the copy - the ownership does not stick" >&2
-            docker exec -u root "${container}" rm -rf -- "${target}"
+            ${COMPOSE} exec -u root "${container}" rm -rf -- "${target}"
             return 1
         fi
     fi
-    owner="$(docker exec -u "${OWNER}" "${container}" stat -c '%U:%G' "${target}")"
+    owner="$(${COMPOSE} exec -u "${OWNER}" "${container}" stat -c '%U:%G' "${target}")"
     echo "INFO: copied ${JRE_IMAGE}:${JRE_SOURCE} to ${container}:${target} (${owner})"
 }
 
@@ -319,7 +321,7 @@ main() {
     fi
     local container="$1" target="${2:-}" major
     local running
-    running="$(docker inspect -f '{{.State.Running}}' "${container}" 2> /dev/null || true)"
+    running="$(${COMPOSE} inspect -f '{{.State.Running}}' "${container}" 2> /dev/null || true)"
     if [[ "${running}" != true ]]; then
         echo "ERROR: container '${container}' does not exist or is not running" >&2
         return 1
@@ -342,13 +344,13 @@ main() {
         echo "INFO: Java ${major} in ${container}:${target} will be replaced (--force)"
     elif [[ -n "${major}" ]]; then
         echo "INFO: Java ${major} in ${container}:${target} is older than ${MIN_JAVA} - it will be replaced"
-    elif docker exec -u root "${container}" test -e "${target}"; then
+    elif ${COMPOSE} exec -u root "${container}" test -e "${target}"; then
         echo "INFO: ${container}:${target} exists without a working bin/java - it will be replaced"
     fi
 
     ensure_image "${container}"
     if [[ "${DRY_RUN}" == true ]]; then
-        echo "DRY-RUN: docker create ${JRE_IMAGE}; docker cp ${JRE_SOURCE} -> ${container}:${target}"
+        echo "DRY-RUN: ${COMPOSE} create ${JRE_IMAGE}; ${COMPOSE} cp ${JRE_SOURCE} -> ${container}:${target}"
         echo "DRY-RUN: unpack as ${OWNER}; verify ${target}/bin/java -version >= ${MIN_JAVA}"
         return 0
     fi
@@ -360,7 +362,7 @@ main() {
     major="$(java_major "${container}" "${target}")"
     if [[ -z "${major}" ]] || ((major < MIN_JAVA)); then
         echo "ERROR: ${container}:${target}/bin/java does not run Java ${MIN_JAVA}+ (got '${major:-nothing}')" >&2
-        docker exec -u "${OWNER}" "${container}" "${target}/bin/java" -version >&2 || true
+        ${COMPOSE} exec -u "${OWNER}" "${container}" "${target}/bin/java" -version >&2 || true
         return 3
     fi
     echo "INFO: Java ${major} ready in ${container}:${target} - use JAVA_HOME=${target}"
