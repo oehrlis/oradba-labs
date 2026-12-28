@@ -1,0 +1,73 @@
+# ------------------------------------------------------------------------------
+# oradba-labs - tde26: Oracle AI Database 26ai Free, CDB FREE + TDEPDB1
+# TDE lab: starting point is a database WITHOUT keystore and WITHOUT WALLET_ROOT
+# (setting them up is the demo). Resets by copy of the finished data directory
+# (LAB_RESET=copy, make golden / make reset), not by flashback - controlfile,
+# spfile and wallet files lie outside the flashback set.
+# Contract: Oracle container pattern (E8). Storage: bind mounts, the DB*_ORADATA /
+# DB*_DBCONFIG variables are set by common/scripts/labctl.sh.
+# Second container db26b (dev role, own database): only with COMPOSE_PROFILES=dev
+# in lab.env, for the key transport between hosts. /opt/oracle/data (LAB_SHARED) is
+# mounted in both and carries the wallet files from one to the other.
+# ------------------------------------------------------------------------------
+name: oradba-labs-tde26
+
+x-db: &db
+  image: ${DB26_IMAGE}:${DB26_VERSION}
+  restart: "no"
+  # SHUTDOWN IMMEDIATE on docker stop - labctl.sh insists on exit code 0 before it copies anything
+  stop_grace_period: 2m
+  environment: &db-env
+    ORACLE_PWD: ${ORACLE_PWD}
+    ENABLE_ARCHIVELOG: "false"
+    TZ: ${TZ}
+    LAB_ADMIN_PWD: ${LAB_ADMIN_PWD}
+    LAB_USER_PWD: ${LAB_USER_PWD}
+    TDE_KEYSTORE_PWD: ${TDE_KEYSTORE_PWD}
+  # common/scripts/lab_health.sh: no session while dbca runs (ORA-12721, docs/setup-contract.md), the image's
+  # own probe, then instance/archiver. Interval and start period come from the image.
+  healthcheck:
+    test: ["CMD", "bash", "/opt/oracle/common/scripts/lab_health.sh"]
+
+services:
+  db26:
+    <<: *db
+    container_name: tde26-db26
+    hostname: tde26-db26
+    volumes:
+      - ${DB26_ORADATA}:/opt/oracle/oradata${LAB_VOLOPT:-}
+      - ${DB26_DBCONFIG}:/opt/oracle/dbconfig${LAB_VOLOPT:-}
+      - ${DB26_LOGS}:/opt/oracle/scripts/logs
+      - ${LAB_SHARED}:/opt/oracle/data
+      - ../../common/scripts:/opt/oracle/common/scripts:ro
+      - ./demo:/opt/oracle/demo:ro
+      - ./setup/db26:/opt/oracle/scripts/setup:ro
+      - ./startup/db26:/opt/oracle/scripts/startup:ro
+    ports:
+      - "127.0.0.1:${DB26_PORT}:1521"
+    mem_limit: ${DB26_MEM}
+
+  # dev role: its own database from the same setup/ and startup/ hooks, own data directories
+  db26b:
+    <<: *db
+    container_name: tde26-db26b
+    hostname: tde26-db26b
+    profiles: ["dev"]
+    volumes:
+      - ${DB26B_ORADATA}:/opt/oracle/oradata${LAB_VOLOPT:-}
+      - ${DB26B_DBCONFIG}:/opt/oracle/dbconfig${LAB_VOLOPT:-}
+      - ${DB26B_LOGS}:/opt/oracle/scripts/logs
+      - ${LAB_SHARED}:/opt/oracle/data
+      - ../../common/scripts:/opt/oracle/common/scripts:ro
+      - ./demo:/opt/oracle/demo:ro
+      - ./setup/db26:/opt/oracle/scripts/setup:ro
+      - ./startup/db26:/opt/oracle/scripts/startup:ro
+    ports:
+      - "127.0.0.1:${DB26B_PORT}:1521"
+    mem_limit: ${DB26_MEM}
+
+# used only with LAB_STORAGE=volume (not supported yet)
+volumes:
+  db26oradata:
+  db26dbconfig:
+# --- EOF ----------------------------------------------------------------------

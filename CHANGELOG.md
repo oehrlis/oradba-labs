@@ -16,6 +16,23 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- Lab `tde26` (26ai Free 23.26.3, CDB `FREE` + `TDEPDB1`, ports 1579/1580, answers 6-11 of 2026-12-28): TDE
+  starting point without keystore and `WALLET_ROOT`; own short demo blocks 0-4 in `labs/tde26/demo/` (clear text,
+  `WALLET_ROOT` + planned restart + password keystore + online encryption, closed keystore after a restart,
+  auto-login and local auto-login with wallet transport to a second container, rekey / keystore backup / lost
+  wallet); `run_block.sh` hands the keystore password (generated `TDE_KEYSTORE_PWD` in `lab.env`) to sqlplus on stdin
+  for tests, on stage the blocks ask with `ACCEPT ... HIDE`; second container `db26b` only with
+  `COMPOSE_PROFILES=dev`; `demos/tde` on seclab unchanged. Not run against a real lab: see the open points in the
+  lab README. 19c (`tde19`) deliberately later
+- `make golden LAB=<lab>` and `make reset` for labs with `LAB_RESET=copy` (only `tde26`): reset by cold copy of the
+  finished data directory instead of flashback (`common/scripts/lab_copy.sh` in a one-off container, containers
+  stopped cleanly with exit code 0 as precondition, question before the reset, `YES=1` / `--yes` skips it,
+  `make golden` refuses a database with `WALLET_ROOT`). `labctl.sh` knows the service `db26b`; `lab_verify.sh`
+  has `VERIFY_PROFILE=copy` (no restore point, no recovery area check). `make fra` on such a lab does nothing and
+  says so. Tests with stand-ins: `tests/lab_copy_test.sh` (10), `tests/labctl_copy_test.sh` (13),
+  `tests/tde26_demo_test.sh` (17), in `make test`. Session decisions (reversible): the copy lives under
+  `<LAB_DATA_BASE>/<lab>/golden/<db>` and goes with `make down PURGE=1`; NOARCHIVELOG for the lab; no `SYSKM`
+  account and no block 5 (clone independence) in this first cut
 - `scripts/lab_runtime_check.sh` and `docs/runtime-check.md`: compare docker, podman and colima for a lab (default
   base19): version, rootless, image architecture, compose tool, owner and type of the bind-mounted data in the
   container, healthcheck, time of the first creation and of a later start; Markdown table via `report`. `collect`
@@ -180,6 +197,10 @@ All notable changes to this project are documented here. Format based on
 
 ### Changed
 
+- `docs/setup-contract.md`: the rule "never `SHUTDOWN` in an interactive session" gets a named, not yet measured
+  exception for `tde26` (planned restart for the static `WALLET_ROOT`, measured only on seclab). The reset-by-copy
+  mechanism is documented there too. `labs/tde26/setup/db26/15_create_lab_users_tdepdb1.sh` is executable like the
+  other labs' scripts
 - `COMPOSE` now reaches every container call: `make probe` (`docker ps` at parse time), `make lint-compose`,
   `lab_dbsat.sh` and `provide_jre.sh` were hard-wired to `docker`. Default stays docker, behaviour unchanged;
   a test (`tests/lab_runtime_check_test.sh`) fails on a new hard-wired `docker` command in `common/scripts` or

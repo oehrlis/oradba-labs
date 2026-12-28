@@ -1,0 +1,2 @@
+-- tests: keystore_pwd was defined by run_block.sh, nothing to do (never print it with DEFINE)
+-- EOF

@@ -14,6 +14,7 @@ One line per lab. A demo names its lab (`requires: <lab>`), it does not bring it
 | `dict19` | single-use dictionary lab (throwaway, `make snapshot`): 19c EE, CDB `CDB19` + `PDB1`, purged after each run | `trivadis/ora_db:19.27.0.0` (behind 19.33) | 1563 | `aitk oracle-check` snapshots |
 | `forensics` | Throwaway forensics lab: 26ai Free, CDB `FREE` + `FXPDB1` (archivelog, supplemental logging, tablespace `FX_DATA`); may be destroyed and rebuilt | `oracle-free-labs:latest` (23.26.3) | 1576 | delphi-oradba forensics recipes |
 | `forensics19` | Throwaway 19c counterpart of `forensics`: 19c EE, CDB `FX19` + `FXPDB1` (supplemental logging, tablespace `FX_DATA`); may be destroyed and rebuilt | `trivadis/ora_db:19.27.0.0` | 1577 | delphi-oradba verification (19c) |
+| `tde26` | TDE lab: 26ai Free, CDB `FREE` + `TDEPDB1` (LAB_ADMIN, LAB_USER, `TDE_DEMO.CUSTOMER_CARDS` in an unencrypted tablespace), no keystore and no `WALLET_ROOT` at the start; resets by copy of the data directory (`make golden` / `make reset`), second container `db26b` behind profile `dev` | `free:23.26.3.0` | 1579, 1580 | TDE talk and training (key store choice as an operational decision) |
 <!-- markdownlint-restore -->
 
 ## Planned (not in M0)
