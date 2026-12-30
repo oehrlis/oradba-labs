@@ -5,8 +5,8 @@
 # Name.......: lab_runtime_check.sh
 # Author.....: Stefan Oehrli (oes) stefan.oehrli@oradba.ch
 # Editor.....: Stefan Oehrli
-# Date.......: 2026-12-28
-# Revision...: 0.1.0
+# Date.......: 2026-12-30
+# Revision...: 0.1.1
 # Purpose....: Compare container runtimes (docker, podman, colima) for one lab:
 #              facts per runtime, timings of the first create and a later start,
 #              result as a Markdown table (docs/runtime-check.md).
@@ -80,8 +80,10 @@ Options:
 
 Environment: LAB_RUNTIME_OUT (result directory), MAKE (make command)
 
-Colima uses the docker CLI: switch first with 'docker context use colima' (back: the Docker Desktop
-context). The script never switches the context itself.
+Colima uses the docker CLI: select it for this run only with DOCKER_CONTEXT=colima, or globally with
+'docker context use colima' (back: the Docker Desktop context). Note: 'colima start' itself switches the
+global context to colima - switch back if other work uses Docker Desktop. The script never switches the
+context itself.
 EOF
 }
 
@@ -161,7 +163,7 @@ context_problem() {
     ctx=$(docker context show 2>/dev/null) || return 0
     case "${runtime}:${ctx}" in
         colima:colima*) return 0 ;;
-        colima:*) echo "docker context is '${ctx}', not colima - run: docker context use colima" ;;
+        colima:*) echo "docker context is '${ctx}', not colima - run with DOCKER_CONTEXT=colima (or: docker context use colima)" ;;
         docker:colima*) echo "docker context is '${ctx}' (colima) - run: docker context use <your Docker Desktop context>" ;;
         *) return 0 ;;
     esac
@@ -254,6 +256,8 @@ collect_compose() {
     local rt="$1" cli="$2" out rc provider ver
     if [[ "${cli}" == podman ]]; then
         out=$(podman compose version 2>&1) && rc=0 || rc=$?
+        # podman 6 wraps its provider banner in ANSI codes: strip them before the line filters
+        out=$(printf '%s\n' "${out}" | sed $'s/\033\\[[0-9;]*m//g')
         if [[ "${rc}" == 0 ]]; then
             provider=$(printf '%s\n' "${out}" | sed -n 's/.*external compose provider "\([^"]*\)".*/\1/p' | sed -n '1p')
             ver=$(printf '%s\n' "${out}" | grep -v '^>>>>' | grep -v '^[[:space:]]*$' | sed -n '1p')

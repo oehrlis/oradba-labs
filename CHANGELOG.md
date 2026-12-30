@@ -239,6 +239,11 @@ All notable changes to this project are documented here. Format based on
 
 ### Fixed
 
+- `scripts/lab_runtime_check.sh` 0.1.1: the compose field for podman showed the provider banner instead of the
+  version - podman 6.2 wraps the banner in ANSI codes, so the `^>>>>` filter missed it; the codes are stripped
+  first (test stand-in now emits the real podman 6 output). Usage and `docs/runtime-check.md`: Colima can be
+  selected per run with `DOCKER_CONTEXT=colima`, and `colima start` switches the global docker context on its own
+  (found in the first real run 2026-12-30, which also replaces the "stand-ins only" status).
 - seclab db19: SGA floor 1536M (startup hook `06_sga_target.sql`) against ORA-04031 in parallel test runs
   (closes #2). Session decision (reversible): fixed value in the hook, not a `lab.env` variable; applies at the
   next restart, no rebuild

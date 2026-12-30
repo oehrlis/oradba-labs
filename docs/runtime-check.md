@@ -5,9 +5,10 @@ as a Markdown table. It installs nothing, uses no sudo and reads no password. Th
 existing `COMPOSE` switch (`make up LAB=base19 COMPOSE=podman`); the default stays `docker`, the data stays a
 bind mount (`LAB_STORAGE=bind`, `docs/setup-contract.md`).
 
-Status: the script and its tests run against stand-ins only (`tests/lab_runtime_check_test.sh`). No real Podman,
-Colima or lab was used to write it. Whether `podman compose` finds a compose provider, and whether the bind-mount
-owner is correct rootless, is exactly what the first real run shows.
+Status: first real run 2026-12-30 with `base19` on arm64 (Docker Desktop 29.10, Podman 6.2 rootless, Colima
+0.10): all three runtimes created and restarted the lab, healthy, `verify` green. `podman compose` delegates to
+`docker-compose`; the bind-mount owner inside the container is `54321:54321 oracle` on all three without any
+change, rootless included. The tests run against stand-ins (`tests/lab_runtime_check_test.sh`).
 
 ## What is recorded per runtime
 
@@ -28,8 +29,11 @@ what `make up` does after the start (baseline, verify) - the same for every runt
 
 ## Run
 
-Colima uses the docker CLI. Select its context first (`docker context use colima`); the script refuses to put
-Docker Desktop numbers into the colima column and never switches the context itself. One runtime at a time, the
+Colima uses the docker CLI. Select its context for the run only with `DOCKER_CONTEXT=colima` (or globally with
+`docker context use colima`); the script refuses to put Docker Desktop numbers into the colima column and never
+switches the context itself. Careful: `colima start` switches the **global** docker context to colima on its own -
+every other docker call on the machine then talks to Colima until you switch back (`docker context use
+desktop-linux` for Docker Desktop). One runtime at a time, the
 others stopped (same port `127.0.0.1:1561` and container name).
 
 ```bash

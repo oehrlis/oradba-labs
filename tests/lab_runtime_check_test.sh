@@ -52,8 +52,9 @@ case "$1" in
     image) case "$2" in inspect) echo arm64 ;; esac ;;
     compose)
         if [[ "${me}" == podman ]]; then
-            echo '>>>> Executing external compose provider "/opt/bin/docker-compose". Please see podman-compose(1) for how to disable this message. <<<<' >&2
-            echo "Docker Compose version v2.40.0"
+            # podman 6.2.1 wraps the banner in ANSI underline/reset codes and adds an empty line (measured 2026-12-30)
+            printf '\033[4m>>>> Executing external compose provider "/opt/bin/docker-compose". Please see podman-compose(1) for how to disable this message. <<<<\033[24m\n\n' >&2
+            printf '\033[0mDocker Compose version v2.40.0\n'
         else
             echo "Docker Compose version v2.40.0"
         fi
