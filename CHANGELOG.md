@@ -16,6 +16,12 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- CI: `.github/workflows/check.yml` runs the checks of `make check` (`make lint`, `make secrets`) on push to main
+  and on pull requests. shellcheck 0.12.0, markdownlint-cli 0.50.1 and gitleaks 8.30.1 are pinned (the binaries by
+  SHA-256), actions by commit SHA, `permissions: contents: read`, no secret. DBSAT follow-ups (secret check of the
+  collection JSON, image rows in `docs/dbsat.md`) were already in place since the DBSAT fix commit
+- `.gitleaks.toml`: path allowlist for the fake fixture passwords of `tests/tde26_demo_test.sh` (the history scan
+  flagged an older fixture value, which would have kept the new CI red); the config uses `[[allowlists]]` only
 - Lab `tde26` (26ai Free 23.26.3, CDB `FREE` + `TDEPDB1`, ports 1579/1580, answers 6-11 of 2026-12-28): TDE
   starting point without keystore and `WALLET_ROOT`; own short demo blocks 0-4 in `labs/tde26/demo/` (clear text,
   `WALLET_ROOT` + planned restart + password keystore + online encryption, closed keystore after a restart,

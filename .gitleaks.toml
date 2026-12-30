@@ -1,10 +1,16 @@
-# gitleaks configuration - default rules plus one narrow allowlist entry.
-# TLS key-exchange group names (TLS_KEY_EXCHANGE_GROUPS=MLKEM1024 and the like)
-# in the PQC evidence look like API keys to the generic-api-key rule.
+# gitleaks configuration - default rules plus two narrow allowlist entries.
 [extend]
 useDefault = true
 
-[allowlist]
+# TLS key-exchange group names (TLS_KEY_EXCHANGE_GROUPS=MLKEM1024 and the like)
+# in the PQC evidence look like API keys to the generic-api-key rule.
+[[allowlists]]
 description = "TLS key-exchange group names, not secrets"
 regexTarget = "match"
 regexes = ['''TLS_KEY_EXCHANGE_GROUPS\s*=\s*[`'"]?(SecP\d+r1MLKEM\d+|X25519MLKEM\d+|MLKEM\d+)''']
+
+# Fake passwords of the offline demo test (fake sqlplus, no database) - a path entry,
+# because the fixture value changed between commits and a history scan sees every version.
+[[allowlists]]
+description = "fixture passwords of tests/tde26_demo_test.sh, not secrets"
+paths = ['''tests/tde26_demo_test\.sh''']
